@@ -4,7 +4,7 @@ LifeSearch is a web application designed for the detailed analysis of exoplanet 
 
 ## What is LifeSearch?
 
-LifeSearch aggregates data from multiple astronomical sources, calculates a variety of habitability metrics (such as ESI, SPH, PHI, and SEPHI), classifies exoplanets, and generates detailed reports to assist in the assessment of their environments. For a complete overview of the project, its objectives, and functionalities, please visit our [About](about.md) section.
+LifeSearch aggregates data from the NASA Exoplanet Archive, the Habitable Worlds Catalog, HZGallery, and ExoAtmospheres (real molecular detections), calculates a variety of habitability metrics (such as ESI, SPH, PHI, SEPHI, and the Astrobiology Index, ABI), classifies exoplanets, and generates detailed reports to assist in the assessment of their environments. For a complete overview of the project, its objectives, and functionalities, please visit our [About](about.md) section.
 
 ## How to Navigate This Documentation
 
