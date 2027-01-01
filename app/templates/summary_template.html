@@ -20,6 +20,15 @@
         footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid #ddd; font-size: 0.9em; color: #666; text-align: center; }
         footer a { color: #0066cc; text-decoration: none; }
         footer a:hover { text-decoration: underline; }
+    
+        img { max-width: 100%; height: auto; }
+        .table-responsive { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        @media (max-width: 768px) {
+            body { margin: 10px; font-size: 0.92rem; }
+            table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+            th, td { min-width: 110px; }
+            th.planet-column, td.planet-column { min-width: 100px; }
+        }
     </style>
 </head>
 <body>
@@ -87,7 +96,7 @@
                 <div class="section text-center">
                     <h2>Index Comparison Radar</h2>
                     {% if radar_plot %}
-                        <img src="{{ radar_plot }}" class="img-fluid" style="max-width: 640px; border: 1px solid #ddd; padding: 5px;" alt="Index Comparison Radar Chart">
+                        <img src="{{ radar_plot }}" class="img-fluid" style="width: 100%; max-width: 640px; height: auto; border: 1px solid #ddd; padding: 5px;" alt="Index Comparison Radar Chart">
                         <p class="text-muted"><small>ESI, SPH, PHI, SEPHI and ABI per planet. Missing indexes are
                         omitted from the chart, never plotted as zero; a dashed outline means at least
                         one index is missing.</small></p>
@@ -100,7 +109,7 @@
                 <div class="section text-center">
                     <h2>ESI in the Habitable Worlds Catalog</h2>
                     {% if esi_histogram_plot %}
-                        <img src="{{ esi_histogram_plot }}" class="img-fluid" style="max-width: 640px; border: 1px solid #ddd; padding: 5px;" alt="ESI Histogram">
+                        <img src="{{ esi_histogram_plot }}" class="img-fluid" style="width: 100%; max-width: 640px; height: auto; border: 1px solid #ddd; padding: 5px;" alt="ESI Histogram">
                         <p class="text-muted"><small>Distribution of Earth Similarity Index values across the
                         Habitable Worlds Catalog, with each compared planet marked (HWC ESI when available,
                         otherwise LifeSearch ESI, labelled in the legend).</small></p>
