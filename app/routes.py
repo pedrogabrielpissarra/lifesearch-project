@@ -777,6 +777,11 @@ def results():
         normalized_planet_name = normalize_name(api_data.get("pl_name", planet_name))
         logger.info(f"Normalized planet name: '{planet_name}' -> '{normalized_planet_name}'")
         combined_data = merge_data_sources(api_data, hwc_df, hz_gallery_df, normalized_planet_name)
+        _sources = ["NASA Exoplanet Archive"]
+        if combined_data.get("pl_esi_hwc") is not None:
+            _sources.append("Habitable Worlds Catalog (HWC)")
+        combined_data["data_sources_used"] = _sources
+        combined_data["data_sources_text"] = "Data obtained from " + " and ".join(_sources) + "."
 
         # Editable-field overrides go on top of the merged catalog data, so
         # a supposed/edited value always wins and clearing a field is not
