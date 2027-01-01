@@ -43,4 +43,4 @@ LifeSearch runs on the web, including on modest hosting and phones. Contribution
 
 LifeSearch is built on published papers and established catalogues. If you propose a new formula, index or factor, please show where it comes from: link the paper or source behind it, or explain your background in the field so reviewers can weigh the proposal. Citizen scientists are very welcome; a clear citation helps everyone trust the change. Speculative ideas are fine as clearly labelled assumptions, never as silent defaults.
 
-And if you are a professional in the field and have considerations, corrections or a better way to formulate something, please do share. Your collaboration is very welcome. A program like this only gets better when we build it together.
+A special word to the professionals in the field: this project was built with deep respect for your work, and your eye on it would mean a lot. If you spot a consideration, a correction or a better formulation, we would be honored to learn from you. Please come build this with us.
