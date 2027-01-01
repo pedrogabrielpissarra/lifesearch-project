@@ -30,7 +30,13 @@ class TestRoutes:
                        b"Astrobiology", b"measured", b"estimated",
                        b"assumed by user", b"no data", b"Configure Weights",
                        b"NASA Exoplanet Archive", b"ExoAtmospheres",
-                       b"ESI", b"SPH", b"PHI", b"SEPHI", b"ABI"):
+                       b"ESI", b"SPH", b"PHI", b"SEPHI", b"ABI",
+                       b"Presence of Moons", b"Likely present",
+                       b"Unlikely present", b"Optional scenario JSON",
+                       b"download a sample scenario",
+                       b"Show the sample scenario JSON",
+                       b'"format": "lifesearch-scenario"',
+                       b'"presence_of_moons": 85'):
             assert marker in response.data, marker
         for url in (b"https://exoplanetarchive.ipac.caltech.edu",
                     b"https://phl.upr.edu/hwc",
@@ -38,6 +44,8 @@ class TestRoutes:
                     b"https://research.iac.es/proyecto/exoatmospheres"):
             assert b'href="' + url + b'"' in response.data, url
         assert response.data.count(b'target="_blank" rel="noopener"') >= 4
+        assert b'href="/static/sample-scenario.json"' in response.data
+        assert b'download="kepler-22-b-lifesearch-scenario.json"' in response.data
         index = client.get("/index")
         assert index.status_code == 200
         assert b'href="/how-to-use"' in index.data
@@ -53,6 +61,7 @@ class TestRoutes:
         response = client.get("/index")
         assert response.status_code == 200
         assert b'/static/logo-mark.png' in response.data
+        assert b'<a href="/index" aria-label="LifeSearch home">' in response.data
         assert b'rel="icon"' in response.data
         assert b'/static/favicon.png' in response.data
 
@@ -72,6 +81,34 @@ class TestRoutes:
             assert alpha.getpixel((0, 0)) == 0
             assert alpha.getpixel((image.width - 1, image.height - 1)) == 0
             assert alpha.getpixel((image.width // 2, image.height // 2)) == 255
+
+    def test_sample_scenario_is_valid_downloadable_and_documented(self, client):
+        """The sample JSON can be imported and matches the MkDocs copy."""
+        import json
+        from pathlib import Path
+
+        root = Path(__file__).resolve().parents[1]
+        response = client.get("/static/sample-scenario.json")
+        assert response.status_code == 200
+        assert response.mimetype == "application/json"
+        sample = json.loads(response.data)
+        assert sample["format"] == "lifesearch-scenario"
+        assert sample["version"] == 1
+        assert sample["planet_name"] == "Kepler-22 b"
+        assert sample["parameters"] == sample["parameter_overrides"]
+        assert sample["astrobiology"]["enabled"]["presence_of_moons"] is True
+        assert sample["astrobiology"]["assumed"]["presence_of_moons"] == 85
+
+        docs_sample = root.joinpath(
+            "docs", "examples", "sample-scenario.json").read_bytes()
+        assert docs_sample == response.data
+        guide = root.joinpath("docs", "user_guide.md").read_text(
+            encoding="utf-8")
+        assert "Presence of Moons" in guide
+        assert "optional scenario JSON" in guide
+        assert "[download the sample scenario](examples/sample-scenario.json)" in guide
+        assert '"format": "lifesearch-scenario"' in guide
+        assert "—" not in guide
 
     def test_loading_feedback_on_search_and_generate_reports(self, client):
         """Search/Generate show a spinner and lock against double-clicks."""

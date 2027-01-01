@@ -1,0 +1,22 @@
+{
+  "format": "lifesearch-scenario",
+  "version": 1,
+  "planet_name": "Kepler-22 b",
+  "parameters": {
+    "pl_masse": 36.0,
+    "st_age": 7.0
+  },
+  "parameter_overrides": {
+    "pl_masse": 36.0,
+    "st_age": 7.0
+  },
+  "astrobiology": {
+    "enabled": {
+      "presence_of_moons": true,
+      "chemical_disequilibrium": false
+    },
+    "assumed": {
+      "presence_of_moons": 85
+    }
+  }
+}
