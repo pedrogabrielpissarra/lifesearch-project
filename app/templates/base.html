@@ -78,9 +78,6 @@
                 <a class="nav-link {{ 'active' if request.endpoint == 'routes.how_to_use' else '' }}" href="{{ url_for('routes.how_to_use') }}">
                     <i class="bi bi-question-circle"></i> How to Use
                 </a>
-                <a class="nav-link" href="https://pedrogabrielpissarra.github.io/lifesearch-project/" target="_blank" rel="noopener">
-                    <i class="bi bi-book"></i> Documentation
-                </a>
             </nav>
         </header>
 
@@ -98,7 +95,7 @@
         {% block content %}{% endblock %}
 
         <footer>
-            <p>&copy; {{ current_year }} LifeSearch. Powered by <a href="https://github.com/pedrogabrielpissarra" target="_blank">Pedro Gabriel Pissarra</a>.</p><br>
+            <p>&copy; {{ current_year }} LifeSearch. Powered by <a href="https://github.com/pedrogabrielpissarra" target="_blank">Pedro Gabriel Pissarra</a>. <a href="https://pedrogabrielpissarra.github.io/lifesearch-project/" target="_blank" rel="noopener">Documentation</a></p><br>
             <p>
             <p style="text-align: center; font-size: 16px; margin-top: 20px;">
             <i class="fas fa-heart" style="color: red;"></i> Proudly Open-Source
