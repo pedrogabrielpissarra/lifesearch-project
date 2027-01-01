@@ -97,6 +97,19 @@
                     {% endif %}
                 </div>
 
+                <div class="section text-center">
+                    <h2>ESI in the Habitable Worlds Catalog</h2>
+                    {% if esi_histogram_plot %}
+                        <img src="{{ esi_histogram_plot }}" class="img-fluid" style="max-width: 640px; border: 1px solid #ddd; padding: 5px;" alt="ESI Histogram">
+                        <p class="text-muted"><small>Distribution of Earth Similarity Index values across the
+                        Habitable Worlds Catalog, with each compared planet marked (HWC ESI when available,
+                        otherwise LifeSearch ESI, labelled in the legend).</small></p>
+                    {% else %}
+                        <p class="text-muted"><em>ESI histogram not available: not enough data to calculate
+                        (catalog or planet ESI unknown).</em></p>
+                    {% endif %}
+                </div>
+
 
                 <!-- Table 2: Orbital and Stellar Factors(Scores) -->
                 <div class="section">

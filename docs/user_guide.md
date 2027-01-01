@@ -218,13 +218,16 @@ The Results page displays links to generated reports after submitting a search.
     - **Visualizations**:
       - Habitable Zone map: Shows the planet's orbit relative to the conservative and optimistic habitable zones, with an Earth reference marker at the Earth-equivalent distance (where a planet around that star receives the same insolation Earth receives from the Sun). Missing limits or orbit are labelled "Not enough data to calculate", never invented.
       - Mass-radius diagram: Log-log mass versus radius against Earth, Neptune and Jupiter, with constant-density guides. Skipped, with a note in the report, when mass or radius is unknown.
+      - Equilibrium temperature vs insolation: Log insolation axis (Earth flux = 1) with optimistic/conservative habitable-zone flux bands, the Earth reference point (1, 255 K) and the Teq = 255 K x S^0.25 reference curve. Insolation comes from `pl_insol` (NASA, or HWC `P_FLUX`) or is derived from luminosity and orbit; skipped, with a note, when temperature or insolation is unknown.
+      - ESI histogram: Distribution of Earth Similarity Index values across the whole Habitable Worlds Catalog (`P_ESI` in `hwc.csv`), with the planet marked and its catalog percentile in the legend. The marker uses the planet's HWC ESI when available, otherwise its LifeSearch ESI, labelled as such. Skipped, with a note, when the catalog or the planet's ESI is unavailable.
       - Score comparison bar chart: Displays scores for Size, Density, Atmosphere Potential, etc.
     - **Travel Times**: Estimated travel durations using current technology, 20% light speed, and near-light speed (e.g., 20999868.8 years, 5985.0 years, 1197.1 years for Kepler-477 b).
   - **Summary Report** (`summary_template.html`):
     - Table comparing ESI, PHI, SPH, SEPHI, and classifications across all planets.
     - Index comparison radar chart: ESI, SPH, PHI, SEPHI and ABI per planet. Missing indexes are omitted, never plotted as zero; planets with fewer than three available indexes are left out, and a low-coverage ABI is flagged in the legend.
+    - ESI histogram against the Habitable Worlds Catalog, with each compared planet marked.
   - **Combined Report** (`combined_template.html`):
-    - Detailed tables and comparative visualizations for all planets, including the same ESI/SPH/PHI/SEPHI/ABI index radar as the summary report.
+    - Detailed tables and comparative visualizations for all planets, including the same ESI/SPH/PHI/SEPHI/ABI index radar and catalog ESI histogram as the summary report.
 
 - **File Locations**:
   - Reports and charts are saved in a session-specific subdirectory under `lifesearch_results/` (e.g., `lifesearch_results/lifesearch_results_20250523_191600/`).
