@@ -240,7 +240,44 @@ The Results page displays links to generated reports after submitting a search.
   - Use the "Back to Search" link to return to the home page, optionally restoring the previous search with `?restore=1`.
   - Navigate to `/configure` to adjust weights and regenerate reports.
 
-### 3.4. API Endpoints
+### 3.4. Astrobiology assumptions and optional scenario JSON
+
+The Astrobiology tab is an opt-in layer beside ESI, SPH, PHI and SEPHI. Its Astrobiology Index (ABI) averages only the factors that are switched on and have a score. Every factor is labelled `measured`, `estimated`, `assumed by user` or `no data`. A factor with no data starts switched off and is never counted as zero.
+
+**Presence of Moons** is assumption-only. There is no confirmed exomoon catalog from which LifeSearch could measure or estimate it, so it starts as `no data`. To test a hypothesis, choose **Likely present** (supposed score 85), **Unlikely present** (supposed score 15), or enter any score from 0 to 100. The result is always labelled `assumed by user` in the interface and reports.
+
+Each planet card also has discreet **Export scenario (JSON)** and **Import scenario (JSON)** controls below its tabs. Export downloads the current parameters, ABI factor toggles and supposed scores for that planet. Import restores that setup after searching for the same planet again. This can help you share a setup or revisit a hypothesis, but JSON is completely optional: searching and generating reports never require it. A file whose `planet_name` belongs to another planet is refused.
+
+You can [download the sample scenario](examples/sample-scenario.json), copy the example below into a `.json` file, or export a scenario from the interface and edit it. Search for `Kepler-22 b` first, then choose **Import scenario (JSON)** on its card. The sample supposes a mass and system age, switches Chemical Disequilibrium off, and assumes moons are likely present.
+
+```json
+{
+  "format": "lifesearch-scenario",
+  "version": 1,
+  "planet_name": "Kepler-22 b",
+  "parameters": {
+    "pl_masse": 36.0,
+    "st_age": 7.0
+  },
+  "parameter_overrides": {
+    "pl_masse": 36.0,
+    "st_age": 7.0
+  },
+  "astrobiology": {
+    "enabled": {
+      "presence_of_moons": true,
+      "chemical_disequilibrium": false
+    },
+    "assumed": {
+      "presence_of_moons": 85
+    }
+  }
+}
+```
+
+Only the fields shown in a scenario are restored. Parameter keys use the same names as the editable planet fields, such as `pl_masse` for mass in Earth masses and `st_age` for system age in billions of years. In `astrobiology.enabled`, `true` includes a factor and `false` excludes it. In `astrobiology.assumed`, values are supposed scores from 0 to 100.
+
+### 3.5. API Endpoints
 
 The application uses API endpoints for dynamic functionality:
 

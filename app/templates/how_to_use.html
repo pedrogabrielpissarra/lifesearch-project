@@ -119,16 +119,63 @@
             factors</em>. With fewer than three factors it is shown in grey
             with a low-coverage warning, so interpret it with caution.
             Presence of Moons is assumption-only because there is no confirmed
-            exomoon catalog: leave it off, suppose a score, or choose likely
-            or unlikely present.
+            exomoon catalog to measure or estimate it from. It starts with
+            <span class="badge bg-secondary">no data</span>, switched off and
+            outside the ABI. To test a moon hypothesis, choose
+            <strong>Likely present</strong> (supposed score 85),
+            <strong>Unlikely present</strong> (supposed score 15), or type any
+            score from 0 to 100. The factor then carries the
+            <span class="badge bg-secondary">assumed by user</span> badge, so
+            reports never present the assumption as a detection.
         </p>
+
+        <h4 class="mt-3">Optional scenario JSON</h4>
         <p>
             Each planet card also has discreet optional
             <strong>Export scenario (JSON)</strong> and
-            <strong>Import scenario (JSON)</strong> controls. They save and
-            restore parameters, factor toggles and supposed scores. JSON is
-            never required to search or generate reports.
+            <strong>Import scenario (JSON)</strong> controls below its tabs.
+            Export downloads the current parameters, factor toggles and
+            supposed scores for that planet. Import restores them after you
+            search for the same planet again. This is useful for sharing a
+            setup or returning to a hypothesis later. JSON is never required
+            to search or generate reports, and a scenario for another planet
+            is refused instead of being applied to the wrong card.
         </p>
+        <p>
+            You can
+            <a href="{{ url_for('static', filename='sample-scenario.json') }}"
+               download="kepler-22-b-lifesearch-scenario.json">download a sample scenario</a>,
+            copy the example below into a <code>.json</code> file, or export
+            your own and edit it. Search for <code>Kepler-22 b</code> first,
+            then use <strong>Import scenario (JSON)</strong> on its card. The
+            sample supposes a mass and system age, switches Chemical
+            Disequilibrium off, and assumes moons are likely present.
+        </p>
+        <details class="mb-3">
+            <summary>Show the sample scenario JSON</summary>
+            <pre class="bg-light border rounded p-3 mt-2"><code>{
+  "format": "lifesearch-scenario",
+  "version": 1,
+  "planet_name": "Kepler-22 b",
+  "parameters": {
+    "pl_masse": 36.0,
+    "st_age": 7.0
+  },
+  "parameter_overrides": {
+    "pl_masse": 36.0,
+    "st_age": 7.0
+  },
+  "astrobiology": {
+    "enabled": {
+      "presence_of_moons": true,
+      "chemical_disequilibrium": false
+    },
+    "assumed": {
+      "presence_of_moons": 85
+    }
+  }
+}</code></pre>
+        </details>
 
         <h4 class="mt-3">4. Generate the reports</h4>
         <p>
