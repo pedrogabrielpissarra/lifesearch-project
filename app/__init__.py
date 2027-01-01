@@ -114,4 +114,14 @@ def create_app():
         prometheus_module = importlib.import_module("prometheus_flask_exporter")
         prometheus_module.PrometheusMetrics(app)
 
+    @app.after_request
+    def _security_headers(response):
+        """Add light security headers to every response."""
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
+        response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+        response.headers.setdefault(
+            "Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+        return response
+
     return app
