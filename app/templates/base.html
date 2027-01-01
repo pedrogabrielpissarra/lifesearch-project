@@ -15,6 +15,14 @@
         .container { max-width: 900px; }
         .brand-logo { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; }
         .nav-pills .nav-link { margin-bottom: 10px; }
+        .nav-pills { flex-wrap: nowrap; }
+        .nav-pills .nav-link { white-space: nowrap; padding-left: 8px; padding-right: 8px; }
+        @media (max-width: 576px) {
+            .brand-logo { width: 48px; height: 48px; }
+            header h1 { font-size: 1.6rem; }
+            .nav-pills .nav-link { font-size: 0.9rem; padding-left: 6px; padding-right: 6px; }
+        }
+
         footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid #ddd; font-size: 0.9em; color: #666; text-align: center; }
             
         /* Tagify */
