@@ -26,3 +26,15 @@ This section documents the main data sources and scientific publications that we
 
 *   **[Standard Primary Habitability (SPH) - PHL](https://phl.upr.edu/projects/standard-primary-habitability-sph)**
     *   A metric developed by the Planetary Habitability Laboratory to quantify the habitability of an exoplanet based on primary conditions for life as we know it.
+
+## How the sources are merged (fallback order)
+
+`merge_data_sources` in `lifesearch/data.py` combines three layers, in this priority order:
+
+1. **NASA Exoplanet Archive** (TAP, `pscomppars` table, 24 h cache) — primary source; its values win.
+2. **Habitable Worlds Catalog** (`lifesearch/data/hwc.csv`, 5,599 planets) — fills fields missing from NASA: mass, radius, period, semi-major axis, eccentricity, stellar age, plus the HWC ESI kept separately as `pl_esi_hwc`. Equilibrium temperature comes from the HWC column **`P_TEMP_EQUIL`, which is already in Kelvin** (e.g. Kepler-22 b = 243.87 K, LHS 1140 b = 205.64 K), so it maps directly to `pl_eqt` with no unit conversion. The surface-temperature column `P_TEMP_SURF` is available in the CSV but is not currently mapped.
+3. **HZGallery** (`lifesearch/data/table-hzgallery.csv`, 5,100 planets) — habitable-zone limits and reference equilibrium temperature.
+
+Planets are matched across sources by normalized name (spacing/case-insensitive), so "Kepler-22 b" matches in all three.
+
+Known limitation: the fallback completes missing fields but does not replace the primary source — if the NASA archive returns no row for a planet, that planet is skipped in `/results` even if it exists in the HWC (this is why Earth and Jupiter do not enter through search).

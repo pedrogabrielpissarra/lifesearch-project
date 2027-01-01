@@ -293,3 +293,9 @@ The application uses API endpoints for dynamic functionality:
 
 This guide provides an overview of the LifeSearch Web Application. For detailed technical information, refer to the API documentation in `docs/api/` or explore source code comments in `app/` and `lifesearch/`.
 ```
+
+## 6. Comparing planets and reading missing-data messages
+
+- **Comparing 4–5 planets:** enter several names on the home page (comma- or line-separated). The results page links to one individual report per planet plus a summary report and a combined report that place the planets side by side across ESI, SPH, PHI, SEPHI and classification. This flow is covered by an automated test using Earth, Kepler-22 b, LHS 1140 b, Jupiter and Kepler-186 f.
+- **"Not enough data to calculate":** when a catalog lacks an input a score needs (for example stellar age for SEPHI, or equilibrium temperature for SPH), the report shows this message in grey instead of 0%. A 0% would look like a verdict on the planet; the message means the data, not the planet, is missing. Scores that are genuinely low still show as numbers.
+- **Where temperatures come from:** equilibrium temperature (`pl_eqt`) comes from the NASA Exoplanet Archive when available, otherwise from the Habitable Worlds Catalog column `P_TEMP_EQUIL` (already in Kelvin), otherwise it is estimated from the star and orbit with the stellar radius converted from solar radii to AU.

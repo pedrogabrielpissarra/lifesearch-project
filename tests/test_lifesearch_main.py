@@ -127,24 +127,24 @@ class TestCalculationsESI:
         assert 0 <= esi <= 100
 
     def test_esi_invalid_values(self):
-        """ESI should return 0 when input values are invalid or missing"""
+        """ESI should be None (insufficient data) when inputs are missing"""
         planet_data = {"pl_rade": None, "pl_dens": None, "pl_eqt": None}
         esi, _ = lm.calculate_esi_score(planet_data, {"Size": 1, "Density": 1, "Habitable Zone": 1})
-        assert esi == 0.0
+        assert esi is None
 
     def test_calculate_esi_score_no_valid_components_alt(self):
         from lifesearch.lifesearch_main import calculate_esi_score
         planet_data = {"pl_rade": None, "pl_dens": None, "pl_eqt": None}
         weights = {"Size": 1.0, "Density": 1.0, "Habitable Zone": 1.0}
         result = calculate_esi_score(planet_data, weights)
-        assert result == (0.0, "#F44336")  # should return 0 and red color for invalid data
+        assert result == (None, "#757575")  # insufficient data -> None, grey
 
     def test_calculate_esi_score_no_valid_components(self):
         from lifesearch.lifesearch_main import calculate_esi_score
         planet_data = {"pl_rade": None, "pl_dens": None, "pl_eqt": None}
         weights = {"Size": 1.0, "Density": 1.0, "Habitable Zone": 1.0}
         result = calculate_esi_score(planet_data, weights)
-        assert result == (0.0, "#F44336")  # 0% => red not grey
+        assert result == (None, "#757575")  # insufficient data -> None, grey
 
 
 class TestCalculationsPHI:
@@ -182,7 +182,7 @@ class TestCalculationsPHI:
         assert 0 <= phi <= 100
 
     def test_phi_invalid_data(self):
-        """PHI should return a valid score (0–100) even when input data is missing"""
+        """PHI should be None (insufficient data) when input data is missing"""
         planet_data = {
             "classification": "",
             "st_spectype": "",
@@ -194,13 +194,13 @@ class TestCalculationsPHI:
             {"Solid Surface": 0.25, "Stable Energy": 0.25,
              "Life Compounds": 0.25, "Stable Orbit": 0.25}
         )
-        assert 0 <= phi <= 100
+        assert phi is None
 
     def test_calculate_phi_score_no_factors(self):
         from lifesearch.lifesearch_main import calculate_phi_score
         planet_data = {"pl_name": "Empty"}
         result = calculate_phi_score(planet_data, {})
-        assert result == (0.0, "#F44336")  # no factors → 0% → red
+        assert result == (None, "#757575")  # no factors -> insufficient data
 
     def test_calculate_phi_score_with_factors(self):
         from lifesearch.lifesearch_main import calculate_phi_score
@@ -235,7 +235,7 @@ class TestCalculationsSPH:
             "pl_orbsmax": 1.0
         }
         sph, _ = lm.calculate_sph_score(planet_data, {"Star": 1.0})
-        assert 0 <= sph <= 100
+        assert sph is None  # no pl_eqt -> insufficient data
 
     def test_sph_hot_star_close_orbit(self):
         """SPH should be valid for hot star with close orbit"""
@@ -246,7 +246,7 @@ class TestCalculationsSPH:
             "pl_orbsmax": 0.1
         }
         sph, _ = lm.calculate_sph_score(planet_data, {"Star": 1.0})
-        assert 0 <= sph <= 100
+        assert sph is None  # no pl_eqt -> insufficient data
 
     def test_sph_invalid_data(self):
         """SPH should return a valid score (0–100) even when data is missing"""
@@ -257,7 +257,7 @@ class TestCalculationsSPH:
             "pl_orbsmax": None
         }
         sph, _ = lm.calculate_sph_score(planet_data, {"Star": 1.0})
-        assert 0 <= sph <= 100
+        assert sph is None  # no pl_eqt -> insufficient data
 
     def test_calculate_sph_score_optimal_range(self):
         from lifesearch.lifesearch_main import calculate_sph_score
@@ -284,8 +284,8 @@ class TestCalculationsSPH:
         from lifesearch.lifesearch_main import calculate_sph_score
         planet_data = {"pl_name": "Broken", "pl_eqt": "not_a_number"}
         score, color = calculate_sph_score(planet_data, {})
-        assert score == 0.0
-        assert color == "#F44336"  # 0% should return red
+        assert score is None
+        assert color == "#757575"  # insufficient data -> grey
 
 
 class TestCalculationsSEPHI:
@@ -443,7 +443,7 @@ class TestDetailedScores:
         planet_data = {"pl_name": "HZMissing", "pl_orbsmax": 1.0}
         hz_tuple = (None, None, None, None, None)  # all invalid
         scores = calculate_detailed_habitability_scores(planet_data, hz_tuple, {})
-        assert scores["Habitable Zone Position"][0] == 15
+        assert scores["Habitable Zone Position"][0] is None  # insufficient data
 
     def test_hz_score_else_25(self):
         from lifesearch.lifesearch_main import calculate_detailed_habitability_scores
@@ -455,7 +455,7 @@ class TestDetailedScores:
         from lifesearch.lifesearch_main import calculate_detailed_habitability_scores
         planet_data = {"pl_name": "HZNoData"}  # missing both lum and orbit
         scores = calculate_detailed_habitability_scores(planet_data, None, {})
-        assert scores["Habitable Zone Position"][0] == 10
+        assert scores["Habitable Zone Position"][0] is None  # insufficient data
 
     def test_star_type_else(self):
         from lifesearch.lifesearch_main import calculate_detailed_habitability_scores

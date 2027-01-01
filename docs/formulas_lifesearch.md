@@ -388,3 +388,22 @@ w_{i,\text{default}} & \text{if initial value is undefined}
 
 **Explanation**:
 The "Reset to Defaults" button in the configuration interface (`configure.html`) restores the weights of ESI and PHI factors to their pre-filled initial values, reflecting the HWC real values (e.g., ESI = 33.33%, PHI = 42.5% for Kepler-477 b). This allows users to revert to initial conditions after adjustments, ensuring consistency with HWC data.
+
+## 14. Implementation notes and known divergences (2026-12 audit)
+
+This section records where the code and the formulas above currently diverge, so the difference is explicit rather than hidden. It does not change the formulas documented in sections 1–13.
+
+### Equilibrium temperature unit conversion
+Section 5 writes Teq = Teff · sqrt(R_star/(2a)) · (1−A)^0.25 with `st_rad` in solar radii and `pl_orbsmax` in AU. The implementation (`enrich_atmosphere_water_magnetic_moons` in `lifesearch/reports.py`) first converts the stellar radius to AU (1 R☉ = 0.00465047 AU); without that conversion Earth would yield ≈3,700 K instead of ≈255 K. When `pl_eqt` is missing from NASA, it is filled from the HWC column `P_TEMP_EQUIL`, already in Kelvin.
+
+### ESI/PHI weights: documentation vs. code (known divergence)
+Sections 1, 2 and 12 describe the scaled component as `S + (1−S)·w/max_weight`, which interpolates each component toward 1.0 as the weight grows. The code instead computes `scaled = S · (w/max_weight)` (see `calculate_esi_score` in `lifesearch/lifesearch_main.py`), and PHI is a weighted average of the factor scores (0.8/0.7/0.0/0.9). Consequences, pinned by the golden tests: with pre-filled weights equal to the similarities themselves, ESI components become S²; and PHI has a real ceiling of 60% for an Earth twin because the Life Compounds factor is hardcoded to 0.0. Which semantics is intended is an open scientific decision; until it is made, this note is the record of the divergence. Note also that this ESI is an arithmetic mean over radius, density and equilibrium temperature — a LifeSearch index inspired by, but not identical to, the Schulze-Makuch ESI (geometric mean including escape velocity).
+
+### Habitable zone definitions (known divergence)
+Section 6 uses S_in = 1.1 and S_out = 0.53 for the conservative zone, with optimistic limits at 0.75×/1.25×. The SEPHI L3 sub-index (section 4) uses the Kopparapu et al. effective-flux coefficients instead, and report charts have used yet another pair of limits (0.95/1.67 √L, optimistic 0.75/2.0 √L). Unifying on a single Kopparapu-based definition is pending.
+
+### Missing data
+When an input required by a score is absent, ESI, SPH, PHI, SEPHI and the detailed factor scores return "no value" and reports display **"Not enough data to calculate"** in grey, instead of 0%. The aggregate habitability score averages only the components that could be computed. A genuinely low score (e.g. Jupiter's SPH) remains numeric.
+
+### Golden tests
+`tests/test_golden_planets.py` pins hand-checked values so calculation changes are deliberate: ESI Earth 100, Kepler-22b 79.47, LHS 1140 b 87.77, Jupiter 38.51; PHI ceiling 60 for an Earth twin; SPH Earth 40 (it uses equilibrium temperature, 255 K); SEPHI Earth 100, LHS 1140 b ≈95.3. The full suite currently has 213 tests.

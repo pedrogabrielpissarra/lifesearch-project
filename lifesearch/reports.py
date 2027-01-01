@@ -13,6 +13,11 @@ matplotlib.use("Agg")  # Set non-interactive backend for matplotlib
 
 logger = logging.getLogger(__name__)
 
+try:
+    from lifesearch.lifesearch_main import INSUFFICIENT_DATA_TEXT
+except Exception:  # pragma: no cover
+    INSUFFICIENT_DATA_TEXT = "Not enough data to calculate"
+
 
 # Helper function to create output directories if they don"t exist
 def ensure_dir(directory):
@@ -476,7 +481,10 @@ def enrich_atmosphere_water_magnetic_moons(data, classification):
             # Parameters remain None if conversion fails
 
         if st_teff_num is not None and st_rad_num is not None and pl_orbsmax_num is not None and pl_orbsmax_num > 0:
-            temp = st_teff_num * ((st_rad_num / (2 * pl_orbsmax_num)) ** 0.5) * ((1 - albedo) ** 0.25)
+            # st_rad is in solar radii, pl_orbsmax in AU: convert R_sun -> AU
+            # (1 R_sun = 0.00465047 AU) before Teq = Teff*sqrt(R*/(2a))*(1-A)^0.25
+            RSUN_AU = 0.00465047
+            temp = st_teff_num * (((st_rad_num * RSUN_AU) / (2 * pl_orbsmax_num)) ** 0.5) * ((1 - albedo) ** 0.25)
             logger.info(f"Temperatura calculada para {data.get('pl_name', 'Desconhecido')}: {temp:.2f} K")
         else:
             logger.warning(f"Unable to calculate temperature for {data.get('pl_name', 'Unknown')}, using default value of 278 K.")
@@ -577,19 +585,22 @@ def get_score_info(scores_dict, field_name):
     """
     default_numeric_score = 0.0
     default_color = "#808080"
-    default_text = "N/A"
+    default_text = INSUFFICIENT_DATA_TEXT
 
     if not isinstance(scores_dict, dict):
         logger.warning(f"scores_dict is not a dict for field '{field_name}'. Using default score info.")
-        return {"score": default_numeric_score, "color": default_color, "text": default_text}
+        return {"score": default_numeric_score, "color": default_color, "text": default_text, "display": default_text}
 
     # Check if the field exists as a dict
     if isinstance(scores_dict.get(field_name), dict):
         score_dict = scores_dict.get(field_name)
+        _score = score_dict.get("score", default_numeric_score)
+        _text = score_dict.get("text", default_text)
         return {
-            "score": score_dict.get("score", default_numeric_score),
+            "score": _score,
             "color": score_dict.get("color", default_color),
-            "text": score_dict.get("text", default_text)
+            "text": _text,
+            "display": _text if _score is None or (isinstance(_score, float) and pd.isna(_score)) else f"{float(_score):.2f}%",
         }
 
     # Check if the field exists as a tuple
@@ -598,7 +609,7 @@ def get_score_info(scores_dict, field_name):
     if not isinstance(score_tuple, tuple) or len(score_tuple) < 1 or pd.isna(score_tuple[0]):
         if not (isinstance(score_tuple, tuple) and len(score_tuple) >= 1 and pd.isna(score_tuple[0])):
             logger.debug(f"Invalid or missing score_tuple for field '{field_name}'. score_tuple: {score_tuple}. Using default score info.")
-        return {"score": default_numeric_score, "color": default_color, "text": default_text}
+        return {"score": default_numeric_score, "color": default_color, "text": default_text, "display": default_text}
 
     raw_score_value = score_tuple[0]
     numeric_val_for_format = default_numeric_score
@@ -621,7 +632,8 @@ def get_score_info(scores_dict, field_name):
     return {
         "score": numeric_val_for_format,
         "color": color_val,
-        "text": text_val
+        "text": text_val,
+        "display": f"{numeric_val_for_format:.2f}%",
     }
 
 
@@ -656,18 +668,18 @@ def _prepare_data_for_aggregated_reports(all_planets_report_data, output_dir):
     def get_score_info(scores_dict, field_name):
         default_numeric_score = 0.0
         default_color = "#808080"
-        default_text = "N/A"
+        default_text = INSUFFICIENT_DATA_TEXT
 
         if not isinstance(scores_dict, dict):
             logger.warning(f"scores_dict is not a dict for field '{field_name}'. Using default score info.")
-            return {"score": default_numeric_score, "color": default_color, "text": default_text}
+            return {"score": default_numeric_score, "color": default_color, "text": default_text, "display": default_text}
 
         score_tuple = scores_dict.get(field_name)
 
         if not isinstance(score_tuple, tuple) or len(score_tuple) < 1 or pd.isna(score_tuple[0]):
             if not (isinstance(score_tuple, tuple) and len(score_tuple) >= 1 and pd.isna(score_tuple[0])):
                 logger.debug(f"Invalid or missing score_tuple for field '{field_name}'. score_tuple: {score_tuple}. Using default score info.")
-            return {"score": default_numeric_score, "color": default_color, "text": default_text}
+            return {"score": default_numeric_score, "color": default_color, "text": default_text, "display": default_text}
 
         raw_score_value = score_tuple[0]
         numeric_val_for_format = default_numeric_score
@@ -795,11 +807,11 @@ def _prepare_data_for_aggregated_reports(all_planets_report_data, output_dir):
 
         # Prepare scores for SEPHI
         sephi_scores_for_template = {
-            "SEPHI": {"score": 0.0, "color": "#808080", "text": "N/A"},
-            "SEPHI_L1": {"score": 0.0, "color": "#808080", "text": "N/A"},
-            "SEPHI_L2": {"score": 0.0, "color": "#808080", "text": "N/A"},
-            "SEPHI_L3": {"score": 0.0, "color": "#808080", "text": "N/A"},
-            "SEPHI_L4": {"score": 0.0, "color": "#808080", "text": "N/A"}
+            "SEPHI": {"score": 0.0, "color": "#808080", "text": INSUFFICIENT_DATA_TEXT, "display": INSUFFICIENT_DATA_TEXT},
+            "SEPHI_L1": {"score": 0.0, "color": "#808080", "text": INSUFFICIENT_DATA_TEXT, "display": INSUFFICIENT_DATA_TEXT},
+            "SEPHI_L2": {"score": 0.0, "color": "#808080", "text": INSUFFICIENT_DATA_TEXT, "display": INSUFFICIENT_DATA_TEXT},
+            "SEPHI_L3": {"score": 0.0, "color": "#808080", "text": INSUFFICIENT_DATA_TEXT, "display": INSUFFICIENT_DATA_TEXT},
+            "SEPHI_L4": {"score": 0.0, "color": "#808080", "text": INSUFFICIENT_DATA_TEXT, "display": INSUFFICIENT_DATA_TEXT}
         }
 
         if isinstance(sephi_processed, dict):
@@ -818,24 +830,49 @@ def _prepare_data_for_aggregated_reports(all_planets_report_data, output_dir):
                         sephi_scores_for_template[display_key] = {
                             "score": score,
                             "color": color,
-                            "text": text
+                            "text": text,
+                            "display": f"{score:.2f}%",
                         }
                     except (ValueError, TypeError) as e:
                         logger.warning(f"Error processing SEPHI score for {key} in planet {planet_name_for_log}: {e}")
 
-        # Calculate Habitability Score
-        components = [
-            scores_for_template["Temperature"]["score"],
-            scores_for_template["Bio Potential"]["score"],
-            scores_for_template["Magnetic_Activity"]["score"],
-            scores_for_template["System_Age"]["score"],
-            scores_for_template["Presence of Moons"]["score"],
-            scores_for_template["Size"]["score"],
-            scores_for_template["Density"]["score"]
-        ]
+        # "Temperature"/"Bio Potential"/"Presence of Moons" are not produced by
+        # calculate_detailed_habitability_scores, so reading them from
+        # scores_processed always yielded 0 and dragged the geometric mean to
+        # ~0 for every planet. Map them to the equivalent enriched scores
+        # (only when the underlying data exists) and average over the
+        # components that are actually available.
+        _has_temp_data = any(planet_raw_TAP_data.get(k) is not None
+                             for k in ("pl_eqt", "st_teff"))
+        if _has_temp_data:
+            for _key, _src in (("Temperature", "Atmosphere_Potential"),
+                               ("Bio Potential", "Liquid_Water_Potential")):
+                scores_for_template[_key] = {
+                    "score": scores_for_template[_src]["score"],
+                    "color": scores_for_template[_src]["color"],
+                    "text": scores_for_template[_src]["text"],
+                }
+        if planet_raw_TAP_data.get("pl_masse") is not None:
+            scores_for_template["Presence of Moons"] = {
+                "score": scores_for_template["Presence_of_Moons"]["score"],
+                "color": scores_for_template["Presence_of_Moons"]["color"],
+                "text": scores_for_template["Presence_of_Moons"]["text"],
+            }
+        _component_keys = []
+        if _has_temp_data:
+            _component_keys += ["Temperature", "Bio Potential"]
+        if planet_raw_TAP_data.get("pl_masse") is not None:
+            _component_keys += ["Magnetic_Activity", "Presence of Moons"]
+        for _key, _src in (("System_Age", "System Age"), ("Size", "Size"),
+                           ("Density", "Density")):
+            if (isinstance(scores_processed, dict) and _src in scores_processed
+                    and scores_for_template[_key].get("display") != INSUFFICIENT_DATA_TEXT):
+                _component_keys.append(_key)
+        components = [scores_for_template[k]["score"] for k in _component_keys]
         habitability_score_value = 0.0
         if components:
-            habitability_score_value = np.power(np.prod([max(1e-10, c) for c in components]), 1 / 7)
+            habitability_score_value = np.power(
+                np.prod([max(1e-10, c) for c in components]), 1 / len(components))
             habitability_score_value = np.clip(habitability_score_value, 0, 100)
         else:
             logger.warning(f"No components available to calculate Habitability Score for {planet_name_for_log}. Set to 0.")
@@ -843,7 +880,8 @@ def _prepare_data_for_aggregated_reports(all_planets_report_data, output_dir):
         scores_for_template["Habitability"] = {
             "score": habitability_score_value,
             "color": get_color_for_percentage(habitability_score_value),
-            "text": "Overall Habitability Score"
+            "text": "Overall Habitability Score",
+            "display": f"{habitability_score_value:.2f}%" if components else INSUFFICIENT_DATA_TEXT,
         }
 
         is_warm_classified = "Warm" in classification_text
@@ -854,7 +892,8 @@ def _prepare_data_for_aggregated_reports(all_planets_report_data, output_dir):
         scores_for_template["Habitability"] = {
             "score": habitability_score_value,
             "color": get_color_for_percentage(habitability_score_value),
-            "text": "Overall Habitability Score"
+            "text": "Overall Habitability Score",
+            "display": f"{habitability_score_value:.2f}%" if components else INSUFFICIENT_DATA_TEXT,
         }
 
         # Calculate travel curiosities
@@ -890,7 +929,9 @@ def _prepare_data_for_aggregated_reports(all_planets_report_data, output_dir):
         else:
             raw_pl_masse = planet_raw_TAP_data.get("pl_masse")
             if not pd.notna(raw_pl_masse):
-                raw_pl_masse = planet_raw_TAP_data.get("pl_bmassj")
+                # pl_bmassj is in Jupiter masses: convert to Earth masses
+                _bmassj = planet_raw_TAP_data.get("pl_bmassj")
+                raw_pl_masse = float(_bmassj) * 317.83 if pd.notna(_bmassj) else None
             raw_pl_rade = planet_raw_TAP_data.get("pl_rade")
             if pd.notna(raw_pl_masse) and pd.notna(raw_pl_rade):
                 try:
@@ -988,7 +1029,10 @@ def _prepare_data_for_aggregated_reports(all_planets_report_data, output_dir):
             "distance_light_years": distance_ly_str,
             "equilibrium_temp_k": format_float_field(planet_raw_TAP_data.get("pl_eqt"), ".0f"),
             "planet_radius_earth": format_float_field(planet_raw_TAP_data.get("pl_rade")),
-            "planet_mass_earth": format_float_field(planet_raw_TAP_data.get("pl_bmassj") if pd.notna(planet_raw_TAP_data.get("pl_bmassj")) else planet_raw_TAP_data.get("pl_masse"), ".2f"),
+            "planet_mass_earth": format_float_field(
+                planet_raw_TAP_data.get("pl_masse") if pd.notna(planet_raw_TAP_data.get("pl_masse"))
+                else (float(planet_raw_TAP_data.get("pl_bmassj")) * 317.83  # M_Jup -> M_Earth
+                      if pd.notna(planet_raw_TAP_data.get("pl_bmassj")) else None), ".2f"),
             "planet_density_gcm3": format_float_field(planet_raw_TAP_data.get("pl_dens")),
             "surface_gravity_g": surface_gravity_value_str,
             "orbital_period_days": format_float_field(planet_raw_TAP_data.get("pl_orbper")),

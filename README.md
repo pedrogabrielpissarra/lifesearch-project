@@ -196,3 +196,10 @@ You’ll be redirected to a results page with links to:
 *   Charts are saved as PNG images in the `lifesearch_results/session_name_YYYYMMDD_HHMMSS/charts/` directory and are referenced in the HTML reports.
 *   For production deployment, use a WSGI server like Gunicorn or Waitress instead of the Flask development server.
 
+## Recent calculation fixes and test coverage
+
+- **Equilibrium temperature (Teq):** when `pl_eqt` is missing, the stellar radius is converted from solar radii to AU (1 R☉ = 0.00465047 AU) before applying Teq = Teff · sqrt(R*/(2a)) · (1−A)^0.25. Earth without a measured `pl_eqt` now yields ≈255 K.
+- **HWC temperature fallback:** the Habitable Worlds Catalog column `P_TEMP_EQUIL` (already in Kelvin, e.g. Kepler-22 b = 243.87 K) fills `pl_eqt` when the NASA Exoplanet Archive has no value; NASA values still take precedence.
+- **Missing data:** scores that cannot be computed for lack of input data display **"Not enough data to calculate"** (grey) instead of a misleading 0%. Genuinely low scores remain numeric.
+- **Planet comparison:** searching 4–5 planets produces individual, summary and combined reports side by side (verified end to end with Earth, Kepler-22 b, LHS 1140 b, Jupiter and Kepler-186 f).
+- **Tests:** the suite currently has **213 tests**, including golden tests (`tests/test_golden_planets.py`) pinning hand-checked ESI/SPH/PHI/SEPHI values for Earth, Kepler-22b, LHS 1140 b and Jupiter, and `tests/test_insufficient_data.py` for the missing-data behaviour. Run them with `python -m pytest -q`.
