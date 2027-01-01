@@ -91,6 +91,10 @@ Environment variables (all optional for local development):
 | `PORT` | Port the server listens on | `8000` |
 | `FLASK_SECRET_KEY` | Flask session secret; set a strong random value in production (required on Render) | development fallback locally |
 | `FLASK_DEBUG` | Set to `1` to enable Flask debug mode and the reloader locally | off |
+| `RESULTS_RETENTION_HOURS` | Generated report runs older than this are deleted automatically | `24` |
+| `RESULTS_MAX_RUNS` | Maximum number of generated report runs kept on disk | `50` |
+
+Generated reports are cleaned up automatically so the server does not fill up: on startup and after each new report, runs older than `RESULTS_RETENTION_HOURS` are deleted and only the `RESULTS_MAX_RUNS` most recent runs are kept. The report you just generated is never deleted by the cleanup.
 
 For a production-style local run, use Gunicorn instead of the development server:
 
