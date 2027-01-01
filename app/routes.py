@@ -93,6 +93,17 @@ def prepare_planet_dataset(planet_name, api_data, hwc_df, hz_gallery_df, logger=
         return None, None
 
     combined_data.setdefault("pl_name", planet_name)
+    sources = []
+    if api_data is not None:
+        sources.append("NASA Exoplanet Archive")
+    if combined_data.get("pl_esi_hwc") is not None or combined_data.get("hwc_esi") is not None:
+        sources.append("Habitable Worlds Catalog (HWC)")
+    if not sources:
+        sources = ["Habitable Worlds Catalog (HWC)", "HZGallery"]
+    elif api_data is None:
+        sources.append("HZGallery")
+    combined_data["data_sources_used"] = sources
+    combined_data["data_sources_text"] = "Data obtained from " + ", ".join(sources[:-1]) + (" and " if len(sources)>1 else "") + sources[-1] + "."
     return normalized_planet_name, combined_data
 
 

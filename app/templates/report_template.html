@@ -250,8 +250,7 @@
         </div>
 
         <footer>
-            <p>Primary data from the NASA Exoplanet Archive when available, complemented by the local Habitable Worlds Catalog and HZGallery snapshots. If NASA does not respond in time, local catalogues fill the gaps and this report still lists every source used.</p>
-            <p>Data obtained from:</p>
+            {% for planet_data in planets_data %}{% if planet_data.data_sources_text %}<p>{{ planet_data.planet_name }}: {{ planet_data.data_sources_text }}</p>{% endif %}{% endfor %}<p>Data obtained from:</p>
             <p>
                 <a href="https://exoplanetarchive.ipac.caltech.edu/index.html" target="_blank" rel="noopener">NASA Exoplanet Archive</a> |
                 <a href="https://phl.upr.edu/hwc/data" target="_blank" rel="noopener">PHL Habitable Worlds Catalog</a> |
