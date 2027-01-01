@@ -38,3 +38,7 @@ LifeSearch runs on the web, including on modest hosting and phones. Contribution
 - Keep the honest data labels: measured, estimated, assumed by user and no data must never be blurred.
 - Add or update tests for what you change, and keep the full suite green.
 - Describe what each new or changed file does: a short header or docstring at the top explaining what it executes, its inputs and its outputs, so reviewers can follow without guessing.
+
+## Scientific basis
+
+LifeSearch is built on published papers and established catalogues. If you propose a new formula, index or factor, please show where it comes from: link the paper or source behind it, or explain your background in the field so reviewers can weigh the proposal. Citizen scientists are very welcome; a clear citation helps everyone trust the change. Speculative ideas are fine as clearly labelled assumptions, never as silent defaults.
