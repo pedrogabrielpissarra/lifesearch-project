@@ -2,3 +2,5 @@
 __pycache__/
 *.pyc
 lifesearch_results/
+lifesearch/data/*.csv.bak
+lifesearch/data/.*.catalog.json
