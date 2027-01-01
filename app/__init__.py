@@ -88,6 +88,11 @@ def create_app():
     )
     app.config['SESSION_PERMANENT'] = False
 
+    # Flush generated reports left over from previous runs so the
+    # results directory does not grow without bound on the server.
+    from .results_cleanup import cleanup_old_results
+    cleanup_old_results(app.config["RESULTS_DIR"])
+
     ensure_cache_ready()
 
     # Import and register routes

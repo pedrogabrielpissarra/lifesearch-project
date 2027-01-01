@@ -37,6 +37,7 @@ from lifesearch.reports import (
     plot_scores_comparison,
 )
 from .forms import HabitabilityWeightsForm, PHIWeightsForm, PlanetSearchForm
+from .results_cleanup import cleanup_old_results
 
 logger = logging.getLogger(__name__)
 
@@ -883,6 +884,10 @@ def results():
     else:
         logger.warning("No planet data was processed or all processing attempts failed. Skipping summary and combined reports.")
         flash("No data was processed for any of the planets, or all processing failed. Summary and combined reports could not be generated.", "warning")
+
+    # Flush old generated reports, always keeping the run just created.
+    cleanup_old_results(current_app.config["RESULTS_DIR"],
+                        keep=absolute_session_results_dir)
 
     return render_template(
         "results.html",
