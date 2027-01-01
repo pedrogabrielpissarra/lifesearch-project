@@ -40,6 +40,7 @@
             @media (max-width: 768px) { td { word-break: break-word; } .badge { white-space: normal; } }
             .abi-table { width: 100%; table-layout: fixed; } .abi-table th:nth-child(1){width:22%} .abi-table th:nth-child(2){width:23%} .abi-table th:nth-child(3){width:55%} .abi-table td{word-break:break-word}
             table.table { width: 100%; table-layout: fixed; } table.table th:first-child, table.table td:first-child { width: 45%; } table.table td { word-break: break-word; }
+            .progress-custom { max-width: 100%; } .score-value { max-width: 100%; } @media (max-width: 900px) { .progress-custom { width: 80px; } .score-value { min-width: 56px; } table.table { table-layout: auto; } }
     </style>
 </head>
 <body>
@@ -252,7 +253,7 @@
         </div>
 
         <footer>
-            {% for planet_data in planets_data %}{% if planet_data.data_sources_text %}<p>{{ planet_data.planet_name }}: {{ planet_data.data_sources_text }}</p>{% endif %}{% endfor %}<p>Sources:</p>
+            {% if planet_data.data_sources_text %}<p>{{ planet_data.pl_name }}: {{ planet_data.data_sources_text }}</p>{% endif %}<p>Sources:</p>
             <p>
                 <a href="https://exoplanetarchive.ipac.caltech.edu/index.html" target="_blank" rel="noopener">NASA Exoplanet Archive</a> |
                 <a href="https://phl.upr.edu/hwc/data" target="_blank" rel="noopener">PHL Habitable Worlds Catalog</a> |
