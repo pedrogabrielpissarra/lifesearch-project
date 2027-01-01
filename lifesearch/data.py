@@ -503,6 +503,9 @@ def merge_data_sources(api_data, hwc_df=None, hz_gallery_df=None, planet_name_fo
                         # P_TEMP_EQUIL is already in Kelvin (e.g. Kepler-22 b = 243.87 K
                         # in hwc.csv), same unit as NASA's pl_eqt: no +273.15 conversion.
                         'P_TEMP_EQUIL': ('pl_eqt', float),
+                        # P_FLUX is insolation in Earth flux, same unit
+                        # as NASA's pl_insol.
+                        'P_FLUX': ('pl_insol', float),
                         'P_ESI': ('pl_esi_hwc', lambda x: float(x) * 100 if pd.notna(x) and str(x).strip() != "" else None),
                         'S_AGE': ('st_age', float)
                     }

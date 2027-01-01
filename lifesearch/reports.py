@@ -827,6 +827,310 @@ def plot_index_radar(all_planets_report_data, output_path,
         return None
 
 
+# --- HWC-inspired charts: Teq-insolation and catalog ESI histogram ---
+
+EARTH_EQUILIBRIUM_TEMP_K = 255.0
+
+_HWC_ESI_CACHE = {}
+
+
+def _temperature_insolation_plot_data(planet_data, star_data=None,
+                                      hz_limits=None):
+    """Equilibrium temperature / insolation pair for the chart, or Nones.
+
+    Insolation (Earth flux = 1) comes from pl_insol (NASA, or HWC
+    P_FLUX merged into it) and falls back to L/a^2 from the stellar
+    luminosity and semi-major axis.  The equilibrium temperature must
+    be a real pl_eqt value: deriving it from the insolation would put
+    the point exactly on the reference curve and disguise an estimate
+    as a measurement.  Habitable-zone flux bands are converted from
+    the AU limits used by the habitable-zone map (S = L/a^2, or the
+    planet's own insolation scaled by (a_planet/a_edge)^2); when they
+    cannot be converted they stay None instead of being invented.
+    """
+    planet_data = planet_data if isinstance(planet_data, dict) else {}
+    hz = _habitable_zone_plot_data(planet_data, star_data, hz_limits)
+    orbit = hz["planet_orbit_au"]
+    earth_au = hz["earth_equivalent_au"]
+
+    insolation = _positive_or_none(planet_data.get("pl_insol"))
+    insolation_source = "catalog insolation" if insolation else None
+    if insolation is None and earth_au is not None and orbit is not None:
+        insolation = (earth_au / orbit) ** 2
+        insolation_source = "derived from luminosity and orbit"
+
+    def flux_at(edge_au):
+        if edge_au is None:
+            return None
+        # Anchor the band to the planet's own insolation scale first:
+        # catalog insolation and luminosity can disagree, and the band
+        # must stay consistent with the plotted point and the AU map.
+        if insolation is not None and orbit is not None:
+            return insolation * (orbit / edge_au) ** 2
+        if earth_au is not None:
+            return (earth_au / edge_au) ** 2
+        return None
+
+    def band(inner_au, outer_au):
+        # Inner edge receives more flux: band is (low flux, high flux).
+        high, low = flux_at(inner_au), flux_at(outer_au)
+        if low is None or high is None or not low < high:
+            return None
+        return (low, high)
+
+    return {
+        "equilibrium_temp_k": _positive_or_none(planet_data.get("pl_eqt")),
+        "insolation_earth": insolation,
+        "insolation_source": insolation_source,
+        "optimistic_flux_band": band(hz["optimistic_inner_au"],
+                                     hz["optimistic_outer_au"]),
+        "conservative_flux_band": band(hz["conservative_inner_au"],
+                                       hz["conservative_outer_au"]),
+    }
+
+
+def plot_temperature_insolation(planet_data, star_data, hz_limits,
+                                output_path, planet_name_slug):
+    """Equilibrium temperature vs insolation, HWC style.
+
+    Log insolation axis (Earth flux = 1), optimistic/conservative
+    habitable-zone flux bands, the Earth reference point (1, 255 K)
+    and the Teq = 255 * S^0.25 reference curve.  Returns the saved
+    filename, or None when temperature or insolation is unknown
+    (the report then shows a "not available" note instead).
+    """
+    ensure_dir(output_path)
+    planet_name_slug = _safe_slug(planet_name_slug)
+    plot_filename = f"{planet_name_slug}_temp_insolation.png"
+    full_plot_path = os.path.join(output_path, plot_filename)
+
+    data = _temperature_insolation_plot_data(planet_data, star_data,
+                                             hz_limits)
+    temp = data["equilibrium_temp_k"]
+    insolation = data["insolation_earth"]
+    if temp is None or insolation is None:
+        logger.warning(
+            f"Temperature-insolation chart skipped for "
+            f"{planet_name_slug}: Teq={temp}, insolation={insolation} "
+            f"(not enough data).")
+        return None
+
+    try:
+        planet_name_value = (planet_data.get("pl_name", planet_name_slug)
+                             if isinstance(planet_data, dict)
+                             else planet_name_slug)
+        fig, ax = plt.subplots(figsize=(7, 5.5))
+
+        bands = [data["optimistic_flux_band"],
+                 data["conservative_flux_band"]]
+        x_values = [insolation, 1.0] + [edge for band in bands if band
+                                        for edge in band]
+        x_min, x_max = min(x_values) / 3, max(x_values) * 3
+        if data["optimistic_flux_band"]:
+            low, high = data["optimistic_flux_band"]
+            ax.axvspan(low, high, alpha=0.25, color="palegreen",
+                       label=f"Optimistic HZ flux ({low:.2f}-{high:.2f} "
+                             f"Earth flux)")
+        if data["conservative_flux_band"]:
+            low, high = data["conservative_flux_band"]
+            ax.axvspan(low, high, alpha=0.45, color="green",
+                       label=f"Conservative HZ flux ({low:.2f}-{high:.2f} "
+                             f"Earth flux)")
+
+        curve_x = np.logspace(math.log10(x_min), math.log10(x_max), 100)
+        ax.plot(curve_x, EARTH_EQUILIBRIUM_TEMP_K * curve_x ** 0.25,
+                linestyle="--", color="grey", linewidth=1,
+                label="Teq = 255 K x S^0.25 reference")
+        ax.plot(1.0, EARTH_EQUILIBRIUM_TEMP_K, marker="D", markersize=8,
+                color="darkgreen", linestyle="None",
+                label="Earth (1 Earth flux, 255 K)")
+        ax.annotate("Earth", (1.0, EARTH_EQUILIBRIUM_TEMP_K),
+                    textcoords="offset points", xytext=(6, 6),
+                    fontsize=9, color="darkgreen")
+        ax.plot(insolation, temp, marker="o", markersize=12, color="blue",
+                linestyle="None",
+                label=f"{planet_name_value} ({insolation:.2f} Earth flux, "
+                      f"{temp:.0f} K; {data['insolation_source']})")
+        ax.annotate(str(planet_name_value), (insolation, temp),
+                    textcoords="offset points", xytext=(8, -14),
+                    fontsize=10, color="blue")
+        if not any(bands):
+            ax.text(0.5, 0.92,
+                    f"{INSUFFICIENT_DATA_TEXT}: no habitable-zone "
+                    f"flux band",
+                    transform=ax.transAxes, ha="center", fontsize=9,
+                    color="#dc3545", style="italic")
+
+        ax.set_xscale("log")
+        ax.set_xlim(x_min, x_max)
+        ax.set_xlabel("Insolation (Earth flux = 1, log scale)")
+        ax.set_ylabel("Equilibrium temperature (K)")
+        ax.set_title(f"Equilibrium Temperature vs Insolation for "
+                     f"{planet_name_value}")
+        ax.grid(True, which="both", alpha=0.3)
+        ax.legend(loc="upper left", fontsize=8)
+        plt.tight_layout()
+        plt.savefig(full_plot_path, dpi=150)
+        plt.close(fig)
+        logger.info(f"Temperature-insolation plot saved to {full_plot_path}")
+        return plot_filename
+    except Exception as e:
+        logger.error(f"Error generating temperature-insolation plot for "
+                     f"{planet_name_slug}: {e}", exc_info=True)
+        traceback.print_exc()
+        return None
+
+
+def _hwc_esi_values(catalog_path=None):
+    """HWC catalog ESI values as percentages (0-100), cached by mtime.
+
+    Reads only the P_ESI column of hwc.csv (0-1 in the catalog).
+    Missing file, missing column or unreadable CSV returns an empty
+    list: the histogram is then skipped, never faked.
+    """
+    if catalog_path is None:
+        catalog_path = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                    "data", "hwc.csv")
+    try:
+        mtime = os.path.getmtime(catalog_path)
+    except OSError:
+        return []
+    cached = _HWC_ESI_CACHE.get(catalog_path)
+    if cached is not None and cached[0] == mtime:
+        return list(cached[1])
+    try:
+        frame = pd.read_csv(catalog_path, usecols=["P_ESI"])
+        values = pd.to_numeric(frame["P_ESI"], errors="coerce") * 100
+        values = [float(v) for v in values
+                  if pd.notna(v) and math.isfinite(v) and 0 <= v <= 100]
+    except Exception as e:
+        logger.warning(f"Could not read HWC ESI column from "
+                       f"{catalog_path}: {e}")
+        return []
+    _HWC_ESI_CACHE[catalog_path] = (mtime, values)
+    return list(values)
+
+
+def _esi_marker(planet_data, scores=None):
+    """(label, ESI %) marker for one planet, or None.
+
+    Prefers the planet's own HWC ESI (pl_esi_hwc, same catalog and
+    formula as the histogram); falls back to the LifeSearch ESI from
+    the scores, labelled as such so the two are never confused.
+    """
+    planet_data = planet_data if isinstance(planet_data, dict) else {}
+    name = str(planet_data.get("pl_name") or "Planet")
+    hwc_esi = _score_value_or_none(planet_data.get("pl_esi_hwc"))
+    if hwc_esi is not None:
+        return {"name": name, "esi": hwc_esi, "source": "HWC ESI"}
+    if isinstance(scores, dict):
+        lifesearch_esi = _score_value_or_none(scores.get("ESI"))
+        if lifesearch_esi is not None:
+            return {"name": name, "esi": lifesearch_esi,
+                    "source": "LifeSearch ESI"}
+    return None
+
+
+def _esi_histogram_data(markers, catalog_values):
+    """Histogram bins, counts and marker percentiles, or None."""
+    values = [v for v in (catalog_values or [])
+              if to_float_or_none(v) is not None and 0 <= float(v) <= 100]
+    markers = [m for m in (markers or [])
+               if isinstance(m, dict)
+               and _score_value_or_none(m.get("esi")) is not None]
+    if not values or not markers:
+        return None
+    bins = list(range(0, 105, 5))
+    counts, _ = np.histogram(values, bins=bins)
+    enriched = []
+    for marker in markers:
+        esi = _score_value_or_none(marker["esi"])
+        percentile = 100.0 * sum(1 for v in values if v < esi) / len(values)
+        enriched.append({**marker, "esi": esi, "percentile": percentile})
+    return {"bins": bins, "counts": [int(c) for c in counts],
+            "catalog_count": len(values), "markers": enriched}
+
+
+def _plot_esi_histogram(markers, output_path, filename, catalog_path=None,
+                        catalog_values=None):
+    ensure_dir(output_path)
+    if catalog_values is None:
+        catalog_values = _hwc_esi_values(catalog_path)
+    data = _esi_histogram_data(markers, catalog_values)
+    if data is None:
+        logger.warning("ESI histogram skipped: no catalog values or no "
+                       "planet ESI marker (not enough data).")
+        return None
+    full_plot_path = os.path.join(output_path, filename)
+    try:
+        fig, ax = plt.subplots(figsize=(7, 5.5))
+        ax.hist(catalog_values, bins=data["bins"], color="steelblue",
+                alpha=0.75, edgecolor="white",
+                label=f"HWC catalog ({data['catalog_count']} planets)")
+        colors = ["#d62728", "#2ca02c", "#9467bd", "#ff7f0e", "#17becf"]
+        for i, marker in enumerate(data["markers"]):
+            ax.axvline(marker["esi"], color=colors[i % len(colors)],
+                       linewidth=2.5,
+                       label=f"{marker['name']} ({marker['source']} "
+                             f"{marker['esi']:.1f}%, above "
+                             f"{marker['percentile']:.1f}% of catalog)")
+        ax.axvline(100, color="darkgreen", linestyle="--", linewidth=1.5,
+                   label="Earth (ESI 100%)")
+        ax.set_xlim(0, 100)
+        ax.set_xlabel("Earth Similarity Index - ESI (%)")
+        ax.set_ylabel("Number of planets")
+        ax.set_title("ESI Distribution in the Habitable Worlds Catalog")
+        ax.grid(True, axis="y", alpha=0.3)
+        ax.legend(loc="upper right", fontsize=8)
+        plt.tight_layout()
+        plt.savefig(full_plot_path, dpi=150)
+        plt.close(fig)
+        logger.info(f"ESI histogram saved to {full_plot_path}")
+        return filename
+    except Exception as e:
+        logger.error(f"Error generating ESI histogram: {e}", exc_info=True)
+        traceback.print_exc()
+        return None
+
+
+def plot_esi_histogram(planet_data, scores, output_path, planet_name_slug,
+                       catalog_path=None, catalog_values=None):
+    """HWC catalog ESI histogram with this planet marked.
+
+    Returns the saved filename, or None when the catalog or the
+    planet's ESI is unavailable (report shows a note instead).
+    """
+    planet_name_slug = _safe_slug(planet_name_slug)
+    marker = _esi_marker(planet_data, scores)
+    return _plot_esi_histogram(
+        [marker] if marker else [], output_path,
+        f"{planet_name_slug}_esi_histogram.png",
+        catalog_path=catalog_path, catalog_values=catalog_values)
+
+
+def plot_esi_histogram_comparison(all_planets_report_data, output_path,
+                                  filename="esi_histogram.png",
+                                  catalog_path=None, catalog_values=None):
+    """HWC catalog ESI histogram with every compared planet marked."""
+    markers = []
+    if isinstance(all_planets_report_data, (list, tuple)):
+        for entry in all_planets_report_data:
+            if not isinstance(entry, dict):
+                continue
+            planet_data = entry.get("planet_data_dict") or {}
+            if entry.get("planet_name") and not planet_data.get("pl_name"):
+                planet_data = {**planet_data,
+                               "pl_name": entry["planet_name"]}
+            scores = (entry.get("scores_for_report")
+                      or entry.get("scores") or {})
+            marker = _esi_marker(planet_data, scores)
+            if marker:
+                markers.append(marker)
+    return _plot_esi_histogram(markers, output_path, filename,
+                               catalog_path=catalog_path,
+                               catalog_values=catalog_values)
+
+
 # --- HTML Report Generation ---
 def generate_planet_report_html(planet_data_dict, scores, sephi_scores, plots, template_env, output_dir, planet_name_slug, astrobiology=None):
     """Generates an individual HTML report for a planet.
@@ -1707,9 +2011,14 @@ def generate_summary_report_html(all_planets_report_data, template_env, output_d
 
         radar_filename = plot_index_radar(
             all_planets_report_data, os.path.join(output_dir, "charts"))
+        esi_histogram_filename = plot_esi_histogram_comparison(
+            all_planets_report_data, os.path.join(output_dir, "charts"))
         context = {"all_planets_data": processed_planets_data,
                    "radar_plot": (f"charts/{radar_filename}"
                                   if radar_filename else None),
+                   "esi_histogram_plot": (
+                       f"charts/{esi_histogram_filename}"
+                       if esi_histogram_filename else None),
                    "datetime": datetime}
         html_content = template.render(context)
 
@@ -1801,9 +2110,14 @@ def generate_combined_report_html(all_planets_report_data, template_env, output_
 
         radar_filename = plot_index_radar(
             all_planets_report_data, os.path.join(output_dir, "charts"))
+        esi_histogram_filename = plot_esi_histogram_comparison(
+            all_planets_report_data, os.path.join(output_dir, "charts"))
         context = {"all_planets_data": processed_planets_data,
                    "radar_plot": (f"charts/{radar_filename}"
                                   if radar_filename else None),
+                   "esi_histogram_plot": (
+                       f"charts/{esi_histogram_filename}"
+                       if esi_histogram_filename else None),
                    "datetime": datetime}
         html_content = template.render(context)
 

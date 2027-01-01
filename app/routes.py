@@ -34,9 +34,11 @@ from lifesearch.reports import (
     generate_combined_report_html,
     generate_planet_report_html,
     generate_summary_report_html,
+    plot_esi_histogram,
     plot_habitable_zone,
     plot_mass_radius,
     plot_scores_comparison,
+    plot_temperature_insolation,
 )
 from .forms import HabitabilityWeightsForm, PHIWeightsForm, PlanetSearchForm
 from .results_cleanup import cleanup_old_results
@@ -843,6 +845,22 @@ def results():
         )
         if mass_radius_plot_filename:
             plots["mass_radius_plot"] = f"charts/{mass_radius_plot_filename}"
+
+        temp_insolation_plot_filename = plot_temperature_insolation(
+            planet_data_dict, star_info, hz_data_tuple,
+            absolute_charts_output_dir, normalized_planet_name
+        )
+        if temp_insolation_plot_filename:
+            plots["temp_insolation_plot"] = (
+                f"charts/{temp_insolation_plot_filename}")
+
+        esi_histogram_plot_filename = plot_esi_histogram(
+            planet_data_dict, scores_for_report,
+            absolute_charts_output_dir, normalized_planet_name
+        )
+        if esi_histogram_plot_filename:
+            plots["esi_histogram_plot"] = (
+                f"charts/{esi_histogram_plot_filename}")
 
         try:
             report_path = generate_planet_report_html(

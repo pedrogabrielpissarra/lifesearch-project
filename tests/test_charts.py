@@ -259,3 +259,153 @@ def test_individual_report_mass_radius_section(tmp_path):
     html = open(path, encoding="utf-8").read()
     assert "Mass-radius diagram not available" in html
     assert not math.isnan(0)  # sanity: no NaN leaked into the template
+
+
+# --- Equilibrium temperature vs insolation ------------------------------
+
+def test_temp_insolation_data_catalog_values_and_flux_bands():
+    # Sun-like star, catalog HZ limits: flux band edges are 1/a^2.
+    data = reports._temperature_insolation_plot_data(
+        {"pl_eqt": 279, "pl_insol": 1.0, "pl_orbsmax": 1.0},
+        {"st_lum": 0.0}, (0.75, 0.95, 1.67, 2.0, "In HZ"))
+    assert data["equilibrium_temp_k"] == pytest.approx(279)
+    assert data["insolation_earth"] == pytest.approx(1.0)
+    assert data["insolation_source"] == "catalog insolation"
+    low, high = data["conservative_flux_band"]
+    assert low == pytest.approx(1 / 1.67 ** 2)
+    assert high == pytest.approx(1 / 0.95 ** 2)
+    low, high = data["optimistic_flux_band"]
+    assert low == pytest.approx(0.25)
+    assert high == pytest.approx(1 / 0.75 ** 2)
+
+
+def test_temp_insolation_derives_insolation_from_luminosity_and_orbit():
+    # L = 100 L_sun at 10 AU receives exactly Earth flux.
+    data = reports._temperature_insolation_plot_data(
+        {"pl_eqt": 255, "pl_orbsmax": 10.0}, {"st_lum": 2.0}, None)
+    assert data["insolation_earth"] == pytest.approx(1.0)
+    assert "derived" in data["insolation_source"]
+    assert data["conservative_flux_band"] is not None
+
+
+def test_temp_insolation_bands_from_catalog_limits_without_luminosity():
+    # No luminosity: scale the planet's own insolation by (a/a_edge)^2.
+    data = reports._temperature_insolation_plot_data(
+        {"pl_eqt": 300, "pl_insol": 2.0, "pl_orbsmax": 1.0}, {},
+        (0.5, 0.8, 1.6, 2.0, "In HZ"))
+    low, high = data["optimistic_flux_band"]
+    assert low == pytest.approx(2.0 * (1.0 / 2.0) ** 2)
+    assert high == pytest.approx(2.0 * (1.0 / 0.5) ** 2)
+
+
+def test_temp_insolation_missing_or_invalid_data_is_none():
+    for planet in ({}, {"pl_eqt": 300}, {"pl_insol": 1.0},
+                   {"pl_eqt": float("nan"), "pl_insol": -1},
+                   {"pl_eqt": 0, "pl_insol": float("inf")},
+                   {"pl_eqt": "bad", "pl_insol": "bad"}):
+        data = reports._temperature_insolation_plot_data(planet, {}, None)
+        assert data["equilibrium_temp_k"] is None or \
+            data["insolation_earth"] is None
+
+
+def test_plot_temperature_insolation_saves_and_skips(tmp_path):
+    planet = {"pl_name": "Kepler-22 b", "pl_eqt": 279, "pl_insol": 1.41,
+              "pl_orbsmax": 0.85}
+    filename = reports.plot_temperature_insolation(
+        planet, {"st_lum": -0.19}, (0.75, 0.95, 1.67, 2.0, "In HZ"),
+        str(tmp_path), "kepler22b")
+    assert filename == "kepler22b_temp_insolation.png"
+    assert (tmp_path / filename).exists()
+    # Pulsar planet without temperature/insolation: skipped, not faked.
+    assert reports.plot_temperature_insolation(
+        {"pl_name": "PSR B1620-26 b", "pl_orbsmax": 23.0}, {}, None,
+        str(tmp_path), "psrb162026b") is None
+
+
+# --- HWC catalog ESI histogram -------------------------------------------
+
+def test_hwc_esi_values_reads_real_catalog():
+    values = reports._hwc_esi_values()
+    assert len(values) > 5000
+    assert all(0 <= v <= 100 for v in values)
+    # Kepler-22 b P_ESI = 0.721633 in hwc.csv.
+    assert any(abs(v - 72.1633) < 0.01 for v in values)
+
+
+def test_hwc_esi_values_missing_catalog_is_empty(tmp_path):
+    assert reports._hwc_esi_values(str(tmp_path / "nope.csv")) == []
+
+
+def test_esi_marker_prefers_hwc_esi_and_labels_fallback():
+    marker = reports._esi_marker(
+        {"pl_name": "Kepler-22 b", "pl_esi_hwc": 72.16},
+        {"ESI": (85.71, "#28a745")})
+    assert marker == {"name": "Kepler-22 b", "esi": pytest.approx(72.16),
+                      "source": "HWC ESI"}
+    marker = reports._esi_marker({"pl_name": "New b"},
+                                 {"ESI": (85.71, "#28a745")})
+    assert marker["source"] == "LifeSearch ESI"
+    assert reports._esi_marker({"pl_name": "PSR b"}, {}) is None
+    assert reports._esi_marker(
+        {"pl_name": "PSR b", "pl_esi_hwc": float("nan")},
+        {"ESI": (reports.INSUFFICIENT_DATA_TEXT, "#808080")}) is None
+
+
+def test_esi_histogram_data_bins_and_percentile():
+    data = reports._esi_histogram_data(
+        [{"name": "Test b", "esi": 75.0, "source": "HWC ESI"}],
+        [10.0, 20.0, 30.0, 80.0])
+    assert data["catalog_count"] == 4
+    assert sum(data["counts"]) == 4
+    assert data["markers"][0]["percentile"] == pytest.approx(75.0)
+    assert reports._esi_histogram_data([], [10.0]) is None
+    assert reports._esi_histogram_data(
+        [{"name": "X", "esi": 50.0, "source": "HWC ESI"}], []) is None
+
+
+def test_plot_esi_histogram_saves_and_skips(tmp_path):
+    planet = {"pl_name": "Kepler-22 b", "pl_esi_hwc": 72.16}
+    filename = reports.plot_esi_histogram(
+        planet, {}, str(tmp_path), "kepler22b",
+        catalog_values=[20.0, 30.0, 72.16, 90.0])
+    assert filename == "kepler22b_esi_histogram.png"
+    assert (tmp_path / filename).exists()
+    assert reports.plot_esi_histogram(
+        {"pl_name": "PSR b"}, {}, str(tmp_path), "psrb",
+        catalog_values=[20.0]) is None
+    assert reports.plot_esi_histogram(
+        planet, {}, str(tmp_path), "kepler22b",
+        catalog_values=[]) is None
+
+
+def test_esi_histogram_in_summary_and_combined(tmp_path):
+    env = _template_env()
+    bundles = [_bundle("Kepler-22 b"), _bundle("K2-18 b")]
+    bundles[0]["planet_data_dict"]["pl_esi_hwc"] = 72.16
+    for generate, filename in (
+            (reports.generate_summary_report_html, "summary_report.html"),
+            (reports.generate_combined_report_html, "combined_report.html")):
+        path = generate(bundles, env, str(tmp_path))
+        html = open(path, encoding="utf-8").read()
+        assert "ESI in the Habitable Worlds Catalog" in html
+        assert 'src="charts/esi_histogram.png"' in html
+        assert os.path.basename(path) == filename
+    assert (tmp_path / "charts" / "esi_histogram.png").exists()
+
+
+def test_individual_report_new_chart_sections(tmp_path):
+    env = _template_env()
+    planet = {"pl_name": "Kepler-22 b", "pl_eqt": 279, "pl_insol": 1.41}
+    plots = {"temp_insolation_plot": "charts/x_temp_insolation.png",
+             "esi_histogram_plot": "charts/x_esi_histogram.png"}
+    path = reports.generate_planet_report_html(
+        planet, {}, {}, plots, env, str(tmp_path), "kepler22b")
+    html = open(path, encoding="utf-8").read()
+    assert "Equilibrium Temperature vs Insolation" in html
+    assert "ESI in the Habitable Worlds Catalog" in html
+
+    path = reports.generate_planet_report_html(
+        planet, {}, {}, {}, env, str(tmp_path), "kepler22b")
+    html = open(path, encoding="utf-8").read()
+    assert "Temperature-insolation chart not available" in html
+    assert "ESI histogram not available" in html

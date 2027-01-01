@@ -206,6 +206,30 @@
             {% else %}
                 <p class="missing-plot">Mass-radius diagram not available: not enough data to calculate (mass or radius unknown).</p>
             {% endif %}
+
+            {% if plots.temp_insolation_plot %}
+                <div class="mt-4">
+                    <h3>Equilibrium Temperature vs Insolation</h3>
+                    <img src="{{ plots.temp_insolation_plot }}" class="img-fluid scatter-plot" alt="Equilibrium Temperature vs Insolation Chart">
+                    <p class="text-muted"><small>Equilibrium temperature against insolation (Earth flux = 1, log scale),
+                    with the optimistic and conservative habitable-zone flux bands, the Earth reference point
+                    and the Teq = 255 K x S^0.25 reference curve.</small></p>
+                </div>
+            {% else %}
+                <p class="missing-plot">Temperature-insolation chart not available: not enough data to calculate (equilibrium temperature or insolation unknown).</p>
+            {% endif %}
+
+            {% if plots.esi_histogram_plot %}
+                <div class="mt-4">
+                    <h3>ESI in the Habitable Worlds Catalog</h3>
+                    <img src="{{ plots.esi_histogram_plot }}" class="img-fluid scatter-plot" alt="ESI Histogram">
+                    <p class="text-muted"><small>Distribution of Earth Similarity Index values across the
+                    Habitable Worlds Catalog, with this planet marked. The marker uses the planet's HWC ESI
+                    when available, otherwise its LifeSearch ESI (labelled in the legend).</small></p>
+                </div>
+            {% else %}
+                <p class="missing-plot">ESI histogram not available: not enough data to calculate (catalog or planet ESI unknown).</p>
+            {% endif %}
         </div>
 
         <footer>
