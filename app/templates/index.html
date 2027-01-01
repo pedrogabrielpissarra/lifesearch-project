@@ -21,7 +21,10 @@
         
         <!-- Search button -->
         <div class="d-grid gap-2 mb-4">
-            <button type="button" id="search-planets-btn" class="btn btn-primary btn-lg">Search Planets</button>
+            <button type="button" id="search-planets-btn" class="btn btn-primary btn-lg" aria-live="polite">
+                <span id="search-planets-spinner" class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true" style="display: none;"></span>
+                <span id="search-planets-label">Search Planets</span>
+            </button>
         </div>
     </form>
     
@@ -50,7 +53,14 @@
         <input type="hidden" id="astrobiology-config-hidden" name="astrobiology_config">
     
         <div class="d-grid gap-2 mt-4">
-            <button type="submit" class="btn btn-success btn-lg">Generate Reports</button>
+            <button type="submit" id="generate-reports-btn" class="btn btn-success btn-lg" aria-live="polite">
+                <span id="generate-reports-spinner" class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true" style="display: none;"></span>
+                <span id="generate-reports-label">Generate Reports</span>
+            </button>
+            <div id="generate-reports-status" class="text-center text-muted" role="status" aria-live="polite" style="display: none;">
+                <div class="spinner-border spinner-border-sm text-success me-2" role="status" aria-hidden="true"></div>
+                <span>Generating reports... This may take a few seconds. Please wait.</span>
+            </div>
             <button type="button" id="reset-parameters-btn" class="btn btn-outline-secondary">Reset All Parameters</button>
         </div>
     </form>
@@ -137,6 +147,53 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 
+// Loading feedback helpers: visible spinner + disabled button so the user
+// can tell work is in progress and cannot submit twice by double-clicking.
+function setSearchLoading(isLoading) {
+    const button = document.getElementById('search-planets-btn');
+    const spinner = document.getElementById('search-planets-spinner');
+    const label = document.getElementById('search-planets-label');
+    button.disabled = isLoading;
+    button.setAttribute('aria-busy', isLoading ? 'true' : 'false');
+    spinner.style.display = isLoading ? 'inline-block' : 'none';
+    label.textContent = isLoading ? 'Searching...' : 'Search Planets';
+}
+
+function setGenerateReportsLoading(isLoading) {
+    const button = document.getElementById('generate-reports-btn');
+    const spinner = document.getElementById('generate-reports-spinner');
+    const label = document.getElementById('generate-reports-label');
+    const status = document.getElementById('generate-reports-status');
+    const resetButton = document.getElementById('reset-parameters-btn');
+    button.disabled = isLoading;
+    button.setAttribute('aria-busy', isLoading ? 'true' : 'false');
+    spinner.style.display = isLoading ? 'inline-block' : 'none';
+    label.textContent = isLoading ? 'Generating reports...' : 'Generate Reports';
+    status.style.display = isLoading ? 'block' : 'none';
+    if (resetButton) resetButton.disabled = isLoading;
+}
+
+// Report generation is a full-page POST that can take a few seconds
+// (charts + catalogs). Show the spinner and lock the button on submit;
+// the form itself still submits normally.
+let generateReportsSubmitted = false;
+document.getElementById('parameters-form').addEventListener('submit', function(event) {
+    if (generateReportsSubmitted) {
+        event.preventDefault();
+        return;
+    }
+    generateReportsSubmitted = true;
+    setGenerateReportsLoading(true);
+});
+
+// If the user comes back via the browser back button (bfcache), the page
+// may be restored with the buttons still disabled: reset the feedback.
+window.addEventListener('pageshow', function() {
+    generateReportsSubmitted = false;
+    setGenerateReportsLoading(false);
+    setSearchLoading(false);
+});
+
 // Add event listener for the search button
 document.getElementById('search-planets-btn').addEventListener('click', async function() {
     const planetNames = tagify.value.map(tag => tag.value);
@@ -146,7 +203,8 @@ document.getElementById('search-planets-btn').addEventListener('click', async fu
         return;
     }
     
-    // Show loading
+    // Show loading and lock the button against double-clicks
+    setSearchLoading(true);
     document.getElementById('loading-indicator').style.display = 'block';
     document.getElementById('planets-parameters-container').style.display = 'none';
 
@@ -231,11 +289,13 @@ document.getElementById('search-planets-btn').addEventListener('click', async fu
         setTimeout(() => {
             document.getElementById('loading-indicator').style.display = 'none';
             document.getElementById('planets-parameters-container').style.display = 'block';
+            setSearchLoading(false);
         }, 100);
     } catch (error) {
         console.error('Error during search:', error);
         alert('Failed to process search: ' + error.message);
         document.getElementById('loading-indicator').style.display = 'none';
+        setSearchLoading(false);
     }
 });
     
@@ -621,3 +681,5 @@ document.getElementById('search-planets-btn').addEventListener('click', async fu
 }
 </style>
 {% endblock %}
+
+<!-- loading feedback -->
