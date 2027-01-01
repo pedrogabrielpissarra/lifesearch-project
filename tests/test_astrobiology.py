@@ -28,16 +28,16 @@ def factor(abi, key):
 
 def test_earth_abi_all_factors_estimated_and_enabled():
     abi = calculate_abi(EARTH)
-    assert abi["enabled_count"] == 7 and abi["total_factors"] == 8
+    assert abi["enabled_count"] == 7 and abi["total_factors"] == 9
     # Chemical disequilibrium has no estimate: born disabled, no data.
     assert all(f["state"] == "estimated" for f in abi["factors"]
-               if f["key"] != "chemical_disequilibrium")
+               if f["key"] not in ("chemical_disequilibrium", "presence_of_moons"))
     assert all(f["included"] for f in abi["factors"]
-               if f["key"] != "chemical_disequilibrium")
+               if f["key"] not in ("chemical_disequilibrium", "presence_of_moons"))
     assert abi["score"] == pytest.approx(
         sum(f["score"] for f in abi["factors"] if f["included"]) / 7,
         abs=0.01)
-    assert "based on 7 of 8 factors" in abi["display"]
+    assert "based on 7 of 9 factors" in abi["display"]
     # Hand-checked factor values
     assert factor(abi, "life_compounds")["score"] == 90.0
     assert factor(abi, "long_term_stability")["score"] == 90.0
@@ -67,7 +67,7 @@ def test_no_data_factor_starts_disabled_not_zero():
     assert compounds["display"] == "Not enough data to calculate"
     # Only liquid water could be estimated
     assert abi["enabled_count"] == 1
-    assert "based on 1 of 8 factors" in abi["display"]
+    assert "based on 1 of 9 factors" in abi["display"]
 
 
 def test_no_factors_at_all_is_insufficient_data():
@@ -155,7 +155,7 @@ def test_abi_in_individual_summary_and_combined_reports():
         for path in (individual, summary, combined):
             html = open(path, encoding="utf-8").read()
             assert "Astrobiology Index (ABI)" in html
-            assert "based on" in html and "of 8 factors" in html
+            assert "based on" in html and "of 9 factors" in html
             assert "estimated" in html
             assert "Liquid Water Potential" in html
             assert "Tidal Locking" in html
@@ -196,9 +196,9 @@ def test_abi_tab_reaches_interface_for_kepler22b_and_kepler452b(monkeypatch):
     for name in data:
         abi = planets[name]["astrobiology"]
         assert abi["score"] is not None
-        assert len(abi["factors"]) == 8
+        assert len(abi["factors"]) == 9
         assert abi["enabled_count"] >= 1
-        assert "of 8 factors" in abi["display"]
+        assert "of 9 factors" in abi["display"]
     # The card template must render the pane the tab button targets and
     # actually call the field builder with the planet payload.
     template = open(os.path.join(os.path.dirname(__file__), "..", "app",
@@ -271,7 +271,7 @@ def test_manual_toggles_and_assumed_scores_flow_to_all_reports(monkeypatch):
 
     def abi_displays(html):
         return sorted(set(re.findall(
-            r"[\d.]+% \(based on \d+ of 8 factors\)", html)))
+            r"[\d.]+% \(based on \d+ of 9 factors\)", html)))
 
     def index_values(html):
         text = re.sub(r"<[^>]+>", " ", html)
@@ -281,8 +281,8 @@ def test_manual_toggles_and_assumed_scores_flow_to_all_reports(monkeypatch):
     base_reports = run(baseline)
     manual_reports = run(manual)
     # Hand-checked: K22 (55+90+90+40+90)/5, K452 (100+30+97.35+95+95+100)/6
-    expected = {"kepler22b_report.html": ["73.00% (based on 5 of 8 factors)"],
-                "kepler452b_report.html": ["86.23% (based on 6 of 8 factors)"]}
+    expected = {"kepler22b_report.html": ["73.00% (based on 5 of 9 factors)"],
+                "kepler452b_report.html": ["86.23% (based on 6 of 9 factors)"]}
     for filename, displays in expected.items():
         assert abi_displays(manual_reports[filename]) == displays
         assert manual_reports[filename].count("assumed by user") == 2
@@ -320,7 +320,7 @@ def test_exoatmospheres_measured_factors_k218b():
     assert "CH4 + CO2" in factors["chemical_disequilibrium"]["basis"]
     assert factors["life_compounds"]["state"] == "measured"
     assert "CH4" in factors["life_compounds"]["basis"]
-    assert abi["total_factors"] == 8
+    assert abi["total_factors"] == 9
 
 
 def test_exoatmospheres_no_detection_is_no_data_not_zero():
@@ -355,3 +355,65 @@ def test_measured_badge_is_green_in_tab_and_reports():
         assert "factor.state == 'measured'" in template
         assert "bg-success" in template
         assert "bg-secondary" in template
+
+
+def test_presence_of_moons_is_assumption_only():
+    abi = calculate_abi(EARTH)
+    moons = factor(abi, "presence_of_moons")
+    assert abi["total_factors"] == 9
+    assert moons["score"] is None
+    assert moons["state"] == "no_data"
+    assert moons["enabled"] is False
+    assert moons["included"] is False
+
+    likely = calculate_abi(EARTH, {"assumed": {"presence_of_moons": "likely"}})
+    moons = factor(likely, "presence_of_moons")
+    assert moons["score"] == 85.0
+    assert moons["state"] == "assumed"
+    assert moons["included"] is True
+    assert likely["enabled_count"] == 8
+    assert "based on 8 of 9 factors" in likely["display"]
+
+    unlikely = calculate_abi(EARTH, {"assumed": {"presence_of_moons": "unlikely"}})
+    assert factor(unlikely, "presence_of_moons")["score"] == 15.0
+
+    custom = calculate_abi(EARTH, {"assumed": {"presence_of_moons": 62}})
+    assert factor(custom, "presence_of_moons")["score"] == 62.0
+
+
+def test_presence_of_moons_reaches_all_reports_when_assumed():
+    weights = {**WEIGHTS,
+               "astrobiology": {"assumed": {"presence_of_moons": "likely"}}}
+    processed = [process_planet_data("Earth", dict(EARTH), weights),
+                 process_planet_data("LHS 1140 b", dict(LHS1140B), dict(WEIGHTS))]
+    with tempfile.TemporaryDirectory() as tmp:
+        env = _template_env()
+        individual = reports.generate_planet_report_html(
+            processed[0]["planet_data_dict"], processed[0]["scores_for_report"],
+            processed[0]["sephi_scores_for_report"], {}, env, tmp, "earth",
+            astrobiology=processed[0]["astrobiology"])
+        summary = reports.generate_summary_report_html(processed, env, tmp)
+        combined = reports.generate_combined_report_html(processed, env, tmp)
+        for path in (individual, summary, combined):
+            html = open(path, encoding="utf-8").read()
+            assert "Presence of Moons" in html
+            assert "of 9 factors" in html
+            assert "assumed by user" in html
+
+
+def test_optional_scenario_json_controls_are_discreet_and_complete():
+    template = open(os.path.join(os.path.dirname(__file__), "..", "app",
+                                 "templates", "index.html"),
+                    encoding="utf-8").read()
+    assert "Export scenario (JSON)" in template
+    assert "Import scenario (JSON)" in template
+    assert "Optional. Save or restore this planet setup." in template
+    assert "format: 'lifesearch-scenario'" in template
+    assert "parameters: parameters" in template
+    assert "parameter_overrides: parameterOverrides" in template
+    assert "astrobiology: {enabled: enabled, assumed: assumed, factors: factors}" in template
+    assert "function applyScenario(planetName, scenario)" in template
+    assert "updateParameterOverrides();" in template
+    assert "updateAstrobiologyConfig();" in template
+    assert "Likely present (supposed score 85)" in template
+    assert "Unlikely present (supposed score 15)" in template

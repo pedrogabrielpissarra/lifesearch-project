@@ -299,8 +299,12 @@ document.getElementById('search-planets-btn').addEventListener('click', async fu
     }
 });
     
+    let currentPlanetsByName = {};
+
     // Function to render planet cards
     function renderPlanetCards(planets) {
+        currentPlanetsByName = {};
+        planets.forEach(planet => { currentPlanetsByName[planet.pl_name] = planet; });
         const container = document.getElementById('planets-cards-container');
         container.innerHTML = '';
         
@@ -359,7 +363,18 @@ document.getElementById('search-planets-btn').addEventListener('click', async fu
             </div>
         `;
         
-        cardBody.innerHTML = tabsHtml;
+        cardBody.innerHTML = tabsHtml + `
+            <div class="d-flex flex-wrap align-items-center gap-2 mt-3">
+                <button type="button" class="btn btn-outline-secondary btn-sm export-scenario-btn"
+                        data-planet="${planet.pl_name}">Export scenario (JSON)</button>
+                <label class="btn btn-outline-secondary btn-sm mb-0">
+                    Import scenario (JSON)
+                    <input type="file" class="import-scenario-input" accept="application/json,.json"
+                           data-planet="${planet.pl_name}" hidden>
+                </label>
+                <small class="text-muted">Optional. Save or restore this planet setup.</small>
+                <small class="scenario-status text-muted" data-planet="${planet.pl_name}" role="status" aria-live="polite"></small>
+            </div>`;
         
         card.appendChild(cardHeader);
         card.appendChild(cardBody);
@@ -461,6 +476,14 @@ document.getElementById('search-planets-btn').addEventListener('click', async fu
                     <span class="badge ${factor.state === 'measured' ? 'bg-success' : 'bg-secondary'}">${factor.state_label}</span>
                 </div>
                 <div class="col-md-5">
+                    ${factor.key === 'presence_of_moons' ? `
+                    <select class="form-select mb-2 abi-moon-choice"
+                            data-planet="${planet.pl_name}" data-factor="${factor.key}"
+                            aria-label="Presence of Moons assumption">
+                        <option value="">No moon assumption</option>
+                        <option value="85">Likely present (supposed score 85)</option>
+                        <option value="15">Unlikely present (supposed score 15)</option>
+                    </select>` : ''}
                     <input type="text" inputmode="decimal" class="form-control abi-assumed"
                            data-planet="${planet.pl_name}" data-factor="${factor.key}"
                            placeholder="Supposed score (optional, assumed by user)">
@@ -525,6 +548,174 @@ document.getElementById('search-planets-btn').addEventListener('click', async fu
         });
     }
 
+
+    // Optional scenario export/import.  This is only a convenience for
+    // saving a setup: searching and generating reports never require JSON.
+    function collectScenario(planetName) {
+        const planet = currentPlanetsByName[planetName] || {};
+        const parameters = {};
+        const parameterOverrides = {};
+        document.querySelectorAll('.parameter-field').forEach(field => {
+            if (field.dataset.planet !== planetName) return;
+            const raw = field.value.trim();
+            const numeric = raw === '' ? null : Number(raw.replace(',', '.'));
+            parameters[field.dataset.param] = Number.isFinite(numeric) ? numeric : (raw || null);
+            if (field.classList.contains('modified-parameter')) {
+                parameterOverrides[field.dataset.param] = parameters[field.dataset.param];
+            }
+        });
+
+        const enabled = {};
+        const assumed = {};
+        const storedFactors = {};
+        ((planet.astrobiology || {}).factors || []).forEach(factor => {
+            storedFactors[factor.key] = factor;
+        });
+        const factors = [];
+        document.querySelectorAll('.abi-toggle').forEach(toggle => {
+            if (toggle.dataset.planet !== planetName) return;
+            const key = toggle.dataset.factor;
+            enabled[key] = toggle.checked;
+            let assumedScore = null;
+            document.querySelectorAll('.abi-assumed').forEach(field => {
+                if (field.dataset.planet === planetName && field.dataset.factor === key) {
+                    assumedScore = parseAssumedScore(field.value);
+                }
+            });
+            if (assumedScore !== null) assumed[key] = assumedScore;
+            const baseScore = parseFloat(toggle.dataset.score);
+            const score = assumedScore !== null ? assumedScore :
+                (Number.isFinite(baseScore) ? baseScore : null);
+            const stored = storedFactors[key] || {};
+            factors.push({
+                key: key,
+                label: stored.label || key,
+                score: score,
+                state: assumedScore !== null ? 'assumed' : (stored.state || 'no_data'),
+                state_label: assumedScore !== null ? 'assumed by user' : (stored.state_label || 'no data'),
+                enabled: toggle.checked,
+                included: Boolean(toggle.checked && score !== null),
+                assumed_score: assumedScore,
+                basis: assumedScore !== null ? 'value supposed by the user' : (stored.basis || '')
+            });
+        });
+        const included = factors.filter(factor => factor.included).map(factor => factor.score);
+        const abiScore = included.length ?
+            Math.round((included.reduce((a, b) => a + b, 0) / included.length) * 100) / 100 : null;
+        const lowCoverage = included.length > 0 && included.length < 3;
+        return {
+            format: 'lifesearch-scenario',
+            version: 1,
+            exported_at: new Date().toISOString(),
+            planet_name: planetName,
+            parameters: parameters,
+            parameter_overrides: parameterOverrides,
+            astrobiology: {enabled: enabled, assumed: assumed, factors: factors},
+            abi: {
+                score: abiScore,
+                display: abiScore === null ? 'Not enough data to calculate' :
+                    abiScore.toFixed(2) + '% (based on ' + included.length + ' of ' +
+                    factors.length + ' factors' + (lowCoverage ? '; low coverage)' : ')'),
+                coverage: 'based on ' + included.length + ' of ' + factors.length + ' factors',
+                low_coverage: lowCoverage,
+                enabled_count: included.length,
+                total_factors: factors.length
+            }
+        };
+    }
+
+    function downloadScenario(planetName) {
+        const scenario = collectScenario(planetName);
+        const blob = new Blob([JSON.stringify(scenario, null, 2) + '\n'],
+                              {type: 'application/json'});
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = planetName.toLowerCase().replace(/[^a-z0-9]+/g, '-') +
+            '-lifesearch-scenario.json';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+    }
+
+    function applyScenario(planetName, scenario) {
+        if (!scenario || typeof scenario !== 'object' || Array.isArray(scenario)) {
+            throw new Error('the file does not contain a LifeSearch scenario object');
+        }
+        if (scenario.format && scenario.format !== 'lifesearch-scenario') {
+            throw new Error('unknown scenario format');
+        }
+        if (scenario.planet_name && scenario.planet_name !== planetName) {
+            throw new Error('this scenario belongs to ' + scenario.planet_name);
+        }
+        const parameters = scenario.parameters || {};
+        document.querySelectorAll('.parameter-field').forEach(field => {
+            if (field.dataset.planet !== planetName ||
+                !Object.prototype.hasOwnProperty.call(parameters, field.dataset.param)) return;
+            const value = parameters[field.dataset.param];
+            field.value = value === null || value === undefined ? '' : value;
+            field.classList.toggle('modified-parameter',
+                                   String(field.value) !== String(field.dataset.original));
+        });
+        updateParameterOverrides();
+
+        const config = scenario.astrobiology || {};
+        const enabled = Object.assign({}, config.enabled || {});
+        const assumed = Object.assign({}, config.assumed || {});
+        (config.factors || []).forEach(factor => {
+            if (!factor || !factor.key) return;
+            if (typeof factor.enabled === 'boolean' &&
+                !Object.prototype.hasOwnProperty.call(enabled, factor.key)) {
+                enabled[factor.key] = factor.enabled;
+            }
+            const value = factor.assumed_score !== undefined ?
+                factor.assumed_score : factor.assumed;
+            if (value !== null && value !== undefined &&
+                !Object.prototype.hasOwnProperty.call(assumed, factor.key)) {
+                assumed[factor.key] = value;
+            }
+        });
+        document.querySelectorAll('.abi-toggle').forEach(toggle => {
+            if (toggle.dataset.planet !== planetName) return;
+            if (typeof enabled[toggle.dataset.factor] === 'boolean') {
+                toggle.checked = enabled[toggle.dataset.factor];
+            }
+        });
+        document.querySelectorAll('.abi-assumed').forEach(field => {
+            if (field.dataset.planet !== planetName) return;
+            let value = assumed[field.dataset.factor];
+            if (field.dataset.factor === 'presence_of_moons' &&
+                typeof value === 'string') {
+                value = value.toLowerCase() === 'likely' ? 85 :
+                    (value.toLowerCase() === 'unlikely' ? 15 : value);
+            }
+            const score = value === undefined ? null : parseAssumedScore(value);
+            field.value = score === null ? '' : score;
+            if (score !== null) {
+                document.querySelectorAll('.abi-toggle').forEach(toggle => {
+                    if (toggle.dataset.planet === planetName &&
+                        toggle.dataset.factor === field.dataset.factor &&
+                        typeof enabled[field.dataset.factor] !== 'boolean') {
+                        toggle.checked = true;
+                    }
+                });
+            }
+        });
+        document.querySelectorAll('.abi-moon-choice').forEach(select => {
+            if (select.dataset.planet !== planetName) return;
+            let moonScore = null;
+            document.querySelectorAll('.abi-assumed').forEach(field => {
+                if (field.dataset.planet === planetName &&
+                    field.dataset.factor === 'presence_of_moons') {
+                    moonScore = parseAssumedScore(field.value);
+                }
+            });
+            select.value = moonScore === 85 ? '85' : (moonScore === 15 ? '15' : '');
+        });
+        updateAstrobiologyConfig();
+    }
+
     // Configurar event listeners para os campos de parâmetros
     function setupParameterFields() {
         // Reset individual parameter
@@ -557,12 +748,63 @@ document.getElementById('search-planets-btn').addEventListener('click', async fu
                 // Supposing a score means the user wants the factor in:
                 // auto-enable its toggle (it may have started disabled
                 // because the factor had no data).
+                if (field.dataset.factor === 'presence_of_moons') {
+                    const moonScore = parseAssumedScore(field.value);
+                    document.querySelectorAll('.abi-moon-choice').forEach(select => {
+                        if (select.dataset.planet === field.dataset.planet) {
+                            select.value = moonScore === 85 ? '85' :
+                                (moonScore === 15 ? '15' : '');
+                        }
+                    });
+                }
                 if (field.value.trim() !== '') {
                     const toggle = document.querySelector(
                         `.abi-toggle[data-planet="${field.dataset.planet}"][data-factor="${field.dataset.factor}"]`);
                     if (toggle) toggle.checked = true;
                 }
                 updateAstrobiologyConfig();
+            });
+        });
+        document.querySelectorAll('.abi-moon-choice').forEach(select => {
+            select.addEventListener('change', function() {
+                document.querySelectorAll('.abi-assumed').forEach(field => {
+                    if (field.dataset.planet === select.dataset.planet &&
+                        field.dataset.factor === 'presence_of_moons') {
+                        field.value = select.value;
+                    }
+                });
+                if (select.value !== '') {
+                    document.querySelectorAll('.abi-toggle').forEach(toggle => {
+                        if (toggle.dataset.planet === select.dataset.planet &&
+                            toggle.dataset.factor === 'presence_of_moons') {
+                            toggle.checked = true;
+                        }
+                    });
+                }
+                updateAstrobiologyConfig();
+            });
+        });
+        document.querySelectorAll('.export-scenario-btn').forEach(button => {
+            button.addEventListener('click', function() {
+                downloadScenario(button.dataset.planet);
+            });
+        });
+        document.querySelectorAll('.import-scenario-input').forEach(input => {
+            input.addEventListener('change', async function() {
+                const file = input.files && input.files[0];
+                if (!file) return;
+                const status = Array.from(document.querySelectorAll('.scenario-status'))
+                    .find(item => item.dataset.planet === input.dataset.planet);
+                try {
+                    const scenario = JSON.parse(await file.text());
+                    applyScenario(input.dataset.planet, scenario);
+                    if (status) status.textContent = 'Scenario imported.';
+                } catch (error) {
+                    if (status) status.textContent = '';
+                    alert('Could not import scenario: ' + error.message);
+                } finally {
+                    input.value = '';
+                }
             });
         });
         updateAstrobiologyConfig();

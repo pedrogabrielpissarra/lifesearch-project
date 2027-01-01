@@ -100,8 +100,8 @@ def test_bizarre_planets_process_and_reports(tmp_path):
     processed = []
     for name, data in BIZARRE.items():
         abi = calculate_abi(copy.deepcopy(data))
-        assert len(abi["factors"]) == 8
-        assert abi["display"] == INSUFFICIENT_DATA_TEXT or "of 8 factors" in abi["display"]
+        assert len(abi["factors"]) == 9
+        assert abi["display"] == INSUFFICIENT_DATA_TEXT or "of 9 factors" in abi["display"]
 
         result = process_planet_data(name, copy.deepcopy(data), W)
         processed.append(result)
@@ -195,7 +195,7 @@ def test_bizarre_planets_through_flask(monkeypatch):
         planets = resp.json["planets"]
         assert len(planets) == len(BIZARRE)
         for planet in planets:
-            assert len(planet["astrobiology"]["factors"]) == 8
+            assert len(planet["astrobiology"]["factors"]) == 9
 
         # Autocomplete is a literal search: '+' in pulsar/BD names works.
         for term, expected in (("1257+12", "PSR B1257+12"),
