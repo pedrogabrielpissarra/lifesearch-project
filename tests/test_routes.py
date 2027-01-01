@@ -32,6 +32,12 @@ class TestRoutes:
                        b"NASA Exoplanet Archive", b"ExoAtmospheres",
                        b"ESI", b"SPH", b"PHI", b"SEPHI", b"ABI"):
             assert marker in response.data, marker
+        for url in (b"https://exoplanetarchive.ipac.caltech.edu",
+                    b"https://phl.upr.edu/hwc",
+                    b"https://www.hzgallery.org",
+                    b"https://research.iac.es/proyecto/exoatmospheres"):
+            assert b'href="' + url + b'"' in response.data, url
+        assert response.data.count(b'target="_blank" rel="noopener"') >= 4
         index = client.get("/index")
         assert index.status_code == 200
         assert b'href="/how-to-use"' in index.data

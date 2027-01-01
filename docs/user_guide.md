@@ -254,10 +254,11 @@ The application uses API endpoints for dynamic functionality:
 
 ## 4. Data Sources and Cache
 
-- **NASA Exoplanet Archive**: Primary source for exoplanet and stellar data, queried via TAP service.
+- **[NASA Exoplanet Archive](https://exoplanetarchive.ipac.caltech.edu)**: Primary source for exoplanet and stellar data, queried via TAP service.
 - **Local Catalogs**:
-  - `hwc.csv`: Habitable Worlds Catalog, used for fallback data and autocomplete.
-  - `table-hzgallery.csv`: Habitable Zone Gallery, used for fallback habitable zone parameters.
+  - `hwc.csv`: [Habitable Worlds Catalog](https://phl.upr.edu/hwc), used for fallback data and autocomplete.
+  - `table-hzgallery.csv`: [Habitable Zone Gallery](https://www.hzgallery.org), used for fallback habitable zone parameters.
+  - `exoatmospheres.csv`: [ExoAtmospheres](https://research.iac.es/proyecto/exoatmospheres) (Instituto de Astrofísica de Canarias), real molecular detections feeding the measured ABI factors.
 - **Caching**:
   - API responses are cached as JSON files in `lifesearch/cache/` for 24 hours (configurable via `CACHE_EXPIRATION_HOURS` in `data.py`).
   - Caching reduces API load and speeds up repeated queries.
