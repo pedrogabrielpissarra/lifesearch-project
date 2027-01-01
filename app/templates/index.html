@@ -398,7 +398,7 @@ document.getElementById('search-planets-btn').addEventListener('click', async fu
                     <small>include in calculation</small>
                 </div>
                 <div class="col-md-3">${scoreText}
-                    <span class="badge bg-secondary">${factor.state_label}</span>
+                    <span class="badge ${factor.state === 'measured' ? 'bg-success' : 'bg-secondary'}">${factor.state_label}</span>
                 </div>
                 <div class="col-md-5">
                     <input type="text" inputmode="decimal" class="form-control abi-assumed"

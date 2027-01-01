@@ -341,3 +341,17 @@ def test_exoatmospheres_single_gas_scores_50():
     factors = {f["key"]: f for f in abi["factors"]}
     assert factors["chemical_disequilibrium"]["score"] == 50.0
     assert factors["chemical_disequilibrium"]["state"] == "measured"
+
+
+def test_measured_badge_is_green_in_tab_and_reports():
+    """Measured state badge renders green; other states stay grey."""
+    import pathlib
+    root = pathlib.Path(__file__).resolve().parent.parent / "app" / "templates"
+    index = (root / "index.html").read_text(encoding="utf-8")
+    assert "factor.state === 'measured' ? 'bg-success' : 'bg-secondary'" in index
+    for name in ("report_template.html", "summary_template.html",
+                 "combined_template.html"):
+        template = (root / name).read_text(encoding="utf-8")
+        assert "factor.state == 'measured'" in template
+        assert "bg-success" in template
+        assert "bg-secondary" in template

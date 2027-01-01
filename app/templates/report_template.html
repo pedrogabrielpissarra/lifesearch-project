@@ -163,7 +163,7 @@
                     <tr{% if not factor.included %} class="text-muted"{% endif %}>
                         <td>{{ factor.label }}</td>
                         <td>{% if factor.score is not none %}{{ "%.2f"|format(factor.score) }}%{% else %}{{ factor.display }}{% endif %}</td>
-                        <td><span class="badge bg-secondary">{{ factor.state_label }}</span></td>
+                        <td><span class="badge {% if factor.state == 'measured' %}bg-success{% else %}bg-secondary{% endif %}">{{ factor.state_label }}</span></td>
                         <td>{{ "yes" if factor.included else "no" }}</td>
                         <td>{{ factor.basis }}</td>
                     </tr>
