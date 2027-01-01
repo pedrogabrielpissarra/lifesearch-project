@@ -190,6 +190,7 @@ To build and run the application using Docker:
     *   Summary report (if multiple planets are processed).
     *   Combined report (if multiple planets are processed).
 *   **Reports**: HTML reports include detailed information about the planet, star, orbit, habitability scores (ESI, SPH, PHI), and charts (habitable-zone map with an Earth-equivalent-distance reference, mass-radius diagram against Earth/Neptune/Jupiter, equilibrium temperature vs insolation with habitable-zone flux bands, ESI histogram against the whole Habitable Worlds Catalog, score comparison, and an ESI/SPH/PHI/SEPHI/ABI index radar in the summary/combined reports).
+*   **Optional scenarios**: Each planet card can export or import a JSON scenario with parameters, ABI factor toggles and supposed scores. This is only a convenience and is never required.
 *   **Cache**: NASA Exoplanet Archive API data is cached to improve performance and reduce the number of API calls. The cache expires after 24 hours.
 *   **Logging**: The application logs information about its operation, including API calls, data processing, and errors.
 

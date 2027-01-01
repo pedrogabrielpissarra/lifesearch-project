@@ -92,8 +92,8 @@
             <strong>Astrobiology Index (ABI)</strong>, next to the classic
             indexes. It never changes them. Each factor (liquid water
             potential, magnetic activity, atmosphere retention, life compounds,
-            tidal locking, evolutionary time, long-term stability and chemical
-            disequilibrium) carries a badge showing how solid it is:
+            tidal locking, evolutionary time, long-term stability, chemical
+            disequilibrium and presence of moons) carries a badge showing how solid it is:
         </p>
         <ul>
             <li><span class="badge bg-success">measured</span>: real
@@ -115,9 +115,19 @@
         <p>
             Use the toggle to include or exclude a factor, or type your own
             supposed score. The ABI is the average of the included factors and
-            always states its coverage, such as <em>based on 7 of 8
+            always states its coverage, such as <em>based on 7 of 9
             factors</em>. With fewer than three factors it is shown in grey
             with a low-coverage warning, so interpret it with caution.
+            Presence of Moons is assumption-only because there is no confirmed
+            exomoon catalog: leave it off, suppose a score, or choose likely
+            or unlikely present.
+        </p>
+        <p>
+            Each planet card also has discreet optional
+            <strong>Export scenario (JSON)</strong> and
+            <strong>Import scenario (JSON)</strong> controls. They save and
+            restore parameters, factor toggles and supposed scores. JSON is
+            never required to search or generate reports.
         </p>
 
         <h4 class="mt-3">4. Generate the reports</h4>

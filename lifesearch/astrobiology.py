@@ -10,7 +10,7 @@ as measurements: each factor carries a visible state badge
 A factor with no data starts disabled (grey, outside the calculation), not
 at zero.  The ABI is the plain mean of the enabled factors that have a
 score, and always carries a coverage badge such as
-"ABI 72.00% (based on 5 of 8 factors)".  With no enabled factor it is
+"ABI 72.00% (based on 5 of 9 factors)".  With no enabled factor it is
 "Not enough data to calculate".  ABI never feeds back into ESI, SPH, PHI
 or SEPHI.
 """
@@ -26,7 +26,7 @@ INSUFFICIENT_DATA_TEXT = "Not enough data to calculate"
 
 # Below this many included factors the ABI rests on too little evidence to
 # be highlighted as a headline score: it is shown greyed out with a
-# low-coverage warning (e.g. a pulsar planet scoring 90% on 1 of 8).
+# low-coverage warning (e.g. a pulsar planet scoring 90% on 1 of 9).
 LOW_COVERAGE_THRESHOLD = 3
 LOW_COVERAGE_WARNING = "low coverage - interpret with caution"
 
@@ -40,6 +40,7 @@ ABI_FACTORS = {
     "evolutionary_time": "Evolutionary Time",
     "long_term_stability": "Long-Term Stability",
     "chemical_disequilibrium": "Chemical Disequilibrium (CH4 + CO2)",
+    "presence_of_moons": "Presence of Moons",
 }
 
 STATE_LABELS = {
@@ -243,6 +244,12 @@ def _estimate_chemical_disequilibrium(data):
     return None, "needs CH4/CO2 detections (ExoAtmospheres) or a supposed score"
 
 
+def _estimate_presence_of_moons(data):
+    # There is no confirmed exomoon catalog to estimate this from.  The
+    # factor is assumption-only: no data, born disabled, never zero.
+    return None, "no exomoon data: suppose a score or choose likely/unlikely"
+
+
 _ESTIMATORS = {
     "liquid_water": _estimate_liquid_water,
     "magnetic_activity": _estimate_magnetic_activity,
@@ -252,6 +259,7 @@ _ESTIMATORS = {
     "evolutionary_time": _estimate_evolutionary_time,
     "long_term_stability": _estimate_long_term_stability,
     "chemical_disequilibrium": _estimate_chemical_disequilibrium,
+    "presence_of_moons": _estimate_presence_of_moons,
 }
 
 # --- ExoAtmospheres (IAC) measured detections ---
@@ -359,6 +367,13 @@ def sanitize_abi_config(raw):
             enabled[key] = value
 
     def _take_assumed(key, value):
+        # Presence of Moons can be supposed qualitatively.  The words map
+        # to transparent scores and are still labelled assumed by user.
+        if key == "presence_of_moons" and isinstance(value, str):
+            choice = value.strip().lower()
+            if choice in ("likely", "unlikely"):
+                assumed[key] = 85.0 if choice == "likely" else 15.0
+                return
         score = _num(value)
         if key in ABI_FACTORS and score is not None:
             assumed[key] = _clamp(score)
@@ -392,7 +407,7 @@ def calculate_abi(planet_data, config=None):
 
     Returns:
         dict with ``score`` (float or None), ``display``, ``coverage``
-        ("based on X of 8 factors"), ``enabled_count``, ``total_factors``
+        ("based on X of 9 factors"), ``enabled_count``, ``total_factors``
         and ``factors``: a list of per-factor dicts with key, label, score,
         state, state_label, enabled, included and basis.
     """

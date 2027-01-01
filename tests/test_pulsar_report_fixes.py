@@ -2,7 +2,7 @@
 
 Three misleading outputs from the live summary report:
 1. PHI 0.00% for a Jovian pulsar planet with no temperature/star data.
-2. ABI 90% based on 1 of 8 factors highlighted like a headline score.
+2. ABI 90% based on 1 of 9 factors highlighted like a headline score.
 3. "Bio Potential: Likely" / "Liquid Water: Likely" with no temperature
    or habitable-zone basis (enrichment invented a benign 278 K).
 """

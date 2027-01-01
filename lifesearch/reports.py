@@ -1741,7 +1741,7 @@ def _prepare_data_for_aggregated_reports(all_planets_report_data, output_dir):
         scores_for_template = {
             "ABI": {
                 "score": _abi_score if _abi_score is not None else 0.0,
-                # Low coverage (<3 of 8 factors): grey, never a green
+                # Low coverage (<3 of 9 factors): grey, never a green
                 # headline score.
                 "color": ("#808080" if _abi_low_coverage
                           else get_color_for_percentage(_abi_score)),

@@ -413,7 +413,7 @@ When an input required by a score is absent, ESI, SPH, PHI, SEPHI and the detail
 The ABI is a **separate, opt-in layer** displayed next to ESI, SPH, PHI and
 SEPHI. It never feeds back into those indices. It is the plain mean of the
 factors the user left enabled ("include in calculation") that have a score,
-and always carries a coverage badge, e.g. "ABI 72.00% (based on 5 of 8
+and always carries a coverage badge, e.g. "ABI 72.00% (based on 5 of 9
 factors)". With no enabled factor it shows "Not enough data to calculate".
 Below 3 included factors the ABI is flagged **low coverage**: it is shown
 greyed out with a "low coverage - interpret with caution" warning instead of
@@ -482,3 +482,11 @@ pair (chemical disequilibrium). From ExoAtmospheres detections only:
 no data (factor born disabled) when neither is recorded. There is no
 estimate for this factor; the user may suppose a score instead. Example:
 K2-18 b has CH4 and CO2 detections and scores 100 (measured).
+
+### Presence of Moons (assumed by user only)
+There is no confirmed exomoon catalog to estimate this factor from, so it
+has no estimate and no measured source. It starts as no data and disabled,
+outside the calculation. The user may suppose a score from 0 to 100, or
+choose a qualitative assumption in the interface: likely present maps to
+85 and unlikely present maps to 15. Either way the state is assumed by
+user, never estimated or measured.
