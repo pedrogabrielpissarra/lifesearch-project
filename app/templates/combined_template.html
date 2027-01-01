@@ -37,6 +37,7 @@
             td, th { padding: 6px; }
         }
             @media (max-width: 768px) { td { word-break: break-word; } .badge { white-space: normal; } }
+            .abi-table { width: 100%; table-layout: fixed; } .abi-table th:nth-child(1){width:22%} .abi-table th:nth-child(2){width:23%} .abi-table th:nth-child(3){width:55%} .abi-table td{word-break:break-word}
     </style>
 </head>
 <body>
@@ -335,7 +336,7 @@
                     <h2>Astrobiology Index (ABI)</h2>
                     <p>Estimated factors are labelled <em>estimated</em>, never as measurements.
                     Factors with no data start disabled and stay out of the calculation.</p>
-                    <table class="table table-striped">
+                    <table class="table table-striped abi-table">
                         <thead><tr><th scope="col" class="planet-column">Planet</th><th scope="col">ABI</th><th scope="col">Factors (score, state)</th></tr></thead>
                         <tbody>
                             {% for planet_data in all_planets_data %}
