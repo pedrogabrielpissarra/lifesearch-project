@@ -794,6 +794,13 @@ def results():
             logger.info(f"Applying overrides for {planet_name}: {current_planet_overrides}")
             combined_data = apply_parameter_overrides(
                 combined_data, current_planet_overrides)
+            _sources = list(combined_data.get("data_sources_used") or _sources)
+            if "user-supplied values" not in _sources:
+                _sources.append("user-supplied values")
+            combined_data["data_sources_used"] = _sources
+            combined_data["data_sources_text"] = (
+                "Data obtained from " + ", ".join(_sources[:-1])
+                + " and " + _sources[-1] + ".")
 
         current_hab_weights = dict(global_habitability_weights)
         current_phi_weights = dict(global_phi_weights)
