@@ -1,0 +1,1241 @@
+planet,molecule,status,reference,observation_type
+2M0437 b,CH4,Detection,2308.13745,G-B: High resolution IR
+2M0437 b,H2O,Detection,2308.13745,G-B: High resolution IR
+51 Peg b,H2O,Detection,2605.23582,G-B: High resolution IR
+51 Peg b,H2O,Detection,1302.6242,G-B: High resolution IR
+51 Peg b,H2O,Detection,2019A&A...631A.100C,G-B: High resolution IR
+55 Cnc e,Fe+,Upper limit,2203.16856,G-B: High resolution visible
+55 Cnc e,K,Upper limit,2203.16856,G-B: High resolution visible
+55 Cnc e,Mg,Upper limit,2203.16856,G-B: High resolution visible
+55 Cnc e,Ca,Upper limit,2203.16856,G-B: High resolution visible
+55 Cnc e,Ca+,Upper limit,2203.16856,G-B: High resolution visible
+55 Cnc e,H,Upper limit,2020MNRAS.498.4222T,G-B: High resolution visible
+55 Cnc e,Ca+,Upper limit,2016A&A...593A.129R,G-B: High resolution visible
+AB Pic b,CO,Detection,2501.05114,G-B: High resolution IR
+AB Pic b,Isotopic fractions,Detection,2501.05114,G-B: High resolution IR
+AB Pic b,"Molecular ratios: C\/O, etc...",Detection,2501.05114,G-B: High resolution IR
+AF Lep b,H2O,Detection,2502.19961,G-B:Low resolution IR
+AF Lep b,CH4,Detection,2502.19558,G-B: High resolution IR
+AU Mic b,Si+,Upper limit,2024RNAAS...8...86F,HST-COS
+BD+05 4868 Ab,Ca+,Upper limit,2612.17542,G-B: High resolution visible
+BD+05 4868 Ab,Fe,Upper limit,2612.17542,G-B: High resolution visible
+BD+05 4868 Ab,Mg,Upper limit,2612.17542,G-B: High resolution visible
+beta Pic b,Isotopic fractions,Detection,2606.12401,G-B:Low resolution IR
+beta Pic b,Isotopic fractions,Detection,2606.11972,G-B:Low resolution IR
+beta Pic b,CO,Detection,2405.08867,G-B: High resolution IR
+beta Pic b,H2O,Detection,2508.18366,G-B: High resolution visible
+beta Pic b,"Molecular ratios: C\/O, etc...",Detection,2508.18366,G-B: High resolution visible
+beta Pic b,H2O,Detection,2311.13527,G-B: High resolution IR
+beta Pic b,"Molecular ratios: C/O, etc...",Detection,2311.13527,G-B: High resolution IR
+COCONUTS-2 b,H2O,Detection,2604.07176,JWST-MIRI
+COCONUTS-2 b,NH3,Detection,2604.07176,JWST-MIRI
+COCONUTS-2 b,H2O,Detection,2604.26850,JWST-MIRI
+COCONUTS-2 b,Isotopic fractions,Detection,2604.26850,JWST-MIRI
+CoRoT-1 b,VO,Detection,2204.11729,HST WFC3
+CoRoT-1 b,H-,Detection,2204.11729,HST WFC3
+CoRoT-2 b,H2O,Detection,2605.20340,G-B: High resolution IR
+CoRoT-2 b,H2O,Detection,2606.17304,G-B: High resolution IR
+eps Ind A b,CH4,Detection,2609.25784,JWST-MIRI
+eps Ind A b,CO2,Upper limit,2609.25784,JWST-MIRI
+eps Ind A b,Cloudy,Detection,2603.08780,JWST-MIRI
+GJ 1132 b,CH4,Upper limit,2021AJ....161..213S,HST WFC3
+GJ 1214 b,Featureless spectra,Detection,2410.10186,JWST-NIRSpec
+GJ 1214 b,CH4,Upper limit,2410.10183,JWST-NIRSpec
+GJ 1214 b,"Molecular ratios: C\/O, etc...",Upper limit,2602.14343,G-B: High resolution IR
+GJ 3090 b,CH4,Upper limit,2503.16608,G-B: High resolution IR
+GJ 3090 b,NH3,Upper limit,2503.16608,G-B: High resolution IR
+GJ 3090 b,H2S,Upper limit,2503.16608,G-B: High resolution IR
+GJ 3090 b,"Molecular ratios: C\/O, etc...",Detection,2504.20428,JWST-NIRSpec
+GJ 3470 b,CO,Detection,2406.04450,JWST-NIRCam
+GJ 3470 b,CH4,Detection,2406.04450,JWST-NIRCam
+GJ 3470 b,SO2,Detection,2406.04450,JWST-NIRCam
+GJ 436 b,H,Upper limit,2605.01390,G-B: High resolution visible
+GJ 436 b,CH4,Upper limit,2026A&A...705A.256P,G-B: High resolution IR
+GJ 436 b,CO,Upper limit,2026A&A...705A.256P,G-B: High resolution IR
+GJ 436 b,CO,Upper limit,2407.06707,G-B: High resolution IR
+GJ 436 b,CH4,Upper limit,2407.06707,G-B: High resolution IR
+GJ 436 b,CH4,Upper limit,2602.17777,G-B: High resolution IR
+GJ 504 b,CO2,Detection,2606.19228,JWST-NIRSpec
+GJ 504 b,NH3,Detection,2606.19228,JWST-NIRSpec
+GJ 504 b,H2O,Detection,2606.19228,JWST-NIRSpec
+GJ 504 b,CH4,Detection,2606.19228,JWST-NIRSpec
+GJ 504 b,H2S,Detection,2606.19228,JWST-NIRSpec
+GJ 504 b,"Molecular ratios: C\/O, etc...",Detection,2606.19228,JWST-NIRSpec
+GJ 504 b,Cloudy,Detection,2606.19228,JWST-NIRSpec
+GJ 9827 b,H,Upper limit,2101.06277,G-B: High resolution IR
+GJ 9827 d,"Molecular ratios: C\/O, etc...",Detection,2611.35110,JWST-NIRSpec
+GJ 9827 d,CO,Upper limit,2611.35110,JWST-NIRSpec
+GJ 9827 d,CO2,Upper limit,2611.35110,JWST-NIRSpec
+GJ 9827 d,H2O,Detection,2611.35110,JWST-NIRSpec
+GJ 9827 d,SO2,Detection,2611.35110,JWST-NIRSpec
+GJ 9827 d,He,Upper limit,2410.03527,JWST-NIRISS
+GJ 9827 d,"Molecular ratios: C\/O, etc...",Detection,2410.03527,JWST-NIRISS
+GQ Lup b,Isotopic fractions,Detection,2025A&A...693A.298G,G-B: High resolution IR
+GQ Lup b,"Molecular ratios: C\/O, etc...",Detection,2025A&A...693A.298G,G-B: High resolution IR
+HAT-P-1 b,CO2,Detection,2608.28538,JWST-NIRSpec
+HAT-P-1 b,H2S,Upper limit,2608.28538,JWST-NIRSpec
+HAT-P-1 b,"Molecular ratios: C\/O, etc...",Detection,2608.28538,JWST-NIRSpec
+HAT-P-1 b,Na,Detection,2207.12563,G-B: Low resolution visible
+HAT-P-11 b,C+,Detection,2211.05155,HST STIS
+HAT-P-11 b,H2O,Detection,2612.27513,JWST-NIRSpec
+HAT-P-11 b,CH4,Upper limit,2612.27513,JWST-NIRSpec
+HAT-P-11 b,SO2,Upper limit,2612.27513,JWST-NIRSpec
+HAT-P-11 b,NH3,Detection,2403.01527,G-B: High resolution IR
+HAT-P-11 b,CO2,Upper limit,2403.01527,G-B: High resolution IR
+HAT-P-11 b,CH4,Upper limit,2403.01527,G-B: High resolution IR
+HAT-P-11 b,HCN,Upper limit,2403.01527,G-B: High resolution IR
+HAT-P-12 b,CO,Detection,2604.01219,JWST-NIRISS
+HAT-P-12 b,CO2,Detection,2604.01219,JWST-NIRISS
+HAT-P-12 b,H2S,Detection,2604.01219,JWST-NIRISS
+HAT-P-12 b,Rayleigh Scattering,Upper limit,2604.01219,JWST-NIRISS
+HAT-P-12 b,CH4,Upper limit,2604.01219,JWST-NIRISS
+HAT-P-12 b,SO2,Upper limit,2604.01219,JWST-NIRISS
+HAT-P-12 b,NH3,Upper limit,2604.01219,JWST-NIRISS
+HAT-P-12 b,HCN,Upper limit,2604.01219,JWST-NIRISS
+HAT-P-12 b,CH4,Upper limit,2109.11235,G-B: Low resolution visible
+HAT-P-12 b,NH3,Upper limit,2109.11235,G-B: Low resolution visible
+HAT-P-12 b,CO,Detection,2507.18722,JWST-NIRSpec
+HAT-P-12 b,H2O,Detection,2507.18722,JWST-NIRSpec
+HAT-P-12 b,CH4,Upper limit,2507.18722,JWST-NIRSpec
+HAT-P-14 b,Cloudy,Detection,2504.08903,JWST-NIRISS
+HAT-P-18 b,H2O,Detection,2211.13761,JWST-NIRISS
+HAT-P-18 b,H2O,Detection,2310.14950,JWST-NIRISS
+HAT-P-18 b,CO2,Detection,2310.14950,JWST-NIRISS
+HAT-P-18 b,Cloudy,Detection,2310.14950,JWST-NIRISS
+HAT-P-26 b,Cloudy,Detection,2503.19290,HST STIS
+HAT-P-26 b,"Molecular ratios: C\/O, etc...",Detection,2503.19290,HST STIS
+HAT-P-26 b,TiO,Detection,2303.03610,HST WFC3
+HAT-P-26 b,CO2,Detection,2509.16082,JWST-NIRSpec
+HAT-P-26 b,H2O,Detection,2509.16082,JWST-NIRSpec
+HAT-P-26 b,"Molecular ratios: C\/O, etc...",Detection,2509.16082,JWST-NIRSpec
+HAT-P-30 b,CO2,Detection,2612.06445,JWST-NIRSpec
+HAT-P-30 b,CO,Upper limit,2612.06445,JWST-NIRSpec
+HAT-P-30 b,H2O,Detection,2601.13104,JWST-NIRSpec
+HAT-P-30 b,"Molecular ratios: C\/O, etc...",Detection,2601.13104,JWST-NIRSpec
+HAT-P-32 b,He,Detection,2110.13582,G-B: High resolution IR
+HAT-P-32 b,H2O,Detection,2301.04812,G-B: Low resolution visible
+HAT-P-32 b,Rayleigh Scattering,Detection,2301.04812,G-B: Low resolution visible
+HAT-P-41 b,VO,Detection,2020AJ....159..204W,HST WFC3
+HAT-P-41 b,CrH,Detection,2311.13840,G-B: Low resolution visible
+HAT-P-41 b,MgH,Detection,2311.13840,G-B: Low resolution visible
+HAT-P-44 b,H2O,Upper limit,2602.19986,G-B: Low resolution visible
+HAT-P-47 b,Cloudy,Detection,2605.29445,G-B: Low resolution visible
+HAT-P-55 b,MgH,Detection,2404.13849,G-B: Low resolution visible
+HAT-P-65 b,Na,Upper limit,2104.13058,G-B: Low resolution visible
+HAT-P-65 b,VO,Upper limit,2104.13058,G-B: Low resolution visible
+HAT-P-67 b,Cr,Upper limit,2404.03317,G-B: High resolution visible
+HAT-P-67 b,Fe,Upper limit,2404.03317,G-B: High resolution visible
+HAT-P-67 b,Na,Upper limit,2404.03317,G-B: High resolution visible
+HAT-P-67 b,Ti,Upper limit,2404.03317,G-B: High resolution visible
+HAT-P-67 b,He,Detection,2404.03317,G-B: High resolution visible
+HAT-P-67 b,Ca+,Detection,2307.06356,G-B: High resolution visible
+HAT-P-67 b,Na,Detection,2307.06356,G-B: High resolution visible
+HAT-P-7 b,FeH,Detection,2204.11729,HST WFC3
+HAT-P-7 b,CO2,Detection,2204.11729,HST WFC3
+HAT-P-70 b,Cr,Detection,2026A&A...706A.126G,G-B: High resolution visible
+HAT-P-70 b,Fe,Detection,2026A&A...706A.126G,G-B: High resolution visible
+HAT-P-70 b,Fe+,Detection,2026A&A...706A.126G,G-B: High resolution visible
+HAT-P-70 b,Mg,Detection,2026A&A...706A.126G,G-B: High resolution visible
+HAT-P-70 b,Mn,Detection,2026A&A...706A.126G,G-B: High resolution visible
+HAT-P-70 b,Ti,Detection,2026A&A...706A.126G,G-B: High resolution visible
+HAT-P-70 b,C,Detection,2026A&A...706A.126G,G-B: High resolution visible
+HAT-P-70 b,Ca,Detection,2026A&A...706A.126G,G-B: High resolution visible
+HAT-P-70 b,Na,Detection,2026A&A...706A.126G,G-B: High resolution visible
+HAT-P-70 b,Ni,Detection,2026A&A...706A.126G,G-B: High resolution visible
+HAT-P-70 b,Na,Detection,2026AJ....171...89G,G-B: High resolution visible
+HAT-P-70 b,Ca+,Detection,2026AJ....171...89G,G-B: High resolution visible
+HAT-P-70 b,H,Detection,2026AJ....171...89G,G-B: High resolution visible
+HAT-P-70 b,K,Upper limit,2026AJ....171...89G,G-B: High resolution visible
+HAT-P-70 b,He,Upper limit,2026AJ....171...89G,G-B: High resolution visible
+HAT-P-70 b,Fe+,Detection,2605.07873,G-B: High resolution visible
+HAT-P-70 b,Ti,Detection,2605.07873,G-B: High resolution visible
+HAT-P-70 b,Ca,Detection,2605.07873,G-B: High resolution visible
+HAT-P-70 b,Ca+,Detection,2605.07873,G-B: High resolution visible
+HAT-P-70 b,Cr,Detection,2605.07873,G-B: High resolution visible
+HAT-P-70 b,Na,Detection,2605.07873,G-B: High resolution visible
+HAT-P-70 b,V,Detection,2605.07873,G-B: High resolution visible
+HAT-P-70 b,Mn,Detection,2605.07873,G-B: High resolution visible
+HAT-P-70 b,Ni,Detection,2605.07873,G-B: High resolution visible
+HAT-P-70 b,Mg,Detection,2605.07873,G-B: High resolution visible
+HAT-P-70 b,Ba+,Detection,2605.07873,G-B: High resolution visible
+HAT-P-70 b,O,Detection,2605.07873,G-B: High resolution visible
+HAT-P-70 b,Sr,Detection,2605.07873,G-B: High resolution visible
+HAT-P-70 b,H,Upper limit,2605.07873,G-B: High resolution visible
+HAT-P-70 b,Co,Upper limit,2605.07873,G-B: High resolution visible
+HAT-P-70 b,K,Upper limit,2605.07873,G-B: High resolution visible
+HAT-P-70 b,"Molecular ratios: C\/O, etc...",Detection,2605.07873,G-B: High resolution visible
+HAT-P-70 b,Cr,Detection,2112.03292,G-B: High resolution visible
+HAT-P-70 b,Cr+,Detection,2112.03292,G-B: High resolution visible
+HAT-P-70 b,Fe,Detection,2112.03292,G-B: High resolution visible
+HAT-P-70 b,Fe+,Detection,2112.03292,G-B: High resolution visible
+HAT-P-70 b,H,Detection,2112.03292,G-B: High resolution visible
+HAT-P-70 b,Mg,Detection,2112.03292,G-B: High resolution visible
+HAT-P-70 b,Na,Detection,2112.03292,G-B: High resolution visible
+HAT-P-70 b,V,Detection,2112.03292,G-B: High resolution visible
+HAT-P-70 b,Mg,Detection,2023AJ....165..242G,G-B: High resolution visible
+HAT-P-70 b,Ni,Upper limit,2023AJ....165..242G,G-B: High resolution visible
+HAT-P-70 b,Cr,Detection,2023AJ....165..242G,G-B: High resolution visible
+HAT-P-70 b,Mn,Detection,2023AJ....165..242G,G-B: High resolution visible
+HAT-P-70 b,V,Detection,2023AJ....165..242G,G-B: High resolution visible
+HAT-P-70 b,Ca,Detection,2023AJ....165..242G,G-B: High resolution visible
+HAT-P-70 b,Ti,Upper limit,2023AJ....165..242G,G-B: High resolution visible
+HAT-P-70 b,Na,Upper limit,2023AJ....165..242G,G-B: High resolution visible
+HAT-P-70 b,Mg,Detection,2611.18835,G-B: High resolution IR
+HAT-P-70 b,V,Detection,2611.18835,G-B: High resolution IR
+HAT-P-70 b,Si,Detection,2611.18835,G-B: High resolution IR
+HAT-P-70 b,OH,Detection,2611.18835,G-B: High resolution IR
+HATS-6 b,CH4,Detection,2608.16990,JWST-NIRSpec
+HATS-6 b,H2O,Detection,2608.16990,JWST-NIRSpec
+HATS-6 b,"Molecular ratios: C\/O, etc...",Detection,2608.16990,JWST-NIRSpec
+HATS-75 b,CO2,Detection,2604.07268,JWST-NIRSpec
+HATS-75 b,CO,Detection,2604.07268,JWST-NIRSpec
+HATS-75 b,H2O,Upper limit,2604.07268,JWST-NIRSpec
+HATS-75 b,"Molecular ratios: C\/O, etc...",Detection,2604.07268,JWST-NIRSpec
+HD 102195 b,CH4,Detection,2019A&A...625A.107G,G-B: High resolution IR
+HD 106315 c,NH3,Upper limit,2609.09893,JWST-MIRI
+HD 106315 c,CH4,Upper limit,2609.09893,JWST-MIRI
+HD 106315 c,SO2,Upper limit,2609.09893,JWST-MIRI
+HD 106315 c,CS2,Upper limit,2609.09893,JWST-MIRI
+HD 143105 b,CO,Upper limit,2412.04552,G-B: High resolution IR
+HD 149026 b,H2O,Detection,2303.14206,JWST-NIRCam
+HD 149026 b,"Molecular ratios: C/O, etc...",Detection,2303.14206,JWST-NIRCam
+HD 179949 b,H2O,Detection,2404.05652,G-B: High resolution IR
+HD 179949 b,H2O,Detection,1404.3769,G-B: High resolution IR
+HD 189733 b,H2S,Upper limit,2603.17574,G-B: High resolution IR
+HD 189733 b,CO,Upper limit,2603.17574,G-B: High resolution IR
+HD 189733 b,H2O,Detection,1512.04341,HST STIS
+HD 189733 b,Na,Upper limit,2020A&A...644A..51S,G-B: Low resolution visible
+HD 189733 b,Ca,Upper limit,0712.0761,G-B: High resolution visible
+HD 189733 b,H2S,Upper limit,2607.06491,JWST-NIRCam
+HD 189733 b,H2O,Upper limit,2019AJ....157..114B,G-B: High resolution IR
+HD 189733 b,O,Upper limit,1003.2206,HST-Other
+HD 189733 b,C+,Upper limit,1003.2206,HST-Other
+HD 189733 b,CO,Detection,2019MNRAS.482.4422C,G-B: High resolution IR
+HD 189733 b,HCN,Detection,2019MNRAS.482.4422C,G-B: High resolution IR
+HD 189733 b,Li,Detection,2506.21459,G-B: High resolution visible
+HD 189733 b,H,Upper limit,2506.21459,G-B: High resolution visible
+HD 189733 b,Ca+,Upper limit,2506.21459,G-B: High resolution visible
+HD 189733 b,Mg,Upper limit,2506.21459,G-B: High resolution visible
+HD 189733 b,H,Detection,2307.03058,HST STIS
+HD 189733 b,CO2,Detection,2407.06163,JWST-NIRSpec
+HD 189733 b,CO,Detection,2407.06163,JWST-NIRSpec
+HD 189733 b,"Molecular ratios: C\/O, etc...",Detection,2407.06163,JWST-NIRSpec
+HD 189733 b,CH4,Upper limit,2407.06163,JWST-NIRSpec
+HD 189733 b,H2S,Detection,2407.06163,JWST-NIRSpec
+HD 189733 b,Atmospheric dynamics,Detection,2024MNRAS.527..544K,G-B: High resolution IR
+HD 189733 b,Cloudy,Upper limit,2024MNRAS.527..544K,G-B: High resolution IR
+HD 189733 b,H2O,Detection,2312.00141,G-B: High resolution IR
+HD 189733 b,CO2,Detection,2204.11729,HST WFC3
+HD 189733 b,H2S,Detection,2409.11395,JWST-MIRI
+HD 189733 b,CH4,Upper limit,2402.14001,G-B: High resolution IR
+HD 189733 b,CO,Upper limit,2402.14001,G-B: High resolution IR
+HD 189733 b,HCN,Upper limit,2402.14001,G-B: High resolution IR
+HD 189733 b,NH3,Upper limit,2402.14001,G-B: High resolution IR
+HD 189733 b,K,Upper limit,2020A&A...643A..64O,G-B: Low resolution visible
+HD 189733 b,Na,Upper limit,2020A&A...643A..64O,G-B: Low resolution visible
+HD 209458 b,H2O,Detection,1512.04341,HST STIS
+HD 209458 b,H2O,Detection,2505.04413,JWST-NIRCam
+HD 209458 b,"Molecular ratios: C\/O, etc...",Detection,2505.04413,JWST-NIRCam
+HD 209458 b,Li,Upper limit,2005PASJ...57..471N,G-B: High resolution visible
+HD 209458 b,H,Upper limit,2005PASJ...57..471N,G-B: High resolution visible
+HD 209458 b,O,Detection,2004ApJ...604L..69V,HST STIS
+HD 209458 b,Si+,Detection,2010ApJ...717.1291L,HST-COS
+HD 209458 b,H2O,Upper limit,2019AJ....157..114B,G-B: High resolution IR
+HD 209458 b,CO2,Detection,2506.16232,JWST-NIRCam
+HD 209458 b,Cloudy,Detection,2506.16232,JWST-NIRCam
+HD 209458 b,"Molecular ratios: C\/O, etc...",Detection,2506.16232,JWST-NIRCam
+HD 209458 b,"Molecular ratios: C\/O, etc...",Detection,2508.09448,G-B: High resolution IR
+HD 209458 b,CO,Upper limit,2508.09448,G-B: High resolution IR
+HD 209458 b,CH4,Upper limit,2508.09448,G-B: High resolution IR
+HD 209458 b,NH3,Upper limit,2508.09448,G-B: High resolution IR
+HD 209458 b,HCN,Upper limit,2508.09448,G-B: High resolution IR
+HD 209458 b,Na,Detection,2020A&A...644A..51S,G-B: Low resolution visible
+HD 209458 b,H2O,Detection,2104.03352,G-B: High resolution IR
+HD 209458 b,CH4,Detection,2104.03352,G-B: High resolution IR
+HD 209458 b,HCN,Detection,2104.03352,G-B: High resolution IR
+HD 209458 b,NH3,Detection,2104.03352,G-B: High resolution IR
+HD 209458 b,Na,Detection,2612.02146,G-B: High resolution visible
+HD 209458 b,H2O,Detection,2310.03245,JWST-NIRCam
+HD 209458 b,"Molecular ratios: C/O, etc...",Detection,2310.03245,JWST-NIRCam
+HD 209458 b,CH4,Upper limit,2310.03245,JWST-NIRCam
+HD 209458 b,HCN,Upper limit,2310.03245,JWST-NIRCam
+HD 209458 b,CH4,Detection,2204.11729,HST WFC3
+HD 209458 b,CO,Detection,2204.11729,HST WFC3
+HD 3167 c,CO2,Detection,2021AJ....161...19G,HST WFC3
+HD 63433 c,He,Upper limit,2106.05273,HST STIS
+HD 80606 b,CH4,Detection,2407.12456,JWST-NIRSpec
+HD 80606 b,CO,Upper limit,2602.09129,G-B: High resolution IR
+HD 85628 A b,Sm,Detection,2304.04948,G-B: High resolution visible
+HD 85628 A b,Ti+,Detection,2304.04948,G-B: High resolution visible
+HD 85628 A b,Ba+,Detection,2304.04948,G-B: High resolution visible
+HD 85628 A b,Mg,Detection,2304.04948,G-B: High resolution visible
+HD 85628 A b,Ca,Detection,2304.04948,G-B: High resolution visible
+HD 85628 A b,Cr,Detection,2304.04948,G-B: High resolution visible
+HD 85628 A b,Fe,Detection,2304.04948,G-B: High resolution visible
+HD 85628 A b,Mg,Detection,2023AJ....165..242G,G-B: High resolution visible
+HD 85628 A b,Ni,Detection,2023AJ....165..242G,G-B: High resolution visible
+HD 85628 A b,Cr,Detection,2023AJ....165..242G,G-B: High resolution visible
+HD 85628 A b,Mn,Detection,2023AJ....165..242G,G-B: High resolution visible
+HD 85628 A b,V,Detection,2023AJ....165..242G,G-B: High resolution visible
+HD 85628 A b,Ca,Detection,2023AJ....165..242G,G-B: High resolution visible
+HD 85628 A b,Ti,Upper limit,2023AJ....165..242G,G-B: High resolution visible
+HD 85628 A b,Na,Upper limit,2023AJ....165..242G,G-B: High resolution visible
+HD 85628 A b,Na,Detection,2208.11427,G-B: High resolution visible
+HD 85628 A b,Ca+,Detection,2208.11427,G-B: High resolution visible
+HD 85628 A b,Mg,Detection,2208.11427,G-B: High resolution visible
+HD 85628 A b,Fe,Detection,2208.11427,G-B: High resolution visible
+HD 85628 A b,Fe+,Detection,2208.11427,G-B: High resolution visible
+HD 85628 A b,Ca,Detection,2208.11427,G-B: High resolution visible
+HD 85628 A b,Cr,Detection,2208.11427,G-B: High resolution visible
+HD 93963 A c,Na,Upper limit,2505.10804,G-B: High resolution visible
+HD 93963 A c,Mg,Upper limit,2505.10804,G-B: High resolution visible
+HD 93963 A c,Ca+,Upper limit,2505.10804,G-B: High resolution visible
+HIP 65A b,CO,Detection,2403.07983,G-B: High resolution IR
+HIP 65A b,"Molecular ratios: C\/O, etc...",Detection,2403.07983,G-B: High resolution IR
+HIP 67522 b,H2O,Detection,2409.16355,JWST-NIRSpec
+HIP 67522 b,CO,Detection,2409.16355,JWST-NIRSpec
+HIP 67522 b,H2S,Detection,2409.16355,JWST-NIRSpec
+HIP 67522 b,"Molecular ratios: C\/O, etc...",Detection,2409.16355,JWST-NIRSpec
+HIP 67522 b,H2O,Detection,2602.03498,G-B: High resolution IR
+HIP 67522 b,Isotopic fractions,Upper limit,2602.03498,G-B: High resolution IR
+HIP 67522 b,"Molecular ratios: C\/O, etc...",Detection,2602.03498,G-B: High resolution IR
+HIP 67522 b,Atmospheric dynamics,Detection,2602.03498,G-B: High resolution IR
+HIP 99770 b,CO2,Detection,2604.09785,JWST-NIRCam
+HR 8799 b,"Molecular ratios: C\/O, etc...",Detection,2404.03776,G-B:Low resolution IR
+HR 8799 b,CO,Detection,2107.06949,Direct Detection
+HR 8799 b,CO,Detection,2109.07614,G-B:Low resolution IR
+HR 8799 b,CH4,Upper limit,2109.07614,G-B:Low resolution IR
+HR 8799 b,H2C2,Detection,1303.2627,G-B: High resolution IR
+HR 8799 b,CO2,Detection,1303.2627,G-B: High resolution IR
+HR 8799 b,CO,Detection,2602.09422,JWST-NIRSpec
+HR 8799 b,H2O,Detection,2602.09422,JWST-NIRSpec
+HR 8799 b,NH3,Detection,2602.09422,JWST-NIRSpec
+HR 8799 b,H2S,Detection,2602.09422,JWST-NIRSpec
+HR 8799 b,CO2,Detection,2602.09422,JWST-NIRSpec
+HR 8799 b,"Molecular ratios: C\/O, etc...",Detection,2602.09422,JWST-NIRSpec
+HR 8799 c,Cloudy,Detection,2404.03776,G-B:Low resolution IR
+HR 8799 c,HCN,Detection,2404.03776,G-B:Low resolution IR
+HR 8799 c,CH4,Detection,2404.03776,G-B:Low resolution IR
+HR 8799 c,H2O,Detection,2109.07614,G-B:Low resolution IR
+HR 8799 c,H2C2,Upper limit,1303.2627,G-B: High resolution IR
+HR 8799 c,NH3,Detection,1303.2627,G-B: High resolution IR
+HR 8799 d,"Molecular ratios: C\/O, etc...",Detection,2404.03776,G-B:Low resolution IR
+HR 8799 d,H2O,Detection,2109.07614,G-B:Low resolution IR
+HR 8799 d,CO2,Detection,1303.2627,G-B: High resolution IR
+HR 8799 d,H2C2,Detection,1303.2627,G-B: High resolution IR
+HR 8799 d,NH3,Upper limit,1303.2627,G-B: High resolution IR
+HR 8799 e,Cloudy,Detection,2404.03776,G-B:Low resolution IR
+HR 8799 e,HCN,Detection,2404.03776,G-B:Low resolution IR
+HR 8799 e,H2O,Detection,2107.06949,G-B: High resolution IR
+HR 8799 e,CH4,Detection,1303.2627,G-B: High resolution IR
+K2-18 b,CO2,Upper limit,2501.18477,JWST-NIRSpec
+K2-18 b,DMDS,Detection,2504.12267,JWST-MIRI
+K2-18 b,DMDS,Upper limit,2505.13407,JWST-MIRI
+K2-18 b,CH4,Detection,2507.12622,JWST-NIRSpec
+K2-18 b,DMDS,Detection,2609.05264,JWST-MIRI
+K2-18 b,CO2,Detection,2309.05566,JWST-NIRISS
+K2-18 b,CH4,Detection,2510.18098,JWST-NIRISS
+K2-22 b,Ca+,Upper limit,1906.08795,G-B: High resolution visible
+KELT-1 b,CH4,Detection,2204.11729,HST WFC3
+KELT-10 b,H,Upper limit,2303.05857,G-B: High resolution visible
+KELT-11 b,Cloudy,Upper limit,2511.05154,G-B: High resolution IR
+KELT-17 b,Fe,Upper limit,2022A&A...662A.101S,G-B: High resolution visible
+KELT-17 b,H2O,Upper limit,2022A&A...662A.101S,G-B: High resolution visible
+KELT-17 b,Featureless spectra,Detection,2022A&A...662A.101S,G-B: High resolution visible
+KELT-17 b,CH4,Upper limit,2606.27221,G-B: High resolution IR
+KELT-17 b,H2O,Upper limit,2606.27221,G-B: High resolution IR
+KELT-17 b,CO,Upper limit,2606.27221,G-B: High resolution IR
+KELT-17 b,CO2,Upper limit,2606.27221,G-B: High resolution IR
+KELT-17 b,HCN,Upper limit,2606.27221,G-B: High resolution IR
+KELT-17 b,TiO,Upper limit,2606.27221,G-B: High resolution IR
+KELT-17 b,OH,Upper limit,2606.27221,G-B: High resolution IR
+KELT-17 b,VO,Upper limit,2606.27221,G-B: High resolution IR
+KELT-2 A b,H2O,Detection,2018AJ....156..133P,G-B: High resolution IR
+KELT-2 A b,H2O,Detection,2610.19377,G-B: High resolution IR
+KELT-2 A b,"Molecular ratios: C\/O, etc...",Upper limit,2610.19377,G-B: High resolution IR
+KELT-20 b,Mg,Detection,2609.09278,G-B: High resolution IR
+KELT-20 b,Na,Detection,2609.09278,G-B: High resolution IR
+KELT-20 b,Fe,Detection,2609.09278,G-B: High resolution IR
+KELT-20 b,Cr,Detection,2609.09278,G-B: High resolution IR
+KELT-20 b,Fe+,Detection,2609.09278,G-B: High resolution IR
+KELT-20 b,Cr+,Upper limit,2609.09278,G-B: High resolution IR
+KELT-20 b,K,Detection,2609.09278,G-B: High resolution IR
+KELT-20 b,Ca,Detection,2609.09278,G-B: High resolution IR
+KELT-20 b,V,Detection,2609.09278,G-B: High resolution IR
+KELT-20 b,Mn,Detection,2609.09278,G-B: High resolution IR
+KELT-20 b,Ba+,Detection,2609.09278,G-B: High resolution IR
+KELT-20 b,Rayleigh Scattering,Detection,2508.10092,HST STIS
+KELT-20 b,H2O,Detection,2612.27952,G-B: High resolution visible
+KELT-20 b,Ni,Detection,2511.09720,G-B: High resolution visible
+KELT-20 b,"Molecular ratios: C\/O, etc...",Detection,2511.09720,G-B: High resolution visible
+KELT-21 b,Fe,Upper limit,2022A&A...662A.101S,G-B: High resolution visible
+KELT-21 b,Fe+,Upper limit,2022A&A...662A.101S,G-B: High resolution visible
+KELT-21 b,H2O,Upper limit,2022A&A...662A.101S,G-B: High resolution visible
+KELT-21 b,Featureless spectra,Detection,2022A&A...662A.101S,G-B: High resolution visible
+KELT-21 b,FeH,Upper limit,2606.27221,G-B: High resolution IR
+KELT-21 b,H2O,Upper limit,2606.27221,G-B: High resolution IR
+KELT-21 b,CO2,Upper limit,2606.27221,G-B: High resolution IR
+KELT-21 b,CO,Upper limit,2606.27221,G-B: High resolution IR
+KELT-21 b,HCN,Upper limit,2606.27221,G-B: High resolution IR
+KELT-21 b,TiO,Upper limit,2606.27221,G-B: High resolution IR
+KELT-21 b,VO,Upper limit,2606.27221,G-B: High resolution IR
+KELT-21 b,OH,Upper limit,2606.27221,G-B: High resolution IR
+KELT-21 b,CH4,Upper limit,2606.27221,G-B: High resolution IR
+KELT-7 b,Fe,Upper limit,2022A&A...662A.101S,G-B: High resolution visible
+KELT-7 b,Fe+,Upper limit,2022A&A...662A.101S,G-B: High resolution visible
+KELT-7 b,H2O,Upper limit,2022A&A...662A.101S,G-B: High resolution visible
+KELT-7 b,Featureless spectra,Detection,2022A&A...662A.101S,G-B: High resolution visible
+KELT-7 b,CO2,Detection,2607.06708,JWST-NIRISS
+KELT-7 b,TiO,Detection,2607.06708,JWST-NIRISS
+KELT-7 b,Cloudy,Upper limit,2607.06708,JWST-NIRISS
+KELT-7 b,H-,Upper limit,2607.06708,JWST-NIRISS
+KELT-7 b,"Molecular ratios: C\/O, etc...",Detection,2607.06708,JWST-NIRISS
+KELT-7 b,H-,Upper limit,2506.19193,HST WFC3
+KELT-7 b,Na,Upper limit,2206.11548,G-B: High resolution visible
+KELT-7 b,H,Upper limit,2206.11548,G-B: High resolution visible
+KELT-7 b,Li,Upper limit,2206.11548,G-B: High resolution visible
+KELT-7 b,Mg,Upper limit,2206.11548,G-B: High resolution visible
+KELT-7 b,CO2,Upper limit,2509.12479,JWST-NIRSpec
+KELT-7 b,H2O,Upper limit,2509.12479,JWST-NIRSpec
+KELT-7 b,CO,Upper limit,2612.06445,JWST-NIRSpec
+KELT-7 b,CO2,Detection,2612.06445,JWST-NIRSpec
+KELT-7 b,H-,Detection,2204.11729,HST WFC3
+KELT-9 b,TiO,Upper limit,2108.08389,G-B: High resolution visible
+KELT-9 b,Fe+,Detection,2301.10406,G-B: High resolution visible
+KELT-9 b,Mg,Detection,2301.10406,G-B: High resolution visible
+KELT-9 b,H,Detection,2301.10406,G-B: High resolution visible
+KELT-9 b,Mg+,Detection,2304.03248,G-B: High resolution visible
+KELT-9 b,Ca,Detection,2304.03248,G-B: High resolution visible
+KELT-9 b,Na,Detection,2304.04285,G-B: High resolution visible
+KELT-9 b,Mg,Detection,2304.04285,G-B: High resolution visible
+KELT-9 b,Ca+,Detection,2304.04285,G-B: High resolution visible
+KELT-9 b,Sc+,Detection,2304.04285,G-B: High resolution visible
+KELT-9 b,Ti+,Detection,2304.04285,G-B: High resolution visible
+KELT-9 b,Cr+,Detection,2304.04285,G-B: High resolution visible
+KELT-9 b,Fe,Detection,2304.04285,G-B: High resolution visible
+KELT-9 b,Fe+,Detection,2304.04285,G-B: High resolution visible
+KELT-9 b,Ca,Detection,2304.04285,G-B: High resolution visible
+KELT-9 b,Cr,Detection,2304.04285,G-B: High resolution visible
+KELT-9 b,Ni,Detection,2304.04285,G-B: High resolution visible
+KELT-9 b,Sr+,Detection,2304.04285,G-B: High resolution visible
+KELT-9 b,Tb+,Detection,2304.04285,G-B: High resolution visible
+KELT-9 b,Cr+,Detection,2019A&A...627A.165H,G-B: High resolution visible
+KELT-9 b,Sc+,Detection,2019A&A...627A.165H,G-B: High resolution visible
+KELT-9 b,Y+,Detection,2019A&A...627A.165H,G-B: High resolution visible
+KELT-9 b,Mg,Detection,2019A&A...627A.165H,G-B: High resolution visible
+KELT-9 b,Fe,Detection,2019A&A...627A.165H,G-B: High resolution visible
+KELT-9 b,Fe+,Detection,2019A&A...627A.165H,G-B: High resolution visible
+KELT-9 b,Ti+,Detection,2019A&A...627A.165H,G-B: High resolution visible
+KELT-9 b,Si,Detection,2609.10695,G-B: High resolution visible
+KELT-9 b,K,Detection,2609.10695,G-B: High resolution visible
+KELT-9 b,H,Detection,2609.10695,G-B: High resolution visible
+KELT-9 b,V+,Detection,2609.10695,G-B: High resolution visible
+KELT-9 b,Co,Detection,2609.10695,G-B: High resolution visible
+KELT-9 b,Na,Detection,2609.10695,G-B: High resolution visible
+KELT-9 b,Ca,Detection,2609.10695,G-B: High resolution visible
+KELT-9 b,Ca+,Detection,2609.10695,G-B: High resolution visible
+KELT-9 b,Sc,Detection,2609.10695,G-B: High resolution visible
+KELT-9 b,O,Detection,2609.10695,G-B: High resolution visible
+KELT-9 b,Ti,Detection,2609.10695,G-B: High resolution visible
+KELT-9 b,Ti+,Detection,2609.10695,G-B: High resolution visible
+KELT-9 b,Cr,Detection,2609.10695,G-B: High resolution visible
+KELT-9 b,Cr+,Detection,2609.10695,G-B: High resolution visible
+KELT-9 b,Mg,Detection,2609.10695,G-B: High resolution visible
+KELT-9 b,V,Detection,2609.10695,G-B: High resolution visible
+KELT-9 b,Mn,Detection,2609.10695,G-B: High resolution visible
+KELT-9 b,Fe,Detection,2609.10695,G-B: High resolution visible
+KELT-9 b,Fe+,Detection,2609.10695,G-B: High resolution visible
+KELT-9 b,Ni,Detection,2609.10695,G-B: High resolution visible
+KELT-9 b,Ni+,Detection,2609.10695,G-B: High resolution visible
+KELT-9 b,Sr+,Detection,2609.10695,G-B: High resolution visible
+KELT-9 b,Y+,Detection,2609.10695,G-B: High resolution visible
+KELT-9 b,Ba+,Detection,2609.10695,G-B: High resolution visible
+KELT-9 b,Fe+,Detection,2018Natur.560..453H,G-B: High resolution visible
+KELT-9 b,Ti+,Detection,2018Natur.560..453H,G-B: High resolution visible
+KELT-9 b,Fe,Detection,2308.05149,G-B: High resolution visible
+KELT-9 b,Fe+,Detection,2308.05149,G-B: High resolution visible
+KELT-9 b,Na,Detection,2308.05149,G-B: High resolution visible
+KELT-9 b,Mg,Detection,2308.05149,G-B: High resolution visible
+KELT-9 b,Na+,Detection,2308.05149,G-B: High resolution visible
+KELT-9 b,Sc+,Detection,2308.05149,G-B: High resolution visible
+KELT-9 b,OH,Detection,2509.23850,G-B: High resolution visible
+KELT-9 b,"Molecular ratios: C\/O, etc...",Detection,2509.23850,G-B: High resolution visible
+KELT-9 b,Na,Detection,2409.01779,G-B: High resolution visible
+KELT-9 b,Ca,Detection,2409.01779,G-B: High resolution visible
+KELT-9 b,Ca+,Detection,2409.01779,G-B: High resolution visible
+KELT-9 b,Fe,Detection,2409.01779,G-B: High resolution visible
+KELT-9 b,Fe+,Detection,2409.01779,G-B: High resolution visible
+KELT-9 b,Mg,Detection,2409.01779,G-B: High resolution visible
+KELT-9 b,Ti,Detection,2409.01779,G-B: High resolution visible
+KELT-9 b,Sc,Detection,2409.01779,G-B: High resolution visible
+KELT-9 b,Cr,Detection,2409.01779,G-B: High resolution visible
+KELT-9 b,VO,Upper limit,2408.15698,G-B: Low resolution visible
+KELT-9 b,VO,Detection,2204.11729,HST WFC3
+KELT-9 b,FeH,Detection,2204.11729,HST WFC3
+KELT-9 b,H-,Detection,2204.11729,HST WFC3
+KELT-9 b,Mg+,Detection,2512.19662,HST STIS
+KELT-9 b,Fe+,Detection,2601.20849,G-B: High resolution visible
+KELT-9 b,Ca,Detection,2601.20849,G-B: High resolution visible
+KELT-9 b,Ca+,Detection,2601.20849,G-B: High resolution visible
+KELT-9 b,Ti,Detection,2601.20849,G-B: High resolution visible
+KELT-9 b,Ti+,Detection,2601.20849,G-B: High resolution visible
+KELT-9 b,Mg,Detection,2601.20849,G-B: High resolution visible
+KELT-9 b,Si,Detection,2601.20849,G-B: High resolution visible
+Kepler-12 b,CO2,Detection,2611.41912,JWST-NIRSpec
+Kepler-12 b,H2S,Detection,2611.41912,JWST-NIRSpec
+L 98-59 d,H2S,Detection,2408.15855,JWST-NIRSpec
+L 98-59 d,SO2,Detection,2408.15707,JWST-NIRSpec
+LP 791-18 c,CO2,Upper limit,2512.10876,JWST-NIRSpec
+LP 791-18 c,Rayleigh Scattering,Detection,2512.10876,JWST-NIRSpec
+LP 791-18 c,"Molecular ratios: C\/O, etc...",Detection,2512.10876,JWST-NIRSpec
+LTT 3780 c,CH4,Upper limit,2403.18891,G-B: High resolution IR
+LTT 9779 b,H,Upper limit,2501.17272,G-B: High resolution visible
+LTT 9779 b,Na,Upper limit,2501.17272,G-B: High resolution visible
+LTT 9779 b,CO2,Detection,2606.26075,JWST-NIRSpec
+LTT 9779 b,"Molecular ratios: C\/O, etc...",Detection,2606.26075,JWST-NIRSpec
+LTT 9779 b,Cloudy,Detection,2606.26075,JWST-NIRSpec
+LTT 9779 b,SiO,Upper limit,2606.26075,JWST-NIRSpec
+LTT 9779 b,VO,Upper limit,2606.26075,JWST-NIRSpec
+LTT 9779 b,TiO,Upper limit,2606.26075,JWST-NIRSpec
+LTT 9779 b,FeH,Upper limit,2505.11960,HST WFC3
+LTT 9779 b,CO2,Detection,2306.13645,HST WFC3
+LTT 9779 b,H2O,Detection,2306.13645,HST WFC3
+LTT 9779 b,He,Upper limit,2306.13645,HST WFC3
+LTT 9779 b,Cloudy,Detection,2609.36206,JWST-NIRSpec
+LTT 9779 b,H2O,Detection,2610.07202,G-B: High resolution IR
+LTT 9779 b,CO2,Detection,2510.04863,JWST-NIRSpec
+LTT 9779 b,H2O,Detection,2510.04863,JWST-NIRSpec
+LTT 9779 b,SO2,Detection,2510.04863,JWST-NIRSpec
+LTT 9779 b,H2O,Detection,2612.31088,JWST-NIRSpec
+LTT 9779 b,"Molecular ratios: C\/O, etc...",Detection,2612.31088,JWST-NIRSpec
+Luhman 16 A,K,Detection,2503.21266,G-B: High resolution IR
+Luhman 16 A,Na,Detection,2503.21266,G-B: High resolution IR
+Luhman 16 A,FeH,Detection,2503.21266,G-B: High resolution IR
+MASCARA-1 b,H2O,Detection,2502.11180,G-B: High resolution IR
+MASCARA-1 b,Fe,Detection,2502.11180,G-B: High resolution IR
+MASCARA-1 b,"Molecular ratios: C\/O, etc...",Detection,2502.11180,G-B: High resolution IR
+MASCARA-1 b,CO2,Upper limit,2502.11180,G-B: High resolution IR
+MASCARA-1 b,Mg,Upper limit,2502.11180,G-B: High resolution IR
+MASCARA-1 b,OH,Upper limit,2502.11180,G-B: High resolution IR
+MASCARA-1 b,HCN,Upper limit,2502.11180,G-B: High resolution IR
+MASCARA-1 b,Si,Upper limit,2502.11180,G-B: High resolution IR
+MASCARA-1 b,Ca,Upper limit,2502.11180,G-B: High resolution IR
+MASCARA-1 b,H2O,Detection,2606.07497,G-B: High resolution IR
+MASCARA-1 b,Fe,Detection,2606.07497,G-B: High resolution IR
+MASCARA-1 b,OH,Detection,2606.07497,G-B: High resolution IR
+MASCARA-1 b,Mg,Detection,2606.07497,G-B: High resolution IR
+MASCARA-1 b,Ca,Detection,2606.07497,G-B: High resolution IR
+MASCARA-1 b,Ti,Detection,2606.07497,G-B: High resolution IR
+MASCARA-1 b,Fe,Upper limit,2022A&A...662A.101S,G-B: High resolution visible
+MASCARA-1 b,Fe+,Upper limit,2022A&A...662A.101S,G-B: High resolution visible
+MASCARA-1 b,H2O,Upper limit,2022A&A...662A.101S,G-B: High resolution visible
+MASCARA-1 b,Featureless spectra,Upper limit,2022A&A...662A.101S,G-B: High resolution visible
+MASCARA-1 b,Ti,Detection,2404.18788,G-B: High resolution IR
+MASCARA-1 b,H2O,Upper limit,2607.03992,G-B: High resolution IR
+MASCARA-1 b,OH,Upper limit,2607.03992,G-B: High resolution IR
+MASCARA-1 b,Cr,Detection,2304.03328,G-B: High resolution visible
+MASCARA-1 b,Ti,Detection,2304.03328,G-B: High resolution visible
+MASCARA-1 b,CO,Detection,2206.10621,G-B: High resolution IR
+MASCARA-1 b,Fe,Detection,2308.07157,G-B: High resolution IR
+MASCARA-1 b,H2O,Detection,2308.07157,G-B: High resolution IR
+MASCARA-1 b,CO,Detection,2308.07157,G-B: High resolution IR
+MASCARA-2 b/KELT-20 b,H2O,Detection,2022ApJ...925L...3F,TESS
+MASCARA-2 b/KELT-20 b,Fe,Detection,2026AJ....171...34B,G-B: High resolution visible
+MASCARA-2 b/KELT-20 b,Ni,Detection,2026AJ....171...34B,G-B: High resolution visible
+MASCARA-2 b/KELT-20 b,H2O,Detection,2503.01946,G-B: High resolution IR
+MASCARA-2 b/KELT-20 b,"Molecular ratios: C\/O, etc...",Detection,2503.01946,G-B: High resolution IR
+MASCARA-2 b/KELT-20 b,Fe+,Detection,2503.07719,G-B: High resolution visible
+MASCARA-2 b/KELT-20 b,CO,Detection,2201.02261,HST WFC3
+MASCARA-2 b/KELT-20 b,Fe+,Detection,2020A&A...641A.120H,G-B: High resolution visible
+MASCARA-2 b/KELT-20 b,Na,Detection,2020A&A...641A.120H,G-B: High resolution visible
+MASCARA-2 b/KELT-20 b,Mg,Detection,2020A&A...641A.120H,G-B: High resolution visible
+MASCARA-2 b/KELT-20 b,Cr+,Detection,2020A&A...641A.120H,G-B: High resolution visible
+MASCARA-2 b/KELT-20 b,Na,Detection,2018A&A...616A.151C,G-B: High resolution visible
+MASCARA-2 b/KELT-20 b,Fe+,Detection,2020A&A...638A..26S,G-B: High resolution visible
+MASCARA-2 b/KELT-20 b,Fe+,Detection,2204.04948,G-B: High resolution visible
+MASCARA-2 b/KELT-20 b,Cr,Detection,2204.04948,G-B: High resolution visible
+MASCARA-2 b/KELT-20 b,Fe,Detection,2205.12162,G-B: High resolution visible
+MASCARA-2 b/KELT-20 b,Fe+,Detection,2020MNRAS.496..504N,G-B: High resolution visible
+MASCARA-2 b/KELT-20 b,Ca+,Detection,2020MNRAS.496..504N,G-B: High resolution visible
+MASCARA-2 b/KELT-20 b,Na,Detection,2020MNRAS.496..504N,G-B: High resolution visible
+MASCARA-2 b/KELT-20 b,Na,Detection,2019A&A...628A...9C,G-B: High resolution visible
+MASCARA-2 b/KELT-20 b,Ca+,Detection,2019A&A...628A...9C,G-B: High resolution visible
+MASCARA-2 b/KELT-20 b,Fe+,Detection,2019A&A...628A...9C,G-B: High resolution visible
+MASCARA-2 b/KELT-20 b,Mg,Detection,2023AJ....165..242G,G-B: High resolution visible
+MASCARA-2 b/KELT-20 b,Ni,Upper limit,2023AJ....165..242G,G-B: High resolution visible
+MASCARA-2 b/KELT-20 b,Cr,Detection,2023AJ....165..242G,G-B: High resolution visible
+MASCARA-2 b/KELT-20 b,Mn,Detection,2023AJ....165..242G,G-B: High resolution visible
+MASCARA-2 b/KELT-20 b,V,Upper limit,2023AJ....165..242G,G-B: High resolution visible
+MASCARA-2 b/KELT-20 b,Ca,Detection,2023AJ....165..242G,G-B: High resolution visible
+MASCARA-2 b/KELT-20 b,Ti,Upper limit,2023AJ....165..242G,G-B: High resolution visible
+MASCARA-2 b/KELT-20 b,Na,Upper limit,2023AJ....165..242G,G-B: High resolution visible
+MASCARA-2 b/KELT-20 b,Ni+,Detection,2208.04759,G-B: High resolution visible
+MASCARA-2 b/KELT-20 b,Ca+,Detection,2612.05441,G-B: High resolution visible
+MASCARA-2 b/KELT-20 b,Cr,Detection,2612.05441,G-B: High resolution visible
+MASCARA-2 b/KELT-20 b,Fe,Detection,2612.05441,G-B: High resolution visible
+MASCARA-2 b/KELT-20 b,Fe+,Detection,2612.05441,G-B: High resolution visible
+MASCARA-2 b/KELT-20 b,K,Detection,2612.05441,G-B: High resolution visible
+MASCARA-2 b/KELT-20 b,Mg,Detection,2612.05441,G-B: High resolution visible
+MASCARA-2 b/KELT-20 b,Na,Detection,2612.05441,G-B: High resolution visible
+MASCARA-2 b/KELT-20 b,V,Detection,2612.05441,G-B: High resolution visible
+MASCARA-2 b/KELT-20 b,Ni,Upper limit,2612.05441,G-B: High resolution visible
+MASCARA-2 b/KELT-20 b,Mn,Upper limit,2612.05441,G-B: High resolution visible
+MASCARA-2 b/KELT-20 b,Ti,Upper limit,2612.05441,G-B: High resolution visible
+MASCARA-2 b/KELT-20 b,TiO,Upper limit,2612.05441,G-B: High resolution visible
+MASCARA-2 b/KELT-20 b,VO,Upper limit,2612.05441,G-B: High resolution visible
+MASCARA-2 b/KELT-20 b,Ni,Detection,2310.09352,G-B: High resolution visible
+NGTS-10 Ab,Atmospheric dynamics,Detection,2609.16115,JWST-NIRSpec
+NGTS-2 b,CO2,Upper limit,2603.18332,JWST-NIRSpec
+NGTS-2 b,H2O,Upper limit,2603.18332,JWST-NIRSpec
+NGTS-2 b,CO2,Detection,2612.06445,JWST-NIRSpec
+NGTS-2 b,CO,Upper limit,2612.06445,JWST-NIRSpec
+NGTS-5 b,"Molecular ratios: C\/O, etc...",Detection,2601.15704,G-B: Low resolution visible
+PDS 70 b,H2O,Detection,2411.15117,G-B: High resolution IR
+PDS 70 b,"Molecular ratios: C\/O, etc...",Detection,2411.15117,G-B: High resolution IR
+PDS 70 b,H2O,Upper limit,2106.03615,G-B:Low resolution IR
+PDS 70 b,CH4,Upper limit,2106.03615,G-B:Low resolution IR
+tau Boo A b,H2O,Upper limit,2410.08178,G-B: High resolution IR
+tau Boo A b,"Molecular ratios: C\/O, etc...",Detection,2410.08178,G-B: High resolution IR
+tau Boo A b,H2O,Upper limit,2105.10513,G-B: High resolution IR
+tau Boo A b,CH4,Upper limit,2105.10513,G-B: High resolution IR
+tau Boo A b,CO2,Upper limit,2105.10513,G-B: High resolution IR
+tau Boo A b,HCN,Upper limit,2105.10513,G-B: High resolution IR
+tau Boo A b,TiO,Upper limit,2105.10513,G-B: High resolution IR
+tau Boo A b,NH3,Upper limit,2105.10513,G-B: High resolution IR
+TOI-1130 b,CO2,Detection,2605.02036,JWST-NIRSpec
+TOI-1130 b,SO2,Detection,2605.02036,JWST-NIRSpec
+TOI-1130 b,CH4,Upper limit,2605.02036,JWST-NIRSpec
+TOI-1130 b,"Molecular ratios: C\/O, etc...",Detection,2605.02036,JWST-NIRSpec
+TOI-1130 b,He,Upper limit,2605.02036,JWST-NIRSpec
+TOI-1231 b,CO2,Detection,2607.00973,JWST-NIRISS
+TOI-1231 b,CO,Upper limit,2607.00973,JWST-NIRISS
+TOI-1231 b,NH3,Upper limit,2607.00973,JWST-NIRISS
+TOI-1431 b/MASCARA-5 b,Cr,Detection,2407.09643,G-B: High resolution visible
+TOI-1518 b,Fe+,Upper limit,2021AJ....162..218C,G-B: High resolution visible
+TOI-1518 b,Fe+,Detection,2503.07723,G-B: High resolution visible
+TOI-1518 b,Cr,Detection,2503.07723,G-B: High resolution visible
+TOI-1518 b,Ni,Detection,2503.07723,G-B: High resolution visible
+TOI-1518 b,H2O,Upper limit,2607.03992,G-B: High resolution IR
+TOI-1518 b,OH,Upper limit,2607.03992,G-B: High resolution IR
+TOI-1518 b,Ni,Upper limit,2407.09643,G-B: High resolution visible
+TOI-1518 b,Mg,Upper limit,2407.09643,G-B: High resolution visible
+TOI-1518 b,Fe+,Upper limit,2407.09643,G-B: High resolution visible
+TOI-1518 b,C,Detection,2611.27589,G-B: High resolution visible
+TOI-1518 b,Na,Detection,2611.27589,G-B: High resolution visible
+TOI-1518 b,Ca,Detection,2611.27589,G-B: High resolution visible
+TOI-1518 b,Sc,Detection,2611.27589,G-B: High resolution visible
+TOI-1518 b,Ti+,Detection,2611.27589,G-B: High resolution visible
+TOI-1518 b,V+,Detection,2611.27589,G-B: High resolution visible
+TOI-1518 b,Cr,Detection,2611.27589,G-B: High resolution visible
+TOI-1518 b,Fe,Detection,2611.27589,G-B: High resolution visible
+TOI-1518 b,Fe+,Detection,2611.27589,G-B: High resolution visible
+TOI-1518 b,Sr,Detection,2611.27589,G-B: High resolution visible
+TOI-1518 b,Ni,Detection,2611.27589,G-B: High resolution visible
+TOI-1518 b,Y+,Detection,2611.27589,G-B: High resolution visible
+TOI-1518 b,Mg,Detection,2612.02757,G-B: High resolution IR
+TOI-1518 b,Si,Detection,2612.02757,G-B: High resolution IR
+TOI-1518 b,CO,Detection,2612.02757,G-B: High resolution IR
+TOI-1518 b,Ca+,Detection,2412.01472,G-B: High resolution visible
+TOI-1518 b,Fe+,Detection,2412.01472,G-B: High resolution visible
+TOI-1518 b,Ba+,Detection,2412.01472,G-B: High resolution visible
+TOI-1518 b,Ca,Detection,2412.01472,G-B: High resolution visible
+TOI-1518 b,Fe,Detection,2412.01472,G-B: High resolution visible
+TOI-1518 b,Ti,Detection,2412.01472,G-B: High resolution visible
+TOI-1518 b,Si,Detection,2412.01472,G-B: High resolution visible
+TOI-1518 b,Mg,Detection,2412.01472,G-B: High resolution visible
+TOI-1518 b,V,Detection,2412.01472,G-B: High resolution visible
+TOI-1518 b,Mn,Detection,2412.01472,G-B: High resolution visible
+TOI-1518 b,Cr,Detection,2412.01472,G-B: High resolution visible
+TOI-1518 b,Na,Detection,2412.01472,G-B: High resolution visible
+TOI-2109 b,CO,Detection,2504.15757,G-B: High resolution IR
+TOI-2109 b,H2O,Upper limit,2504.15757,G-B: High resolution IR
+TOI-270 d,CO2,Detection,2607.00950,JWST-MIRI
+TOI-270 d,H2O,Detection,2511.13830,JWST-NIRISS
+TOI-270 d,CO2,Detection,2511.13830,JWST-NIRISS
+TOI-270 d,DMS,Upper limit,2511.13830,JWST-NIRISS
+TOI-270 d,DMDS,Upper limit,2511.13830,JWST-NIRISS
+TOI-270 d,CH4,Detection,2403.03244,JWST-NIRSpec
+TOI-270 d,CO2,Detection,2403.03325,JWST-NIRSpec
+TOI-270 d,H2O,Detection,2403.03325,JWST-NIRSpec
+TOI-421 b,SO2,Upper limit,2501.01498,JWST-NIRISS
+TOI-421 b,CO,Upper limit,2501.01498,JWST-NIRISS
+TOI-4481 b,He,Upper limit,2301.06873,G-B: High resolution IR
+TOI-5205 b,H2S,Detection,2502.06966,JWST-NIRSpec
+TOI-5205 b,"Molecular ratios: C\/O, etc...",Detection,2502.06966,JWST-NIRSpec
+TOI-5293 Ab,CH4,Detection,2603.16464,JWST-NIRSpec
+TOI-5293 Ab,CO2,Upper limit,2603.16464,JWST-NIRSpec
+TOI-5293 Ab,H2O,Upper limit,2603.16464,JWST-NIRSpec
+TOI-5293 Ab,NH3,Upper limit,2603.16464,JWST-NIRSpec
+TOI-5398 b,He,Detection,2410.15917,G-B: High resolution IR
+TOI-5398 b,Na,Detection,2410.15917,G-B: High resolution IR
+TOI-6894.01,CS2,Detection,2606.23774,JWST-NIRSpec
+TOI-6894.01,CO2,Detection,2606.23774,JWST-NIRSpec
+TOI-6894.01,H2O,Detection,2606.23774,JWST-NIRSpec
+TOI-6894.01,NH3,Detection,2606.23774,JWST-NIRSpec
+TOI-6894.01,"Molecular ratios: C\/O, etc...",Detection,2606.23774,JWST-NIRSpec
+TOI-837 b,H2O,Upper limit,2606.12010,G-B: High resolution visible
+TOI-837 b,Featureless spectra,Detection,2606.12010,G-B: High resolution visible
+TrES-4 b,CO,Detection,2503.24280,JWST-NIRSpec
+TrES-4 b,CO2,Detection,2503.24280,JWST-NIRSpec
+TrES-4 b,CO2,Detection,2612.06445,JWST-NIRSpec
+TrES-4 b,CO,Detection,2612.06445,JWST-NIRSpec
+TWA 5 A (AB) b,CO,Detection,2606.03824,G-B: High resolution IR
+TWA 5 A (AB) b,H2O,Detection,2606.03824,G-B: High resolution IR
+TWA 5 A (AB) b,"Molecular ratios: C\/O, etc...",Detection,2606.03824,G-B: High resolution IR
+ups And b,H2O,Detection,1707.01534,G-B: High resolution IR
+ups And b,CH4,Upper limit,1707.01534,G-B: High resolution IR
+V 1298 Tau b,H2O,Detection,2507.08837,JWST-NIRSpec
+V 1298 Tau b,CO,Detection,2507.08837,JWST-NIRSpec
+V 1298 Tau b,CH4,Detection,2507.08837,JWST-NIRSpec
+V 1298 Tau b,SO2,Detection,2507.08837,JWST-NIRSpec
+V 1298 Tau b,"Molecular ratios: C\/O, etc...",Detection,2507.08837,JWST-NIRSpec
+V 1298 Tau c,"Molecular ratios: C\/O, etc...",Detection,2606.03740,JWST-NIRISS
+V 1298 Tau c,Si+,Upper limit,2024RNAAS...8...86F,HST-COS
+V 1298 Tau e,CH4,Detection,2606.00974,JWST-NIRSpec
+V 1298 Tau e,HCN,Upper limit,2606.00974,JWST-NIRSpec
+V 1298 Tau e,CO,Upper limit,2606.00974,JWST-NIRSpec
+V 1298 Tau e,H2O,Upper limit,2606.00974,JWST-NIRSpec
+V 1298 Tau e,SO2,Upper limit,2606.00974,JWST-NIRSpec
+V 1298 Tau e,H2S,Upper limit,2606.00974,JWST-NIRSpec
+V 1298 Tau e,CS2,Detection,2606.00974,JWST-NIRSpec
+VHS 1256-1257 b,H2O,Detection,2603.13543,G-B: Low resolution visible
+VHS 1256-1257 b,NH3,Upper limit,2603.13543,G-B: Low resolution visible
+VHS 1256-1257 b,CH4,Upper limit,2603.13543,G-B: Low resolution visible
+VHS 1256-1257 b,Isotopic fractions,Detection,2603.13543,G-B: Low resolution visible
+VHS 1256-1257 b,Na,Detection,2209.00620,JWST-MIRI
+VHS 1256-1257 b,H2O,Detection,2209.00620,JWST-MIRI
+VHS 1256-1257 b,K,Detection,2209.00620,JWST-MIRI
+VHS 1256-1257 b,Si,Detection,2209.00620,JWST-MIRI
+VHS 1256-1257 b,CO,Detection,2311.05349,JWST-NIRSpec
+WASP-101 b,H,Upper limit,2403.15631,G-B: High resolution visible
+WASP-101 b,Featureless spectra,Detection,2023MNRAS.522..582R,HST STIS
+WASP-103 b,H2O,Detection,2112.09973,HST-Other
+WASP-103 b,FeH,Detection,2112.09973,HST-Other
+WASP-103 b,CO,Upper limit,2112.09973,HST-Other
+WASP-103 b,CH4,Upper limit,2112.09973,HST-Other
+WASP-103 b,TiO,Detection,2204.11729,HST WFC3
+WASP-103 b,TiO,Upper limit,2105.00012,G-B: Low resolution visible
+WASP-103 b,H2O,Upper limit,2105.00012,G-B: Low resolution visible
+WASP-103 b,HCN,Upper limit,2105.00012,G-B: Low resolution visible
+WASP-103 b,H,Upper limit,2403.15631,G-B: High resolution visible
+WASP-105 b,H,Upper limit,2403.15631,G-B: High resolution visible
+WASP-107 b,CO2,Detection,2505.13602,JWST-NIRSpec
+WASP-107 b,Cloudy,Detection,2505.13602,JWST-NIRSpec
+WASP-107 b,H2O,Detection,2505.20588,JWST-NIRISS
+WASP-107 b,K,Upper limit,2505.20588,JWST-NIRISS
+WASP-107 b,CO2,Detection,2405.11018,JWST-NIRCam
+WASP-107 b,CO,Detection,2405.11018,JWST-NIRCam
+WASP-107 b,CH4,Detection,2405.11018,JWST-NIRCam
+WASP-107 b,SO2,Detection,2405.11018,JWST-NIRCam
+WASP-107 b,NH3,Detection,2405.11018,JWST-NIRCam
+WASP-107 b,"Molecular ratios: C\/O, etc...",Detection,2405.11018,JWST-NIRCam
+WASP-107 b,SO2,Detection,2609.05264,JWST-MIRI
+WASP-107 b,H2S,Detection,2609.05264,JWST-MIRI
+WASP-107 b,H2O,Detection,2508.18964,G-B: High resolution IR
+WASP-107 b,Cloudy,Detection,2311.12515,JWST-MIRI
+WASP-107 b,H2O,Detection,2311.12515,JWST-MIRI
+WASP-117 b,Li,Upper limit,2603.21273,G-B: High resolution visible
+WASP-12 b,CO,Detection,2611.27082,G-B: High resolution IR
+WASP-12 b,"Molecular ratios: C\/O, etc...",Detection,2611.27082,G-B: High resolution IR
+WASP-12 b,Na,Detection,2018AJ....156..154J,G-B: High resolution visible
+WASP-12 b,He,Upper limit,2401.02195,G-B: High resolution visible
+WASP-12 b,H2O,Detection,2204.11729,HST WFC3
+WASP-12 b,Ca,Upper limit,2410.21493,G-B: High resolution visible
+WASP-12 b,Fe,Upper limit,2410.21493,G-B: High resolution visible
+WASP-12 b,Fe+,Upper limit,2410.21493,G-B: High resolution visible
+WASP-12 b,Cr,Upper limit,2410.21493,G-B: High resolution visible
+WASP-12 b,Mg,Upper limit,2410.21493,G-B: High resolution visible
+WASP-12 b,Ti,Upper limit,2410.21493,G-B: High resolution visible
+WASP-12 b,TiO,Upper limit,2410.21493,G-B: High resolution visible
+WASP-12 b,Ti+,Upper limit,2410.21493,G-B: High resolution visible
+WASP-120 b,H,Upper limit,2403.15631,G-B: High resolution visible
+WASP-121 b,V+,Detection,2210.12847,G-B: High resolution visible
+WASP-121 b,Fe+,Detection,2210.12847,G-B: High resolution visible
+WASP-121 b,Ni+,Detection,2210.12847,G-B: High resolution visible
+WASP-121 b,Fe+,Detection,2211.09621,G-B: High resolution visible
+WASP-121 b,Ca+,Detection,2211.09621,G-B: High resolution visible
+WASP-121 b,Fe,Detection,2502.12261,G-B: High resolution visible
+WASP-121 b,Na,Detection,2502.12261,G-B: High resolution visible
+WASP-121 b,H,Detection,2502.12261,G-B: High resolution visible
+WASP-121 b,Li,Detection,2502.12262,G-B: High resolution visible
+WASP-121 b,Na,Detection,2502.12262,G-B: High resolution visible
+WASP-121 b,K,Detection,2502.12262,G-B: High resolution visible
+WASP-121 b,Ca+,Detection,2502.12262,G-B: High resolution visible
+WASP-121 b,Mg,Detection,2502.12262,G-B: High resolution visible
+WASP-121 b,Sr,Detection,2502.12262,G-B: High resolution visible
+WASP-121 b,Sr+,Detection,2502.12262,G-B: High resolution visible
+WASP-121 b,Mn,Detection,2502.12262,G-B: High resolution visible
+WASP-121 b,Ti,Detection,2502.12262,G-B: High resolution visible
+WASP-121 b,V,Detection,2502.12262,G-B: High resolution visible
+WASP-121 b,Cr,Detection,2502.12262,G-B: High resolution visible
+WASP-121 b,Fe,Detection,2502.12262,G-B: High resolution visible
+WASP-121 b,Fe+,Detection,2502.12262,G-B: High resolution visible
+WASP-121 b,Co,Detection,2502.12262,G-B: High resolution visible
+WASP-121 b,Ni,Detection,2502.12262,G-B: High resolution visible
+WASP-121 b,Ba+,Detection,2502.12262,G-B: High resolution visible
+WASP-121 b,Atmospheric dynamics,Detection,2502.12262,G-B: High resolution visible
+WASP-121 b,H2O,Detection,2606.19487,JWST-NIRSpec
+WASP-121 b,"Molecular ratios: C\/O, etc...",Detection,2606.21855,JWST-MIRI
+WASP-121 b,H2O,Detection,2506.01771,JWST-NIRSpec
+WASP-121 b,SiO,Detection,2506.01771,JWST-NIRSpec
+WASP-121 b,CH4,Detection,2506.01771,JWST-NIRSpec
+WASP-121 b,"Molecular ratios: C\/O, etc...",Detection,2506.01771,JWST-NIRSpec
+WASP-121 b,VO,Detection,2304.00461,G-B: Low resolution visible
+WASP-121 b,H2O,Detection,2304.00461,G-B: Low resolution visible
+WASP-121 b,H2O,Detection,2506.02199,JWST-NIRSpec
+WASP-121 b,SiO,Detection,2506.02199,JWST-NIRSpec
+WASP-121 b,Cr,Detection,2201.04025,G-B: High resolution visible
+WASP-121 b,Mg,Detection,2201.04025,G-B: High resolution visible
+WASP-121 b,V,Detection,2201.04025,G-B: High resolution visible
+WASP-121 b,CO2,Detection,2607.29057,JWST-NIRSpec
+WASP-121 b,CH4,Detection,2607.29057,JWST-NIRSpec
+WASP-121 b,"Molecular ratios: C\/O, etc...",Detection,2607.29057,JWST-NIRSpec
+WASP-121 b,Atmospheric dynamics,Detection,2607.29057,JWST-NIRSpec
+WASP-121 b,Na,Detection,2020A&A...641A.123H,G-B: High resolution visible
+WASP-121 b,Ca,Detection,2020A&A...641A.123H,G-B: High resolution visible
+WASP-121 b,Cr,Detection,2020A&A...641A.123H,G-B: High resolution visible
+WASP-121 b,Fe,Detection,2020A&A...641A.123H,G-B: High resolution visible
+WASP-121 b,Ni,Detection,2020A&A...641A.123H,G-B: High resolution visible
+WASP-121 b,V,Detection,2020A&A...641A.123H,G-B: High resolution visible
+WASP-121 b,Fe,Detection,2020ApJ...897L...5B,G-B: High resolution visible
+WASP-121 b,Fe+,Detection,2020ApJ...897L...5B,G-B: High resolution visible
+WASP-121 b,V,Detection,2020ApJ...897L...5B,G-B: High resolution visible
+WASP-121 b,H2O,Detection,2406.09641,G-B: High resolution IR
+WASP-121 b,OH,Detection,2508.06626,G-B: High resolution IR
+WASP-121 b,Fe,Detection,2508.06626,G-B: High resolution IR
+WASP-121 b,Mg,Detection,2508.06626,G-B: High resolution IR
+WASP-121 b,Mg,Detection,2023AJ....165..242G,G-B: High resolution visible
+WASP-121 b,Ni,Upper limit,2023AJ....165..242G,G-B: High resolution visible
+WASP-121 b,Cr,Detection,2023AJ....165..242G,G-B: High resolution visible
+WASP-121 b,Mn,Upper limit,2023AJ....165..242G,G-B: High resolution visible
+WASP-121 b,V,Detection,2023AJ....165..242G,G-B: High resolution visible
+WASP-121 b,Ca,Detection,2023AJ....165..242G,G-B: High resolution visible
+WASP-121 b,Ti,Upper limit,2023AJ....165..242G,G-B: High resolution visible
+WASP-121 b,CO,Detection,2508.18341,JWST-NIRISS
+WASP-121 b,VO,Detection,2508.18341,JWST-NIRISS
+WASP-121 b,H-,Detection,2508.18341,JWST-NIRISS
+WASP-121 b,"Molecular ratios: C\/O, etc...",Detection,2508.18341,JWST-NIRISS
+WASP-121 b,Fe,Detection,2509.00151,G-B: High resolution IR
+WASP-121 b,Y,Detection,2509.00151,G-B: High resolution IR
+WASP-121 b,H2O,Upper limit,2509.00151,G-B: High resolution IR
+WASP-121 b,H,Detection,2510.09809,JWST-NIRISS
+WASP-121 b,H2O,Detection,2612.29439,G-B: High resolution IR
+WASP-121 b,CO,Detection,2612.29439,G-B: High resolution IR
+WASP-121 b,Cloudy,Detection,2401.01465,HST WFC3
+WASP-121 b,Fe+,Detection,2019AJ....158...91S,HST STIS
+WASP-121 b,Na,Detection,2020MNRAS.494..363C,G-B: High resolution visible
+WASP-121 b,Fe,Detection,2020MNRAS.494..363C,G-B: High resolution visible
+WASP-121 b,H,Detection,2021A&A...645A..24B,G-B: High resolution visible
+WASP-121 b,K,Detection,2021A&A...645A..24B,G-B: High resolution visible
+WASP-121 b,Li,Detection,2021A&A...645A..24B,G-B: High resolution visible
+WASP-121 b,Ca+,Detection,2021A&A...645A..24B,G-B: High resolution visible
+WASP-121 b,Mg,Detection,2021A&A...645A..24B,G-B: High resolution visible
+WASP-121 b,Fe,Detection,2021A&A...645A..24B,G-B: High resolution visible
+WASP-121 b,Fe+,Detection,2021A&A...645A..24B,G-B: High resolution visible
+WASP-121 b,Cr,Detection,2021A&A...645A..24B,G-B: High resolution visible
+WASP-121 b,V,Detection,2021A&A...645A..24B,G-B: High resolution visible
+WASP-121 b,H-,Detection,2204.11729,HST WFC3
+WASP-121 b,VO,Detection,2204.11729,HST WFC3
+WASP-121 b,TiO,Detection,2204.11729,HST WFC3
+WASP-121 b,H2O,Detection,2410.18183,G-B: High resolution IR
+WASP-121 b,Fe,Detection,2410.18183,G-B: High resolution IR
+WASP-121 b,Ni,Detection,2410.18183,G-B: High resolution IR
+WASP-121 b,"Molecular ratios: C\/O, etc...",Detection,2410.18183,G-B: High resolution IR
+WASP-121 b,H2O,Detection,2410.19017,G-B: High resolution IR
+WASP-121 b,CO,Detection,2410.19017,G-B: High resolution IR
+WASP-121 b,OH,Detection,2410.19017,G-B: High resolution IR
+WASP-122 Ab,"Molecular ratios: C\/O, etc...",Detection,2507.07204,G-B: High resolution IR
+WASP-127 b,CO,Upper limit,2603.17574,G-B: High resolution IR
+WASP-127 b,H2O,Detection,2404.12363,G-B: High resolution IR
+WASP-127 b,Na,Upper limit,2017A&A...602L..15P,G-B: Low resolution visible
+WASP-127 b,K,Detection,2018A&A...616A.145C,G-B: Low resolution visible
+WASP-127 b,Li,Detection,2018A&A...616A.145C,G-B: Low resolution visible
+WASP-127 b,H2O,Upper limit,2018A&A...616A.145C,G-B: Low resolution visible
+WASP-127 b,OH,Detection,2303.03232,G-B: High resolution IR
+WASP-127 b,CO,Upper limit,2303.03232,G-B: High resolution IR
+WASP-127 b,CO2,Upper limit,2303.03232,G-B: High resolution IR
+WASP-127 b,FeH,Detection,2020AJ....160..109S,HST WFC3
+WASP-127 b,CO,Detection,2406.14072,G-B: High resolution IR
+WASP-127 b,"Molecular ratios: C\/O, etc...",Detection,2406.14072,G-B: High resolution IR
+WASP-127 b,Na,Detection,2020A&A...644A.155A,G-B: High resolution visible
+WASP-127 b,K,Upper limit,2020A&A...644A.155A,G-B: High resolution visible
+WASP-127 b,Li,Upper limit,2020A&A...644A.155A,G-B: High resolution visible
+WASP-127 b,H,Upper limit,2020A&A...644A.155A,G-B: High resolution visible
+WASP-127 b,Featureless spectra,Detection,2410.17368,HST WFC3
+WASP-131 b,H,Upper limit,2403.15631,G-B: High resolution visible
+WASP-15 b,CO2,Detection,2612.06445,JWST-NIRSpec
+WASP-15 b,CO,Detection,2612.06445,JWST-NIRSpec
+WASP-15 b,CO2,Detection,2410.08116,JWST-NIRSpec
+WASP-15 b,CO,Detection,2410.08116,JWST-NIRSpec
+WASP-15 b,"Molecular ratios: C\/O, etc...",Detection,2410.08116,JWST-NIRSpec
+WASP-166 b,H2O,Detection,2025AJ....170...50M,JWST-NIRSpec
+WASP-166 b,"Molecular ratios: C\/O, etc...",Detection,2025AJ....170...50M,JWST-NIRSpec
+WASP-167 b,H,Detection,2603.21273,G-B: High resolution visible
+WASP-17 b,AlO,Detection,2108.13721,HST WFC3
+WASP-17 b,H2O,Detection,1512.04341,HST STIS
+WASP-17 b,H2O,Detection,2203.02434,HST WFC3
+WASP-17 b,H2O,Detection,2610.18806,JWST-NIRISS
+WASP-17 b,Eclipse mapping,Detection,2610.18806,JWST-NIRISS
+WASP-17 b,"Molecular ratios: C\/O, etc...",Detection,2410.08148,JWST-MIRI
+WASP-17 b,Eclipse mapping,Detection,2410.08148,JWST-MIRI
+WASP-17 b,"Molecular ratios: C\/O, etc...",Detection,2410.08149,JWST-NIRISS
+WASP-17 b,H-,Detection,2412.03675,JWST-NIRISS
+WASP-17 b,K,Detection,2412.03675,JWST-NIRISS
+WASP-172 b,H,Detection,2308.13622,G-B: High resolution visible
+WASP-172 b,Na,Detection,2308.13622,G-B: High resolution visible
+WASP-178 b,CO,Detection,2503.15472,JWST-NIRSpec
+WASP-178 b,"Molecular ratios: C\/O, etc...",Detection,2503.15472,JWST-NIRSpec
+WASP-178 b,Ca,Upper limit,2607.27363,G-B: High resolution visible
+WASP-178 b,Si,Upper limit,2607.27363,G-B: High resolution visible
+WASP-178 b,H,Detection,2406.08348,G-B: High resolution visible
+WASP-178 b,Fe,Detection,2406.08348,G-B: High resolution visible
+WASP-178 b,Fe+,Detection,2406.08348,G-B: High resolution visible
+WASP-178 b,Mg,Detection,2406.08348,G-B: High resolution visible
+WASP-178 b,Li,Upper limit,2406.08348,G-B: High resolution visible
+WASP-178 b,H2O,Detection,2406.08166,G-B: High resolution IR
+WASP-178 b,CO,Detection,2406.08166,G-B: High resolution IR
+WASP-178 b,OH,Upper limit,2406.08166,G-B: High resolution IR
+WASP-178 b,Fe,Upper limit,2406.08166,G-B: High resolution IR
+WASP-178 b,CO2,Detection,2510.11479,JWST-NIRSpec
+WASP-178 b,"Molecular ratios: C\/O, etc...",Detection,2510.11479,JWST-NIRSpec
+WASP-18 Ab,H2O,Detection,2605.30871,JWST-NIRISS
+WASP-18 Ab,OH,Detection,2605.30871,JWST-NIRISS
+WASP-18 b,H2O,Detection,2209.15548,G-B: High resolution IR
+WASP-18 b,OH,Detection,2209.15548,G-B: High resolution IR
+WASP-18 b,H-,Detection,2204.11729,HST WFC3
+WASP-189 b,Ti,Detection,2606.15934,G-B: High resolution visible
+WASP-189 b,Fe,Detection,2111.12732,G-B: High resolution visible
+WASP-189 b,Fe+,Detection,2111.12732,G-B: High resolution visible
+WASP-189 b,Ti,Detection,2111.12732,G-B: High resolution visible
+WASP-189 b,Ti+,Detection,2111.12732,G-B: High resolution visible
+WASP-189 b,Cr,Detection,2111.12732,G-B: High resolution visible
+WASP-189 b,Mg,Detection,2111.12732,G-B: High resolution visible
+WASP-189 b,V,Detection,2111.12732,G-B: High resolution visible
+WASP-189 b,Mn,Detection,2111.12732,G-B: High resolution visible
+WASP-189 b,CO2,Upper limit,2606.27221,G-B: High resolution IR
+WASP-189 b,CH4,Upper limit,2606.27221,G-B: High resolution IR
+WASP-189 b,HCN,Upper limit,2606.27221,G-B: High resolution IR
+WASP-189 b,TiO,Upper limit,2606.27221,G-B: High resolution IR
+WASP-189 b,VO,Upper limit,2606.27221,G-B: High resolution IR
+WASP-189 b,H2O,Detection,2606.27221,G-B: High resolution IR
+WASP-189 b,CO,Detection,2606.27221,G-B: High resolution IR
+WASP-189 b,OH,Upper limit,2607.03992,G-B: High resolution IR
+WASP-189 b,H2O,Upper limit,2607.03992,G-B: High resolution IR
+WASP-189 b,Fe+,Detection,2021arXiv211113064S,G-B: High resolution visible
+WASP-189 b,Ti,Detection,2021arXiv211113064S,G-B: High resolution visible
+WASP-189 b,H,Upper limit,2021arXiv211113064S,G-B: High resolution visible
+WASP-189 b,Ca,Upper limit,2021arXiv211113064S,G-B: High resolution visible
+WASP-189 b,H,Upper limit,2507.21229,G-B: High resolution IR
+WASP-189 b,Fe,Detection,2507.21229,G-B: High resolution IR
+WASP-189 b,Si,Upper limit,2508.11089,G-B: High resolution IR
+WASP-189 b,Mg,Upper limit,2508.11089,G-B: High resolution IR
+WASP-189 b,Mg,Detection,2023AJ....165..242G,G-B: High resolution visible
+WASP-189 b,Ni,Detection,2023AJ....165..242G,G-B: High resolution visible
+WASP-189 b,Cr,Detection,2023AJ....165..242G,G-B: High resolution visible
+WASP-189 b,Mn,Detection,2023AJ....165..242G,G-B: High resolution visible
+WASP-189 b,V,Detection,2023AJ....165..242G,G-B: High resolution visible
+WASP-189 b,Ca,Detection,2023AJ....165..242G,G-B: High resolution visible
+WASP-189 b,Ti,Detection,2023AJ....165..242G,G-B: High resolution visible
+WASP-189 b,Na,Upper limit,2023AJ....165..242G,G-B: High resolution visible
+WASP-189 b,Na,Detection,2308.04523,G-B: High resolution visible
+WASP-189 b,Mg,Detection,2308.04523,G-B: High resolution visible
+WASP-189 b,Ca,Detection,2308.04523,G-B: High resolution visible
+WASP-189 b,Ca+,Detection,2308.04523,G-B: High resolution visible
+WASP-189 b,Ti,Detection,2308.04523,G-B: High resolution visible
+WASP-189 b,Ti+,Detection,2308.04523,G-B: High resolution visible
+WASP-189 b,TiO,Detection,2308.04523,G-B: High resolution visible
+WASP-189 b,V,Detection,2308.04523,G-B: High resolution visible
+WASP-189 b,Cr,Detection,2308.04523,G-B: High resolution visible
+WASP-189 b,Mn,Detection,2308.04523,G-B: High resolution visible
+WASP-189 b,Fe,Detection,2308.04523,G-B: High resolution visible
+WASP-189 b,Fe+,Detection,2308.04523,G-B: High resolution visible
+WASP-189 b,Ni,Detection,2308.04523,G-B: High resolution visible
+WASP-189 b,Sr,Detection,2308.04523,G-B: High resolution visible
+WASP-189 b,Sr+,Detection,2308.04523,G-B: High resolution visible
+WASP-189 b,Ba+,Detection,2308.04523,G-B: High resolution visible
+WASP-189 b,H2O,Detection,2612.29439,G-B: High resolution IR
+WASP-189 b,CO,Detection,2612.29439,G-B: High resolution IR
+WASP-189 b,Si,Detection,2512.10904,G-B: High resolution visible
+WASP-189 b,Mg,Detection,2512.10904,G-B: High resolution visible
+WASP-189 b,H2O,Detection,2512.10904,G-B: High resolution visible
+WASP-189 b,OH,Detection,2512.10904,G-B: High resolution visible
+WASP-189 b,CO,Detection,2512.10904,G-B: High resolution visible
+WASP-189 b,"Molecular ratios: C\/O, etc...",Detection,2512.10904,G-B: High resolution visible
+WASP-189 b,Ba+,Detection,2403.08863,G-B: High resolution visible
+WASP-189 b,Na,Detection,2403.08863,G-B: High resolution visible
+WASP-189 b,H,Detection,2403.08863,G-B: High resolution visible
+WASP-189 b,Mg,Detection,2403.08863,G-B: High resolution visible
+WASP-189 b,Fe,Detection,2403.08863,G-B: High resolution visible
+WASP-189 b,Fe,Detection,2411.19662,G-B: High resolution IR
+WASP-189 b,"Molecular ratios: C\/O, etc...",Detection,2411.19662,G-B: High resolution IR
+WASP-19 Ab,H2O,Detection,2507.02797,JWST-NIRSpec
+WASP-19 Ab,"Molecular ratios: C\/O, etc...",Detection,2507.02797,JWST-NIRSpec
+WASP-19 Ab,CH4,Upper limit,2507.02797,JWST-NIRSpec
+WASP-19 Ab,Cloudy,Detection,2507.02797,JWST-NIRSpec
+WASP-19 b,K,Detection,2603.12395,G-B: Low resolution visible
+WASP-19 b,H2O,Detection,2603.12395,G-B: Low resolution visible
+WASP-19 b,TiO,Upper limit,2207.01606,G-B: Low resolution visible
+WASP-19 b,Fe,Upper limit,2103.12858,G-B: High resolution visible
+WASP-19 b,Na,Upper limit,2103.12858,G-B: High resolution visible
+WASP-19 b,Mg,Upper limit,2103.12858,G-B: High resolution visible
+WASP-19 b,Ca,Upper limit,2103.12858,G-B: High resolution visible
+WASP-19 b,H,Upper limit,2103.12858,G-B: High resolution visible
+WASP-19 b,K,Upper limit,2103.12858,G-B: High resolution visible
+WASP-21 b,K,Upper limit,2020A&A...642A..54C,G-B: Low resolution visible
+WASP-31 b,H2O,Detection,2021A&A...646A..17B,HST WFC3
+WASP-31 b,K,Detection,2021A&A...646A..17B,HST WFC3
+WASP-31 b,CrH,Upper limit,2602.15501,G-B: High resolution visible
+WASP-31 b,Featureless spectra,Detection,2602.15501,G-B: High resolution visible
+WASP-31 b,H,Upper limit,2602.15501,G-B: High resolution visible
+WASP-31 b,Na,Upper limit,2602.15501,G-B: High resolution visible
+WASP-33 b,Ti+,Detection,2209.10618,G-B: High resolution visible
+WASP-33 b,V,Detection,2209.10618,G-B: High resolution visible
+WASP-33 b,Fe,Detection,2209.10618,G-B: High resolution visible
+WASP-33 b,Si,Detection,2209.10618,G-B: High resolution visible
+WASP-33 b,OH,Detection,2209.10618,G-B: High resolution visible
+WASP-33 b,H2O,Detection,2103.03094,G-B: High resolution IR
+WASP-33 b,H2O,Detection,2503.12736,G-B: High resolution IR
+WASP-33 b,OH,Detection,2503.12736,G-B: High resolution IR
+WASP-33 b,H2O,Detection,2305.19389,G-B: High resolution IR
+WASP-33 b,OH,Detection,2305.19389,G-B: High resolution IR
+WASP-33 b,"Molecular ratios: C/O, etc...",Detection,2305.19389,G-B: High resolution IR
+WASP-33 b,Mg+,Detection,2611.30136,G-B: High resolution IR
+WASP-33 b,OH,Detection,2611.30136,G-B: High resolution IR
+WASP-33 b,Ca+,Detection,2312.02413,G-B: High resolution visible
+WASP-33 b,TiO,Upper limit,2312.02413,G-B: High resolution visible
+WASP-33 b,V,Upper limit,2312.02413,G-B: High resolution visible
+WASP-33 b,Ti,Upper limit,2312.02413,G-B: High resolution visible
+WASP-33 b,Ca,Upper limit,2312.02413,G-B: High resolution visible
+WASP-33 b,Fe+,Upper limit,2312.02413,G-B: High resolution visible
+WASP-33 b,FeH,Upper limit,2312.02413,G-B: High resolution visible
+WASP-33 b,Mg,Upper limit,2312.02413,G-B: High resolution visible
+WASP-33 b,Cr,Upper limit,2312.02413,G-B: High resolution visible
+WASP-33 b,Y,Upper limit,2312.02413,G-B: High resolution visible
+WASP-33 b,VO,Upper limit,2312.02413,G-B: High resolution visible
+WASP-33 b,AlO,Upper limit,2312.02413,G-B: High resolution visible
+WASP-33 b,H-,Detection,2204.11729,HST WFC3
+WASP-33 b,TiO,Detection,2204.11729,HST WFC3
+WASP-33 b,H2O,Detection,2601.21072,HST WFC3
+WASP-33 b,H-,Detection,2601.21072,HST WFC3
+WASP-33 b,"Molecular ratios: C\/O, etc...",Detection,2601.21072,HST WFC3
+WASP-33 b,TiO,Detection,2105.10230,G-B: High resolution visible
+WASP-39 b,H2O,Detection,2211.10487,JWST-NIRSpec
+WASP-39 b,CO2,Detection,2211.10487,JWST-NIRSpec
+WASP-39 b,CO,Detection,2211.10487,JWST-NIRSpec
+WASP-39 b,CO2,Detection,2211.10488,JWST-NIRSpec
+WASP-39 b,H2O,Detection,2211.10488,JWST-NIRSpec
+WASP-39 b,"Molecular ratios: C/O, etc...",Detection,2211.10488,JWST-NIRSpec
+WASP-39 b,H2O,Detection,2211.10489,JWST-NIRCam
+WASP-39 b,CH4,Upper limit,2211.10489,JWST-NIRCam
+WASP-39 b,Cloudy,Detection,2211.10493,JWST-NIRISS
+WASP-39 b,"Molecular ratios: C/O, etc...",Detection,2211.10493,JWST-NIRISS
+WASP-39 b,H2O,Detection,2211.10493,JWST-NIRISS
+WASP-39 b,CO2,Detection,2504.07823,JWST-NIRSpec
+WASP-39 b,K,Detection,2504.07823,JWST-NIRSpec
+WASP-39 b,Na,Detection,2504.07823,JWST-NIRSpec
+WASP-39 b,SiO,Detection,2504.07823,JWST-NIRSpec
+WASP-39 b,Cloudy,Detection,2504.07823,JWST-NIRSpec
+WASP-39 b,CO,Detection,2607.18409,JWST-NIRSpec
+WASP-39 b,CO2,Detection,2607.18409,JWST-NIRSpec
+WASP-39 b,SiO2,Detection,2607.18409,JWST-NIRSpec
+WASP-39 b,"Molecular ratios: C\/O, etc...",Detection,2607.18409,JWST-NIRSpec
+WASP-39 b,H2O,Detection,2607.19579,JWST-NIRISS
+WASP-39 b,Featureless spectra,Detection,2305.19441,G-B: Low resolution visible
+WASP-39 b,CH4,Upper limit,2609.05264,JWST-MIRI
+WASP-39 b,H2O,Detection,2609.05264,JWST-MIRI
+WASP-39 b,H2O,Detection,2407.07965,JWST-MIRI
+WASP-39 b,"Molecular ratios: C\/O, etc...",Detection,2407.07965,JWST-MIRI
+WASP-39 b,H2O,Detection,2407.10294,JWST-NIRSpec
+WASP-39 b,K,Detection,2407.13893,JWST-NIRSpec
+WASP-39 b,H2O,Detection,2407.13893,JWST-NIRSpec
+WASP-39 b,CO,Detection,2407.13893,JWST-NIRSpec
+WASP-39 b,CO2,Detection,2407.13893,JWST-NIRSpec
+WASP-39 b,SO2,Detection,2407.13893,JWST-NIRSpec
+WASP-39 b,CO,Detection,2509.25319,JWST-NIRSpec
+WASP-39 b,CO2,Detection,2509.25319,JWST-NIRSpec
+WASP-43 b,CO2,Detection,2607.08486,JWST-MIRI
+WASP-43 b,H2O,Detection,2607.08486,JWST-MIRI
+WASP-43 b,SO2,Upper limit,2607.08486,JWST-MIRI
+WASP-43 b,H2O,Detection,2406.03490,JWST-MIRI
+WASP-43 b,NH3,Detection,2406.03490,JWST-MIRI
+WASP-43 b,"Molecular ratios: C\/O, etc...",Detection,2406.03490,JWST-MIRI
+WASP-43 b,AlO,Detection,2020A&A...639A...3C,HST WFC3
+WASP-43 b,CO,Detection,2307.11627,G-B: High resolution IR
+WASP-43 b,H2O,Detection,2307.11627,G-B: High resolution IR
+WASP-43 b,CH4,Upper limit,2307.11627,G-B: High resolution IR
+WASP-43 b,Cloudy,Detection,2401.13027,JWST-MIRI
+WASP-43 b,H2O,Detection,2204.11729,HST WFC3
+WASP-43 b,CO,Upper limit,2411.17923,G-B: High resolution IR
+WASP-43 b,CO2,Upper limit,2411.17923,G-B: High resolution IR
+WASP-43 b,CH4,Upper limit,2411.17923,G-B: High resolution IR
+WASP-43 b,"Molecular ratios: C\/O, etc...",Upper limit,2411.17923,G-B: High resolution IR
+WASP-49 A b,Featureless spectra,Detection,2305.19441,G-B: Low resolution visible
+WASP-52 b,He,Detection,2412.17072,JWST-NIRISS
+WASP-52 b,K,Upper limit,2412.17072,JWST-NIRISS
+WASP-52 b,K,Detection,2002.08379,G-B: High resolution visible
+WASP-52 b,H,Detection,2002.08379,G-B: High resolution visible
+WASP-52 b,CO2,Detection,2609.21810,JWST-NIRSpec
+WASP-6 b,K,Detection,1911.12628,G-B: Low resolution visible
+WASP-6 b,H2O,Detection,1911.12628,G-B: Low resolution visible
+WASP-62 b,FeH,Detection,2020AJ....160..109S,HST WFC3
+WASP-69 b,Rayleigh Scattering,Detection,2109.06335,G-B: High resolution visible
+WASP-69 b,H,Upper limit,2109.06335,G-B: High resolution visible
+WASP-69 b,Atmospheric dynamics,Detection,2608.19756,JWST-NIRISS
+WASP-69 b,CO,Detection,2406.15543,JWST-NIRCam
+WASP-69 b,CO2,Detection,2406.15543,JWST-NIRCam
+WASP-69 b,Cloudy,Detection,2406.15543,JWST-NIRCam
+WASP-69 b,"Molecular ratios: C\/O, etc...",Detection,2406.15543,JWST-NIRCam
+WASP-69 b,CO,Detection,2207.09760,G-B: High resolution IR
+WASP-69 b,CH4,Detection,2207.09760,G-B: High resolution IR
+WASP-69 b,NH3,Detection,2207.09760,G-B: High resolution IR
+WASP-69 b,H2O,Detection,2207.09760,G-B: High resolution IR
+WASP-69 b,CH4,Detection,2510.27223,JWST-MIRI
+WASP-69 b,H2O,Detection,2510.27223,JWST-MIRI
+WASP-69 b,CO,Detection,2510.27223,JWST-MIRI
+WASP-69 b,SO2,Upper limit,2510.27223,JWST-MIRI
+WASP-69 b,"Molecular ratios: C\/O, etc...",Detection,2510.27223,JWST-MIRI
+WASP-74 b,CH4,Upper limit,2110.04415,HST STIS
+WASP-74 b,Featureless spectra,Detection,2110.04415,HST STIS
+WASP-74 b,Rayleigh Scattering,Detection,2020A&A...642A..50L,G-B: Low resolution visible
+WASP-74 b,CH4,Detection,2204.11729,HST WFC3
+WASP-76 b,CO,Detection,2603.17574,G-B: High resolution IR
+WASP-76 b,He,Upper limit,2109.00059,G-B: High resolution IR
+WASP-76 b,Na,Upper limit,2109.00059,G-B: High resolution IR
+WASP-76 b,Li,Upper limit,2109.00059,G-B: High resolution IR
+WASP-76 b,H,Upper limit,2109.00059,G-B: High resolution IR
+WASP-76 b,K,Upper limit,2109.00059,G-B: High resolution IR
+WASP-76 b,Na,Detection,2109.04373,G-B: High resolution visible
+WASP-76 b,Fe,Detection,2404.10463,G-B: High resolution visible
+WASP-76 b,Mg,Detection,2404.10463,G-B: High resolution visible
+WASP-76 b,VO,Detection,2404.10463,G-B: High resolution visible
+WASP-76 b,VO,Upper limit,2020AJ....160....8E,HST WFC3
+WASP-76 b,H2O,Detection,2020AJ....160....8E,HST WFC3
+WASP-76 b,Na,Detection,2021A&A...646A.158T,G-B: High resolution visible
+WASP-76 b,Mg,Detection,2021A&A...646A.158T,G-B: High resolution visible
+WASP-76 b,Ca+,Detection,2021A&A...646A.158T,G-B: High resolution visible
+WASP-76 b,K,Detection,2021A&A...646A.158T,G-B: High resolution visible
+WASP-76 b,Fe,Detection,2021A&A...646A.158T,G-B: High resolution visible
+WASP-76 b,Ti,Upper limit,2021A&A...646A.158T,G-B: High resolution visible
+WASP-76 b,Cr,Upper limit,2021A&A...646A.158T,G-B: High resolution visible
+WASP-76 b,Ni,Upper limit,2021A&A...646A.158T,G-B: High resolution visible
+WASP-76 b,TiO,Upper limit,2021A&A...646A.158T,G-B: High resolution visible
+WASP-76 b,VO,Upper limit,2021A&A...646A.158T,G-B: High resolution visible
+WASP-76 b,ZrO,Upper limit,2021A&A...646A.158T,G-B: High resolution visible
+WASP-76 b,H2O,Detection,2405.01933,G-B: High resolution IR
+WASP-76 b,"Molecular ratios: C\/O, etc...",Detection,2405.01933,G-B: High resolution IR
+WASP-76 b,CO,Detection,2405.09769,G-B: High resolution IR
+WASP-76 b,OH,Detection,2405.09769,G-B: High resolution IR
+WASP-76 b,"Molecular ratios: C\/O, etc...",Detection,2405.09769,G-B: High resolution IR
+WASP-76 b,H2O,Detection,2202.02041,G-B: High resolution IR
+WASP-76 b,Ca+,Detection,2022AJ....163..107K,G-B: High resolution visible
+WASP-76 b,Cr,Detection,2022AJ....163..107K,G-B: High resolution visible
+WASP-76 b,Li,Detection,2022AJ....163..107K,G-B: High resolution visible
+WASP-76 b,Mg,Detection,2022AJ....163..107K,G-B: High resolution visible
+WASP-76 b,Na,Detection,2022AJ....163..107K,G-B: High resolution visible
+WASP-76 b,Mn,Detection,2022AJ....163..107K,G-B: High resolution visible
+WASP-76 b,Sr+,Detection,2022AJ....163..107K,G-B: High resolution visible
+WASP-76 b,Ni,Detection,2022AJ....163..107K,G-B: High resolution visible
+WASP-76 b,V,Detection,2022AJ....163..107K,G-B: High resolution visible
+WASP-76 b,H,Upper limit,2022AJ....163..107K,G-B: High resolution visible
+WASP-76 b,K,Upper limit,2022AJ....163..107K,G-B: High resolution visible
+WASP-76 b,Co,Upper limit,2022AJ....163..107K,G-B: High resolution visible
+WASP-76 b,Na,Detection,2023arXiv230608739P,G-B: High resolution visible
+WASP-76 b,Ca+,Detection,2023arXiv230608739P,G-B: High resolution visible
+WASP-76 b,Cr,Detection,2023arXiv230608739P,G-B: High resolution visible
+WASP-76 b,Li,Detection,2023arXiv230608739P,G-B: High resolution visible
+WASP-76 b,H,Detection,2023arXiv230608739P,G-B: High resolution visible
+WASP-76 b,V,Detection,2023arXiv230608739P,G-B: High resolution visible
+WASP-76 b,VO,Detection,2023arXiv230608739P,G-B: High resolution visible
+WASP-76 b,Mn,Detection,2023arXiv230608739P,G-B: High resolution visible
+WASP-76 b,Ni,Detection,2023arXiv230608739P,G-B: High resolution visible
+WASP-76 b,Mg,Detection,2023arXiv230608739P,G-B: High resolution visible
+WASP-76 b,Ca,Detection,2023arXiv230608739P,G-B: High resolution visible
+WASP-76 b,K,Detection,2023arXiv230608739P,G-B: High resolution visible
+WASP-76 b,Ba+,Detection,2023arXiv230608739P,G-B: High resolution visible
+WASP-76 b,Fe,Detection,2507.19299,G-B: High resolution IR
+WASP-76 b,Mg,Detection,2023AJ....165..242G,G-B: High resolution visible
+WASP-76 b,Ni,Detection,2023AJ....165..242G,G-B: High resolution visible
+WASP-76 b,Cr,Detection,2023AJ....165..242G,G-B: High resolution visible
+WASP-76 b,Mn,Detection,2023AJ....165..242G,G-B: High resolution visible
+WASP-76 b,V,Detection,2023AJ....165..242G,G-B: High resolution visible
+WASP-76 b,Ca,Detection,2023AJ....165..242G,G-B: High resolution visible
+WASP-76 b,Ti,Upper limit,2023AJ....165..242G,G-B: High resolution visible
+WASP-76 b,Na,Upper limit,2023AJ....165..242G,G-B: High resolution visible
+WASP-76 b,Na,Detection,2307.16738,G-B: High resolution visible
+WASP-76 b,Ca+,Detection,2307.16738,G-B: High resolution visible
+WASP-76 b,H2O,Detection,2024A&A...687A.119H,G-B: High resolution IR
+WASP-76 b,HCN,Upper limit,2024A&A...687A.119H,G-B: High resolution IR
+WASP-76 b,H2C2,Upper limit,2024A&A...687A.119H,G-B: High resolution IR
+WASP-76 b,OH,Upper limit,2024A&A...687A.119H,G-B: High resolution IR
+WASP-76 b,"Molecular ratios: C\/O, etc...",Detection,2024A&A...687A.119H,G-B: High resolution IR
+WASP-76 b,Atmospheric dynamics,Detection,2024A&A...687A.119H,G-B: High resolution IR
+WASP-76 b,TiO,Detection,2204.11729,HST WFC3
+WASP-76 b,Ca,Detection,2511.14175,G-B: High resolution visible
+WASP-76 b,Na,Detection,2511.14175,G-B: High resolution visible
+WASP-77 A b,H2O,Detection,2110.14821,G-B: High resolution IR
+WASP-77 A b,C,Detection,2110.14821,G-B: High resolution IR
+WASP-77 A b,O,Detection,2110.14821,G-B: High resolution IR
+WASP-77 A b,H2O,Detection,2312.13069,JWST-NIRSpec
+WASP-77 A b,"Molecular ratios: C\/O, etc...",Detection,2312.13069,JWST-NIRSpec
+WASP-77 A b,CO,Detection,2612.29439,G-B: High resolution IR
+WASP-77 A b,Na,Upper limit,2612.29439,G-B: High resolution IR
+WASP-77 A b,TiO,Detection,2204.11729,HST WFC3
+WASP-77 A b,CO2,Detection,2204.11729,HST WFC3
+WASP-77 A b,CH4,Detection,2204.11729,HST WFC3
+WASP-77 A b,CO,Detection,2402.18574,HST WFC3
+WASP-77 A b,TiO,Detection,2402.18574,HST WFC3
+WASP-77 A b,"Molecular ratios: C\/O, etc...",Detection,2402.18574,HST WFC3
+WASP-77 A b,H,Upper limit,2403.15631,G-B: High resolution visible
+WASP-77 A b,Ca+,Upper limit,2412.02095,G-B: High resolution visible
+WASP-79 b,FeH,Detection,2020AJ....160..109S,HST WFC3
+WASP-79 b,H-,Detection,2204.11729,HST WFC3
+WASP-79 b,H-,Upper limit,2104.10688,HST STIS
+WASP-80 b,CH4,Detection,2604.13168,JWST-NIRCam
+WASP-80 b,CO2,Detection,2604.13168,JWST-NIRCam
+WASP-80 b,NH3,Detection,2604.13168,JWST-NIRCam
+WASP-80 b,CO,Upper limit,2604.13168,JWST-NIRCam
+WASP-80 b,SO2,Upper limit,2604.13168,JWST-NIRCam
+WASP-80 b,Rayleigh Scattering,Detection,2205.10765,HST WFC3
+WASP-80 b,CH4,Detection,2207.09761,G-B: High resolution IR
+WASP-80 b,HCN,Detection,2207.09761,G-B: High resolution IR
+WASP-80 b,NH3,Detection,2207.09761,G-B: High resolution IR
+WASP-85 A b,Ca+,Detection,2307.09577,G-B: High resolution visible
+WASP-85 A b,Li,Detection,2307.09577,G-B: High resolution visible
+WASP-94 A b,Rayleigh Scattering,Detection,2201.02212,G-B: Low resolution visible
+WASP-94 A b,H2O,Detection,2610.22271,JWST-NIRSpec
+WASP-94 A b,CO,Detection,2610.22271,JWST-NIRSpec
+WASP-94 A b,H2S,Detection,2610.22271,JWST-NIRSpec
+WASP-94 A b,"Molecular ratios: C\/O, etc...",Detection,2610.22271,JWST-NIRSpec
+WASP-94 Ab,CO2,Detection,2505.11224,JWST-NIRSpec
+WASP-94 Ab,CO,Detection,2505.11224,JWST-NIRSpec
+WASP-94 Ab,"Molecular ratios: C\/O, etc...",Detection,2505.11224,JWST-NIRSpec
+WASP-94 Ab,Cloudy,Detection,2505.10910,JWST-NIRISS
+WASP-94 Ab,CO,Detection,2612.06445,JWST-NIRSpec
+WASP-94 Ab,CO2,Detection,2612.06445,JWST-NIRSpec
+WASP-96 b,H2O,Detection,2604.05049,JWST-NIRSpec
+WASP-96 b,Na,Detection,2604.05049,JWST-NIRSpec
+WASP-96 b,CO2,Detection,2604.05049,JWST-NIRSpec
+WASP-96 b,CO,Upper limit,2604.05049,JWST-NIRSpec
+WASP-96 b,SO2,Detection,2604.05049,JWST-NIRSpec
+WASP-96 b,Rayleigh Scattering,Upper limit,2305.17001,JWST-NIRISS
+WASP-96 b,CO2,Detection,2305.16887,JWST-NIRISS
+WASP-96 b,K,Detection,2305.16887,JWST-NIRISS
+WASP-96 b,"Molecular ratios: C/O, etc...",Detection,2305.16887,JWST-NIRISS
+WASP-96 b,Rayleigh Scattering,Detection,2305.16887,JWST-NIRISS
+WASP-96 b,Na,Detection,2206.00017,HST WFC3
+WASP-96 b,O,Detection,2206.00017,HST WFC3
+WASP-96 b,H2O,Detection,2207.03479,G-B: Low resolution visible
+WASP-96 b,Na,Detection,2511.16771,JWST-NIRISS
+WASP-96 b,H2O,Detection,2511.16771,JWST-NIRISS
+WASP-96 b,"Molecular ratios: C\/O, etc...",Upper limit,2511.16771,JWST-NIRISS
+WD 0806-661 B b,H2O,Detection,2503.04531,JWST-MIRI
+WD 0806-661 B b,NH3,Detection,2503.04531,JWST-MIRI
+WD 0806-661 B b,CO,Upper limit,2503.04531,JWST-MIRI
+WD 0806-661 B b,CO2,Upper limit,2503.04531,JWST-MIRI
+WD 0806-661 B b,"Molecular ratios: C\/O, etc...",Detection,2503.04531,JWST-MIRI
+WD 0806-661 B b,CO,Detection,2602.08200,JWST-NIRCam
+WD 0806-661 B b,CO2,Detection,2602.08200,JWST-NIRCam
+WD 0806-661 B b,NH3,Detection,2602.08200,JWST-NIRCam
+WD 0806-661 B b,H2O,Detection,2602.08200,JWST-NIRCam
+WD 0806-661 B b,CH4,Detection,2602.08200,JWST-NIRCam
+WD 0806-661 B b,"Molecular ratios: C\/O, etc...",Detection,2602.08200,JWST-NIRCam

@@ -28,12 +28,16 @@ def factor(abi, key):
 
 def test_earth_abi_all_factors_estimated_and_enabled():
     abi = calculate_abi(EARTH)
-    assert abi["enabled_count"] == 7 and abi["total_factors"] == 7
-    assert all(f["state"] == "estimated" for f in abi["factors"])
-    assert all(f["included"] for f in abi["factors"])
+    assert abi["enabled_count"] == 7 and abi["total_factors"] == 8
+    # Chemical disequilibrium has no estimate: born disabled, no data.
+    assert all(f["state"] == "estimated" for f in abi["factors"]
+               if f["key"] != "chemical_disequilibrium")
+    assert all(f["included"] for f in abi["factors"]
+               if f["key"] != "chemical_disequilibrium")
     assert abi["score"] == pytest.approx(
-        sum(f["score"] for f in abi["factors"]) / 7, abs=0.01)
-    assert "based on 7 of 7 factors" in abi["display"]
+        sum(f["score"] for f in abi["factors"] if f["included"]) / 7,
+        abs=0.01)
+    assert "based on 7 of 8 factors" in abi["display"]
     # Hand-checked factor values
     assert factor(abi, "life_compounds")["score"] == 90.0
     assert factor(abi, "long_term_stability")["score"] == 90.0
@@ -63,7 +67,7 @@ def test_no_data_factor_starts_disabled_not_zero():
     assert compounds["display"] == "Not enough data to calculate"
     # Only liquid water could be estimated
     assert abi["enabled_count"] == 1
-    assert "based on 1 of 7 factors" in abi["display"]
+    assert "based on 1 of 8 factors" in abi["display"]
 
 
 def test_no_factors_at_all_is_insufficient_data():
@@ -151,7 +155,7 @@ def test_abi_in_individual_summary_and_combined_reports():
         for path in (individual, summary, combined):
             html = open(path, encoding="utf-8").read()
             assert "Astrobiology Index (ABI)" in html
-            assert "based on" in html and "of 7 factors" in html
+            assert "based on" in html and "of 8 factors" in html
             assert "estimated" in html
             assert "Liquid Water Potential" in html
             assert "Tidal Locking" in html
@@ -192,9 +196,9 @@ def test_abi_tab_reaches_interface_for_kepler22b_and_kepler452b(monkeypatch):
     for name in data:
         abi = planets[name]["astrobiology"]
         assert abi["score"] is not None
-        assert len(abi["factors"]) == 7
+        assert len(abi["factors"]) == 8
         assert abi["enabled_count"] >= 1
-        assert "of 7 factors" in abi["display"]
+        assert "of 8 factors" in abi["display"]
     # The card template must render the pane the tab button targets and
     # actually call the field builder with the planet payload.
     template = open(os.path.join(os.path.dirname(__file__), "..", "app",
@@ -267,7 +271,7 @@ def test_manual_toggles_and_assumed_scores_flow_to_all_reports(monkeypatch):
 
     def abi_displays(html):
         return sorted(set(re.findall(
-            r"[\d.]+% \(based on \d+ of 7 factors\)", html)))
+            r"[\d.]+% \(based on \d+ of 8 factors\)", html)))
 
     def index_values(html):
         text = re.sub(r"<[^>]+>", " ", html)
@@ -277,8 +281,8 @@ def test_manual_toggles_and_assumed_scores_flow_to_all_reports(monkeypatch):
     base_reports = run(baseline)
     manual_reports = run(manual)
     # Hand-checked: K22 (55+90+90+40+90)/5, K452 (100+30+97.35+95+95+100)/6
-    expected = {"kepler22b_report.html": ["73.00% (based on 5 of 7 factors)"],
-                "kepler452b_report.html": ["86.23% (based on 6 of 7 factors)"]}
+    expected = {"kepler22b_report.html": ["73.00% (based on 5 of 8 factors)"],
+                "kepler452b_report.html": ["86.23% (based on 6 of 8 factors)"]}
     for filename, displays in expected.items():
         assert abi_displays(manual_reports[filename]) == displays
         assert manual_reports[filename].count("assumed by user") == 2
@@ -302,3 +306,38 @@ def test_abi_tab_manual_input_hooks():
     assert "replace(',', '.')" in template
     assert "toggle.checked = true" in template
     assert "based on ${included.length} of ${total} factors" in template
+
+
+def test_exoatmospheres_measured_factors_k218b():
+    """K2-18 b has CH4+CO2 detections: measured factors, disequilibrium 100."""
+    abi = calculate_abi({"pl_name": "K2-18 b", "pl_eqt": 284,
+                         "st_spectype": "M2.5V", "st_age": 3.4,
+                         "st_met": 0.12, "pl_orbper": 32.94,
+                         "pl_masse": 8.6, "pl_rade": 2.6, "pl_dens": 2.5})
+    factors = {f["key"]: f for f in abi["factors"]}
+    assert factors["chemical_disequilibrium"]["score"] == 100.0
+    assert factors["chemical_disequilibrium"]["state"] == "measured"
+    assert "CH4 + CO2" in factors["chemical_disequilibrium"]["basis"]
+    assert factors["life_compounds"]["state"] == "measured"
+    assert "CH4" in factors["life_compounds"]["basis"]
+    assert abi["total_factors"] == 8
+
+
+def test_exoatmospheres_no_detection_is_no_data_not_zero():
+    """Kepler-22 b has no atmospheric detections: disequilibrium disabled."""
+    abi = calculate_abi({"pl_name": "Kepler-22 b", "pl_eqt": 262,
+                         "st_spectype": "G5V", "st_age": 4.0, "st_met": -0.29,
+                         "pl_orbper": 289.9, "pl_masse": 36.0,
+                         "pl_rade": 2.38, "pl_dens": 1.4})
+    factors = {f["key"]: f for f in abi["factors"]}
+    assert factors["chemical_disequilibrium"]["score"] is None
+    assert factors["chemical_disequilibrium"]["enabled"] is False
+    assert factors["life_compounds"]["state"] == "estimated"
+
+
+def test_exoatmospheres_single_gas_scores_50():
+    """WASP-39 b has CO2 but no CH4 detection: disequilibrium 50, measured."""
+    abi = calculate_abi({"pl_name": "WASP-39 b"})
+    factors = {f["key"]: f for f in abi["factors"]}
+    assert factors["chemical_disequilibrium"]["score"] == 50.0
+    assert factors["chemical_disequilibrium"]["state"] == "measured"

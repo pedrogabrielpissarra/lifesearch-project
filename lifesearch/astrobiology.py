@@ -1,22 +1,24 @@
 """Astrobiology Index (ABI): a separate, opt-in layer next to ESI/SPH/PHI/SEPHI.
 
-First implementation phase: every factor is *estimated* from data already
-available (NASA Exoplanet Archive / HWC / HZGallery) with a simple,
-documented formula, unless the user supplies an assumed score or a future
-data source supplies a measured score.  Estimates never disguise themselves
+Factors are *estimated* from data already available (NASA Exoplanet
+Archive / HWC / HZGallery) with simple, documented formulas, unless the
+user supplies an assumed score or the ExoAtmospheres database (IAC)
+supplies a measured score from molecular detections.  Estimates never disguise themselves
 as measurements: each factor carries a visible state badge
 (``measured`` / ``estimated`` / ``assumed by user`` / ``no data``).
 
 A factor with no data starts disabled (grey, outside the calculation), not
 at zero.  The ABI is the plain mean of the enabled factors that have a
 score, and always carries a coverage badge such as
-"ABI 72.00% (based on 5 of 7 factors)".  With no enabled factor it is
+"ABI 72.00% (based on 5 of 8 factors)".  With no enabled factor it is
 "Not enough data to calculate".  ABI never feeds back into ESI, SPH, PHI
 or SEPHI.
 """
+import csv
 import json
 import logging
 import math
+import os
 
 logger = logging.getLogger(__name__)
 
@@ -31,6 +33,7 @@ ABI_FACTORS = {
     "tidal_locking": "Tidal Locking (freedom from)",
     "evolutionary_time": "Evolutionary Time",
     "long_term_stability": "Long-Term Stability",
+    "chemical_disequilibrium": "Chemical Disequilibrium (CH4 + CO2)",
 }
 
 STATE_LABELS = {
@@ -222,6 +225,10 @@ def _estimate_long_term_stability(data):
     return _clamp(score), f"from {spectral}-type host star"
 
 
+def _estimate_chemical_disequilibrium(data):
+    return None, "needs CH4/CO2 detections (ExoAtmospheres) or a supposed score"
+
+
 _ESTIMATORS = {
     "liquid_water": _estimate_liquid_water,
     "magnetic_activity": _estimate_magnetic_activity,
@@ -230,7 +237,89 @@ _ESTIMATORS = {
     "tidal_locking": _estimate_tidal_locking,
     "evolutionary_time": _estimate_evolutionary_time,
     "long_term_stability": _estimate_long_term_stability,
+    "chemical_disequilibrium": _estimate_chemical_disequilibrium,
 }
+
+# --- ExoAtmospheres (IAC) measured detections ---
+# Snapshot of the public CSV export
+# (https://research.iac.es/proyecto/muscat/exoatm/export), cached in the
+# repo as data/exoatmospheres.csv.  Coverage is small (~140 planets with
+# atmospheric observations): no detection means no data, never zero.
+_EXOATM_PATH = os.path.join(os.path.dirname(__file__), "data",
+                            "exoatmospheres.csv")
+_exoatm_cache = None
+
+# Molecules that count as life-essential compound evidence (CHNOPS carriers).
+_CHNOPS_MOLECULES = {"H2O", "CH4", "CO2", "CO", "NH3", "HCN", "H2S",
+                     "SO2", "DMS", "DMDS", "O2", "O3"}
+
+
+def _normalize_planet_name(name):
+    return "".join(c for c in str(name or "").lower() if c.isalnum())
+
+
+def load_exoatmospheres_detections(path=None):
+    """Return {normalized_planet: {molecule: [references]}} for detections."""
+    global _exoatm_cache
+    if path is None and _exoatm_cache is not None:
+        return _exoatm_cache
+    detections = {}
+    try:
+        with open(path or _EXOATM_PATH, newline="", encoding="utf-8") as fh:
+            for row in csv.DictReader(fh):
+                if (row.get("status") or "").strip() != "Detection":
+                    continue
+                planet = _normalize_planet_name(row.get("planet"))
+                molecule = (row.get("molecule") or "").strip()
+                if not planet or not molecule:
+                    continue
+                refs = detections.setdefault(planet, {}).setdefault(molecule, [])
+                ref = (row.get("reference") or "").strip()
+                if ref and ref not in refs:
+                    refs.append(ref)
+    except OSError as exc:  # pragma: no cover - missing snapshot
+        logger.warning("ExoAtmospheres snapshot unavailable: %s", exc)
+    if path is None:
+        _exoatm_cache = detections
+    return detections
+
+
+def exoatmospheres_measured_scores(planet_name, detections=None):
+    """Measured ABI factor scores from ExoAtmospheres detections.
+
+    Returns {} when the planet has no recorded detections (no data).
+    Life Compounds scores the share of CHNOPS-carrier molecules detected;
+    Chemical Disequilibrium is 100 when CH4 and CO2 are both detected
+    (potential biosignature pair), 50 when only one of them is, and
+    absent otherwise.
+    """
+    if detections is None:
+        detections = load_exoatmospheres_detections()
+    found = detections.get(_normalize_planet_name(planet_name)) or {}
+    if not found:
+        return {}
+    scores = {}
+    chnops = sorted(set(found) & _CHNOPS_MOLECULES)
+    if chnops:
+        refs = sorted({r for m in chnops for r in found[m]})
+        scores["life_compounds"] = {
+            "score": _clamp(40.0 + 15.0 * len(chnops)),
+            "basis": ("detected " + ", ".join(chnops) +
+                      " (ExoAtmospheres; ref. " + ", ".join(refs[:3]) + ")"),
+        }
+    has_ch4, has_co2 = "CH4" in found, "CO2" in found
+    if has_ch4 or has_co2:
+        pair = [m for m in ("CH4", "CO2") if m in found]
+        refs = sorted({r for m in pair for r in found[m]})
+        scores["chemical_disequilibrium"] = {
+            "score": 100.0 if (has_ch4 and has_co2) else 50.0,
+            "basis": ("detected " + " + ".join(pair) +
+                      (" together: potential biosignature pair"
+                       if has_ch4 and has_co2 else " only") +
+                      " (ExoAtmospheres; ref. " + ", ".join(refs[:3]) + ")"),
+        }
+    return scores
+
 
 
 def sanitize_abi_config(raw):
@@ -278,8 +367,10 @@ def calculate_abi(planet_data, config=None):
 
     Args:
         planet_data: merged planet/star parameters.  May carry
-            ``abi_measured_scores`` ({factor: score}) from a future
-            measured-data source (e.g. ExoAtmospheres detections).
+            ``abi_measured_scores`` ({factor: score} or
+            {factor: {"score": s, "basis": text}}); when absent, measured
+            scores are looked up in the ExoAtmospheres snapshot by
+            ``pl_name``.
         config: user configuration (see :func:`sanitize_abi_config`):
             per-factor "include in calculation" toggles and assumed scores.
             A factor with no data starts disabled; an assumed score enables
@@ -287,21 +378,30 @@ def calculate_abi(planet_data, config=None):
 
     Returns:
         dict with ``score`` (float or None), ``display``, ``coverage``
-        ("based on X of 7 factors"), ``enabled_count``, ``total_factors``
+        ("based on X of 8 factors"), ``enabled_count``, ``total_factors``
         and ``factors``: a list of per-factor dicts with key, label, score,
         state, state_label, enabled, included and basis.
     """
     data = planet_data if isinstance(planet_data, dict) else {}
     config = sanitize_abi_config(config)
     measured = data.get("abi_measured_scores")
-    measured = measured if isinstance(measured, dict) else {}
+    if not isinstance(measured, dict):
+        measured = exoatmospheres_measured_scores(data.get("pl_name"))
 
     factors = []
     for key, label in ABI_FACTORS.items():
         if key in config["assumed"]:
             score, state, basis = config["assumed"][key], "assumed", "value supposed by the user"
-        elif _num(measured.get(key)) is not None:
-            score, state, basis = _clamp(_num(measured[key])), "measured", "measured data"
+        elif _num(measured.get(key).get("score")
+                   if isinstance(measured.get(key), dict)
+                   else measured.get(key)) is not None:
+            entry = measured[key]
+            if isinstance(entry, dict):
+                score = _clamp(_num(entry.get("score")))
+                basis = entry.get("basis") or "measured data (ExoAtmospheres)"
+            else:
+                score, basis = _clamp(_num(entry)), "measured data"
+            state = "measured"
         else:
             score, basis = _ESTIMATORS[key](data)
             state = "estimated" if score is not None else "no_data"
