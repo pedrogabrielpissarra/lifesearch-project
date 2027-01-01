@@ -16,6 +16,11 @@ class DummyBar:
 
 
 class DummyAx:
+    # Any other axis method (annotate, set_xscale, fill, grid, ...) is a
+    # no-op, and attribute access like ax.transAxes returns a dummy.
+    def __getattr__(self, name):
+        return lambda *a, **kw: None
+
     def axvspan(self, *a, **kw): return None
     def barh(self, *a, **kw): return [DummyBar()]
     def plot(self, *a, **kw): return None

@@ -35,6 +35,7 @@ from lifesearch.reports import (
     generate_planet_report_html,
     generate_summary_report_html,
     plot_habitable_zone,
+    plot_mass_radius,
     plot_scores_comparison,
 )
 from .forms import HabitabilityWeightsForm, PHIWeightsForm, PlanetSearchForm
@@ -836,6 +837,12 @@ def results():
         )
         if scores_plot_filename:
             plots["scores_plot"] = f"charts/{scores_plot_filename}"
+
+        mass_radius_plot_filename = plot_mass_radius(
+            planet_data_dict, absolute_charts_output_dir, normalized_planet_name
+        )
+        if mass_radius_plot_filename:
+            plots["mass_radius_plot"] = f"charts/{mass_radius_plot_filename}"
 
         try:
             report_path = generate_planet_report_html(

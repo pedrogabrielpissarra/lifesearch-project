@@ -216,14 +216,15 @@ The Results page displays links to generated reports after submitting a search.
     - **Star Data**: Host star name, spectral type (`st_spectype`), temperature (`st_teff`), radius (`st_rad`), mass (`st_mass`), age (`st_age`), metallicity (`st_met`).
     - **Habitability Scores**: ESI, PHI, SPH, SEPHI, with sub-scores (e.g., Size, Density, Habitable Zone Position).
     - **Visualizations**:
-      - Habitable Zone plot: Shows the planet’s orbit relative to conservative and optimistic habitable zones.
+      - Habitable Zone map: Shows the planet's orbit relative to the conservative and optimistic habitable zones, with an Earth reference marker at the Earth-equivalent distance (where a planet around that star receives the same insolation Earth receives from the Sun). Missing limits or orbit are labelled "Not enough data to calculate", never invented.
+      - Mass-radius diagram: Log-log mass versus radius against Earth, Neptune and Jupiter, with constant-density guides. Skipped, with a note in the report, when mass or radius is unknown.
       - Score comparison bar chart: Displays scores for Size, Density, Atmosphere Potential, etc.
     - **Travel Times**: Estimated travel durations using current technology, 20% light speed, and near-light speed (e.g., 20999868.8 years, 5985.0 years, 1197.1 years for Kepler-477 b).
   - **Summary Report** (`summary_template.html`):
     - Table comparing ESI, PHI, SPH, SEPHI, and classifications across all planets.
-    - Optional aggregated charts (e.g., score comparisons).
+    - Index comparison radar chart: ESI, SPH, PHI, SEPHI and ABI per planet. Missing indexes are omitted, never plotted as zero; planets with fewer than three available indexes are left out, and a low-coverage ABI is flagged in the legend.
   - **Combined Report** (`combined_template.html`):
-    - Detailed tables and comparative visualizations for all planets.
+    - Detailed tables and comparative visualizations for all planets, including the same ESI/SPH/PHI/SEPHI/ABI index radar as the summary report.
 
 - **File Locations**:
   - Reports and charts are saved in a session-specific subdirectory under `lifesearch_results/` (e.g., `lifesearch_results/lifesearch_results_20250523_191600/`).
