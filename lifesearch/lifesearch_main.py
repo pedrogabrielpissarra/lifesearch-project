@@ -112,6 +112,15 @@ def classify_planet(mass_earth, radius_earth, temp_k):
     Returns:
         str: A string combining the mass class and temperature class.
     """
+    # Edited/supposed values may arrive as strings; never crash on them.
+    def _coerce(value):
+        try:
+            return float(value)
+        except (TypeError, ValueError):
+            return None
+    mass_earth = _coerce(mass_earth)
+    radius_earth = _coerce(radius_earth)
+    temp_k = _coerce(temp_k)
     logger.debug(f"Classifying planet with Mass: {mass_earth}, Radius: {radius_earth}, Temp: {temp_k}")
     # Estimate mass from radius if mass is missing (simplified)
     if pd.isna(mass_earth) and pd.notna(radius_earth) and radius_earth > 0:
@@ -668,6 +677,24 @@ def process_planet_data(planet_name, combined_data, weights_config):
 
     if "pl_name" not in planet_data_dict or pd.isna(planet_data_dict.get("pl_name")):
         planet_data_dict["pl_name"] = planet_name
+
+    # Density is often missing even when mass and radius are known (or were
+    # supposed by the user in the editable fields): derive it so ESI and the
+    # detailed Density score use the same planet the other scores see.
+    _dens = planet_data_dict.get("pl_dens")
+    try:
+        _dens_ok = _dens is not None and float(_dens) > 0
+    except (TypeError, ValueError):
+        _dens_ok = False
+    if not _dens_ok:
+        try:
+            _mass = float(planet_data_dict.get("pl_masse"))
+            _radius = float(planet_data_dict.get("pl_rade"))
+            planet_data_dict["pl_dens"] = (
+                5.51 * _mass / _radius ** 3 if _mass > 0 and _radius > 0 else None
+            )
+        except (TypeError, ValueError):
+            planet_data_dict["pl_dens"] = None
     logger.debug(f"Final planet_data_dict['pl_name'] for {planet_name}: {planet_data_dict.get('pl_name')}")
 
     classification_display = classify_planet(

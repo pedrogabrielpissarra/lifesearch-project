@@ -69,6 +69,35 @@ It integrates NASA Exoplanet Archive data with the HWC and HZGallery catalogs, a
 └── todo.md                      # Development task list
 ```
 
+## Try it online or run it locally
+
+**Just want to try LifeSearch without installing anything?** A hosted demo runs on Render's free plan, deployed from this repository via `render.yaml`. Open [lifesearch-8a20.onrender.com](https://lifesearch-8a20.onrender.com/) in your browser and start searching planets right away — no Python, no setup. Note that free instances sleep after a period of inactivity, so the first visit may take 30–60 seconds to wake up.
+
+**Prefer to run it yourself?** You need Python 3.10+ (3.12 recommended). From the project root:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate        # On Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+python run.py
+```
+
+Then open <http://127.0.0.1:8000/> in your browser.
+
+Environment variables (all optional for local development):
+
+| Variable | Purpose | Default |
+| --- | --- | --- |
+| `PORT` | Port the server listens on | `8000` |
+| `FLASK_SECRET_KEY` | Flask session secret; set a strong random value in production (required on Render) | development fallback locally |
+| `FLASK_DEBUG` | Set to `1` to enable Flask debug mode and the reloader locally | off |
+
+For a production-style local run, use Gunicorn instead of the development server:
+
+```bash
+FLASK_SECRET_KEY=change-me gunicorn run:app --bind 0.0.0.0:8000 --workers 1 --threads 4 --timeout 120
+```
+
 ## Configuration and Execution
 
 1.  **Prerequisites**:
@@ -113,7 +142,7 @@ It integrates NASA Exoplanet Archive data with the HWC and HZGallery catalogs, a
     ```bash
     python run.py
     ```
-    The application will be accessible at `http://0.0.0.0:5000/` or `http://127.0.0.1:5000/` in your browser.
+    The application will be accessible at `http://127.0.0.1:8000/` in your browser (set the `PORT` environment variable to use a different port).
 
 9.  **Run API Tests (Optional)**:
     To run the API tests using Postman:

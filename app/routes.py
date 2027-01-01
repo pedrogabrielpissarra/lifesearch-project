@@ -20,11 +20,13 @@ from flask import (
 from jinja2 import Environment, FileSystemLoader
 
 from lifesearch.data import (
+    apply_parameter_overrides,
     fetch_exoplanet_data_api,
     load_hwc_catalog,
     load_hzgallery_catalog,
     merge_data_sources,
     normalize_name,
+    parse_parameter_overrides,
 )
 from lifesearch.lifesearch_main import process_planet_data
 from lifesearch.reports import (
@@ -707,20 +709,7 @@ def results():
 
     if parameter_overrides_input:
         try:
-            lines = parameter_overrides_input.strip().split("\n")
-            for line in lines:
-                if ":" not in line: continue
-                planet_part, params_part = line.split(":", 1)
-                planet_key = normalize_name(planet_part.strip())
-                user_overrides[planet_key] = {}
-                params = params_part.strip().split(";")
-                for param_entry in params:
-                    if "=" not in param_entry: continue
-                    key, value = param_entry.split("=", 1)
-                    try:
-                        user_overrides[planet_key][key.strip()] = float(value.strip())
-                    except ValueError:
-                        user_overrides[planet_key][key.strip()] = value.strip()
+            user_overrides = parse_parameter_overrides(parameter_overrides_input)
         except Exception as e:
             logger.error(f"Error parsing parameter overrides: {e}", exc_info=True)
             flash(f"Error processing parameter overrides: {e}", "danger")
@@ -739,18 +728,24 @@ def results():
             all_planets_processed_data_for_summary.append(processed_result)
             continue
 
-        current_planet_overrides = user_overrides.get(normalize_name(planet_name), {})
-        if current_planet_overrides:
-            logger.info(f"Applying overrides for {planet_name}: {current_planet_overrides}")
-            for key, value in current_planet_overrides.items():
-                api_data[key] = value
-
         if "pl_name" not in api_data or pd.isna(api_data.get("pl_name")):
             api_data["pl_name"] = planet_name
 
         normalized_planet_name = normalize_name(api_data.get("pl_name", planet_name))
         logger.info(f"Normalized planet name: '{planet_name}' -> '{normalized_planet_name}'")
         combined_data = merge_data_sources(api_data, hwc_df, hz_gallery_df, normalized_planet_name)
+
+        # Editable-field overrides go on top of the merged catalog data, so
+        # a supposed/edited value always wins and clearing a field is not
+        # silently refilled by HWC/HZGallery.
+        current_planet_overrides = (
+            user_overrides.get(normalize_name(planet_name))
+            or user_overrides.get(normalized_planet_name, {})
+        )
+        if current_planet_overrides:
+            logger.info(f"Applying overrides for {planet_name}: {current_planet_overrides}")
+            combined_data = apply_parameter_overrides(
+                combined_data, current_planet_overrides)
 
         current_hab_weights = dict(global_habitability_weights)
         current_phi_weights = dict(global_phi_weights)
