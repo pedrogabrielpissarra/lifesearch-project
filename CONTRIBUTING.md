@@ -26,4 +26,4 @@ Use the GitHub Issues tab to report bugs or suggest features. Please include:
 
 ## Contact
 
-For major contributions or questions, reach out via [gaiaarkadia.org](https://gaiaarkadia.org).
+For major contributions or questions, open an issue or reach out on GitHub: [@pedrogabrielpissarra](https://github.com/pedrogabrielpissarra).
