@@ -4,6 +4,10 @@ import math
 
 logger = logging.getLogger(__name__)
 
+# Shown instead of a misleading 0% when a score cannot be calculated
+# because the underlying data is missing (not because the planet scored 0).
+INSUFFICIENT_DATA_TEXT = "Not enough data to calculate"
+
 
 # --- Helper Functions ---
 def get_color_for_percentage(value, high_is_good=True):
@@ -321,7 +325,7 @@ def calculate_esi_score(planet_data, weights):
 
     if not esi_components or num_params == 0:
         logger.warning("No valid ESI components found.")
-        return 0.0, get_color_for_percentage(0.0)
+        return None, get_color_for_percentage(None)
 
     # Calculate final ESI as the average of components
     final_esi = (sum(esi_components) / num_params) * 100
@@ -362,10 +366,10 @@ def calculate_sph_score(planet_data, weights):
             else: score = 10
         except (ValueError, TypeError) as e:
             logger.warning(f"Could not convert SPH temp_k to float: {temp_k}. Error: {e}")
-            return 0.0, get_color_for_percentage(0.0)
+            return None, get_color_for_percentage(None)
     else:
         logger.debug("SPH temp_k is N/A.")
-        return 0.0, get_color_for_percentage(0.0)
+        return None, get_color_for_percentage(None)
     final_sph = max(0, min(score, 100))
     logger.info(f"Final SPH for {planet_data.get('pl_name', 'Unknown')}: {final_sph}")
     return round(final_sph, 2), get_color_for_percentage(final_sph)
@@ -445,9 +449,17 @@ def calculate_phi_score(planet_data, phi_weights):
         total_weighted_score += factor_score * weight_float
         total_weight_sum += weight_float
 
-    if total_weight_sum == 0:
-        logger.warning("Total PHI weights sum to zero. Cannot calculate PHI.")
-        return 0.0, get_color_for_percentage(0.0)
+    # No assessable input at all (unknown classification, no star type/age,
+    # no eccentricity) means "not enough data", not a genuine PHI of 0.
+    _classification = str(planet_data.get("classification", "") or "").strip()
+    _assessable = (
+        (_classification and _classification.lower() not in ("unknown", "n/a"))
+        or (isinstance(st_spectype, str) and st_spectype.strip() and pd.notna(st_age))
+        or pd.notna(pl_orbeccen)
+    )
+    if total_weight_sum == 0 or not _assessable:
+        logger.warning("PHI cannot be calculated: insufficient data or zero weights.")
+        return None, get_color_for_percentage(None)
 
     # Calculate final PHI score as weighted average
     final_phi = (total_weighted_score / total_weight_sum) * 100
@@ -493,6 +505,12 @@ def calculate_detailed_habitability_scores(planet_data_dict, hz_data_tuple, weig
     density = to_float_or_none(planet_data_dict.get("pl_dens"))
     temp_eq = to_float_or_none(planet_data_dict.get("pl_eqt"))
     classification = planet_data_dict.get("classification", "Unknown")
+    # Exact mass class ("Terran | Mesoplanet..." -> "Terran"); substring checks
+    # would wrongly match "Terran" inside "Superterran"/"Subterran".
+    mass_class = str(classification).split("|")[0].strip()
+    is_terran = mass_class == "Terran"
+    is_superterran = mass_class == "Superterran"
+    is_subterran = mass_class in ("Subterran", "Mini-Terran")
     orbit_dist_au = to_float_or_none(planet_data_dict.get("pl_orbsmax"))
     st_lum_log = to_float_or_none(planet_data_dict.get("st_lum"))
     st_spectype = planet_data_dict.get("st_spectype", "")
@@ -501,40 +519,40 @@ def calculate_detailed_habitability_scores(planet_data_dict, hz_data_tuple, weig
     pl_orbeccen_val = to_float_or_none(planet_data_dict.get("pl_orbeccen"))
     logger.debug(f"Detailed scores inputs: r={radius}, m={mass}, d={density}, T={temp_eq}, class={classification}, orb_dist={orbit_dist_au}, lum={st_lum_log}, spec={st_spectype}, age={st_age_gyr}, met={st_met_dex}, ecc={pl_orbeccen_val}")
 
-    score_val = 0
+    score_val = None
     if radius is not None:
-        if "Terran" in classification and 0.8 <= radius <= 1.5: score_val = 100
-        elif (("Mini-Terran" in classification or "Subterran" in classification) and 0.5 <= radius < 0.8) or \
-             ("Terran" in classification and 1.5 < radius <= 2.0) or \
-             ("Superterran" in classification and radius <= 2.5): score_val = 90
-        elif ("Superterran" in classification and 2.5 < radius <= 4.5) or \
+        if is_terran and 0.8 <= radius <= 1.5: score_val = 100
+        elif (is_subterran and 0.5 <= radius < 0.8) or \
+             (is_terran and 1.5 < radius <= 2.0) or \
+             (is_superterran and radius <= 2.5): score_val = 90
+        elif (is_superterran and 2.5 < radius <= 4.5) or \
              ("Neptunian" in classification and radius <= 5.0): score_val = 70
         else: score_val = 30
     scores["Size"] = (score_val, get_color_for_percentage(score_val)); logger.debug(f"Size score: {scores['Size']}")
 
-    score_val = 0
+    score_val = None
     if density is not None:
-        if "Terran" in classification and 4.5 <= density <= 6.5: score_val = 100
+        if is_terran and 4.5 <= density <= 6.5: score_val = 100
         elif (
-            (("Terran" in classification or "Superterran" in classification) and (3.0 <= density < 4.5))
-            or (("Terran" in classification or "Superterran" in classification) and (6.5 < density <= 8.0))
+            ((is_terran or is_superterran) and (3.0 <= density < 4.5))
+            or ((is_terran or is_superterran) and (6.5 < density <= 8.0))
         ): score_val = 90
-        elif (("Mini-Terran" in classification or "Subterran" in classification or "Superterran" in classification) and (density < 3.0 or density > 8.0)): score_val = 70
+        elif ((is_subterran or is_superterran) and (density < 3.0 or density > 8.0)): score_val = 70
         else: score_val = 50
     scores["Density"] = (score_val, get_color_for_percentage(score_val)); logger.debug(f"Density score: {scores['Density']}")
 
-    score_val = 0
+    score_val = None
     if mass is not None:
-        if "Terran" in classification and 0.8 <= mass <= 1.5: score_val = 100
-        elif (("Mini-Terran" in classification or "Subterran" in classification) and 0.1 <= mass < 0.8) or \
-             ("Terran" in classification and 1.5 < mass <= 2.0) or \
-             ("Superterran" in classification and mass <= 5.0): score_val = 90
-        elif ("Superterran" in classification and 5.0 < mass <= 10.0) or \
+        if is_terran and 0.8 <= mass <= 1.5: score_val = 100
+        elif (is_subterran and 0.1 <= mass < 0.8) or \
+             (is_terran and 1.5 < mass <= 2.0) or \
+             (is_superterran and mass <= 5.0): score_val = 90
+        elif (is_superterran and 5.0 < mass <= 10.0) or \
              ("Neptunian" in classification and mass <= 20.0): score_val = 70
         else: score_val = 30
     scores["Mass"] = (score_val, get_color_for_percentage(score_val)); logger.debug(f"Mass score: {scores['Mass']}")
 
-    atm_score, water_score = 0, 0
+    atm_score, water_score = None, None
     if temp_eq is not None:
         if 273.15 < temp_eq <= 373.15: atm_score, water_score = 90, 90
         elif (200 <= temp_eq <= 273.15) or (373.15 < temp_eq <= 450): atm_score, water_score = 50, 50
@@ -542,24 +560,24 @@ def calculate_detailed_habitability_scores(planet_data_dict, hz_data_tuple, weig
     scores["Atmosphere Potential"] = (atm_score, get_color_for_percentage(atm_score)); logger.debug(f"Atmosphere score: {scores['Atmosphere Potential']}")
     scores["Liquid Water Potential"] = (water_score, get_color_for_percentage(water_score)); logger.debug(f"Water score: {scores['Liquid Water Potential']}")
 
-    hz_score = 0
+    hz_score = None
     if hz_data_tuple and len(hz_data_tuple) == 5 and orbit_dist_au is not None:
         ohz_in, chz_in, chz_out, ohz_out, _ = map(to_float_or_none, hz_data_tuple)
         if all(v is not None for v in [ohz_in, chz_in, chz_out, ohz_out]):
             if chz_in <= orbit_dist_au <= chz_out: hz_score = 95
             elif ohz_in <= orbit_dist_au < chz_in or chz_out < orbit_dist_au <= ohz_out: hz_score = 65  # pragma: no cover
             else: hz_score = 20  # pragma: no cover
-        else: hz_score = 15
+        else: hz_score = None
     elif st_lum_log is not None and orbit_dist_au is not None:
         lum_linear = 10**st_lum_log
         hz_in_calc = math.sqrt(lum_linear / 1.1)
         hz_out_calc = math.sqrt(lum_linear / 0.53)
         if hz_in_calc <= orbit_dist_au <= hz_out_calc: hz_score = 80
         else: hz_score = 25
-    else: hz_score = 10
+    else: hz_score = None
     scores["Habitable Zone Position"] = (hz_score, get_color_for_percentage(hz_score)); logger.debug(f"HZ Position score: {scores['Habitable Zone Position']}")
 
-    star_score = 0
+    star_score = None
     if isinstance(st_spectype, str) and st_spectype:
         if st_spectype.startswith("G"): star_score = 95
         elif st_spectype.startswith("K"): star_score = 85
@@ -568,27 +586,27 @@ def calculate_detailed_habitability_scores(planet_data_dict, hz_data_tuple, weig
         else: star_score = 30
     scores["Host Star Type"] = (star_score, get_color_for_percentage(star_score)); logger.debug(f"Star Type score: {scores['Host Star Type']}")
 
-    age_score = 0
+    age_score = None
     if st_age_gyr is not None:
         if 1.0 <= st_age_gyr <= 8.0: age_score = 90
         elif 0.5 <= st_age_gyr < 1.0 or 8.0 < st_age_gyr <= 10.0: age_score = 60
         else: age_score = 30
     scores["System Age"] = (age_score, get_color_for_percentage(age_score)); logger.debug(f"System Age score: {scores['System Age']}")
 
-    met_score = 0
+    met_score = None
     if st_met_dex is not None:
         if -0.5 <= st_met_dex <= 0.5 : met_score = 90
         elif -1.0 <= st_met_dex < -0.5 or 0.5 < st_met_dex <= 1.0: met_score = 60
         else: met_score = 30
     scores["Star Metallicity"] = (met_score, get_color_for_percentage(met_score)); logger.debug(f"Metallicity score: {scores['Star Metallicity']}")
 
-    ecc_score = 0
+    ecc_score = None
     if pl_orbeccen_val is not None:
         if pl_orbeccen_val <= 0.1: ecc_score = 95
         elif pl_orbeccen_val <= 0.3: ecc_score = 70
         elif pl_orbeccen_val <= 0.5: ecc_score = 40
         else: ecc_score = 10
-    scores["Orbital Eccentricity"] = (ecc_score, get_color_for_percentage(ecc_score, high_is_good=False)); logger.debug(f"Eccentricity score: {scores['Orbital Eccentricity']}")
+    scores["Orbital Eccentricity"] = (ecc_score, get_color_for_percentage(ecc_score))  # ecc_score already high=good (95 for e<=0.1); logger.debug(f"Eccentricity score: {scores['Orbital Eccentricity']}")
     logger.debug(f"All detailed scores calculated: {scores}")
     return scores
 
@@ -728,8 +746,8 @@ def process_planet_data(planet_name, combined_data, weights_config):
         sephi_scores_for_report["L3 (Habitable Zone)"] = (round(l3, 1), get_color_for_percentage(l3))
         sephi_scores_for_report["L4 (Magnetic Field)"] = (round(l4, 1), get_color_for_percentage(l4))
     else:
-        sephi_scores_for_report["SEPHI"] = ("N/A", get_color_for_percentage(None))
-        for i in range(1, 5): sephi_scores_for_report[f"L{i}"] = ("N/A", get_color_for_percentage(None))
+        sephi_scores_for_report["SEPHI"] = (None, get_color_for_percentage(None))
+        for i in range(1, 5): sephi_scores_for_report[f"L{i}"] = (None, get_color_for_percentage(None))
     logger.debug(f"SEPHI scores for {planet_name}: {sephi_scores_for_report}")
 
     # Add formatted direct values to planet_data_dict for easier template access if needed

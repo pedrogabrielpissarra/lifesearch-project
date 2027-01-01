@@ -392,7 +392,9 @@ def merge_data_sources(api_data, hwc_df=None, hz_gallery_df=None, planet_name_fo
                         'P_PERIOD': ('pl_orbper', float),
                         'P_SEMI_MAJOR_AXIS': ('pl_orbsmax', float),
                         'P_ECCENTRICITY': ('pl_orbeccen', float),
-                        'P_SURFACE_TEMP_C': ('pl_eqt', lambda x: float(x) + 273.15 if pd.notna(x) and str(x).strip() != "" else None),
+                        # P_TEMP_EQUIL is already in Kelvin (e.g. Kepler-22 b = 243.87 K
+                        # in hwc.csv), same unit as NASA's pl_eqt: no +273.15 conversion.
+                        'P_TEMP_EQUIL': ('pl_eqt', float),
                         'P_ESI': ('pl_esi_hwc', lambda x: float(x) * 100 if pd.notna(x) and str(x).strip() != "" else None),
                         'S_AGE': ('st_age', float)
                     }

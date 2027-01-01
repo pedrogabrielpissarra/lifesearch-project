@@ -137,6 +137,24 @@ class TestData(unittest.TestCase):
         self.assertEqual(combined["hz_ohzin"], 0.5)
         self.assertEqual(combined["pl_name"], "Kepler-22 b")
 
+    def test_merge_data_sources_hwc_temperature_fallback(self):
+        """pl_eqt comes from HWC P_TEMP_EQUIL (already Kelvin) when NASA lacks it"""
+        # Real hwc.csv values for Kepler-22 b: P_TEMP_EQUIL=243.87463 K,
+        # P_TEMP_SURF=275.41808 K. pl_eqt is equilibrium temperature in
+        # Kelvin, so it must be 243.87463 with NO +273.15 added.
+        hwc_df = pd.DataFrame([{
+            "P_NAME": "Kepler-22 b",
+            "P_TEMP_EQUIL": 243.87463,
+            "P_TEMP_SURF": 275.41808,
+        }])
+        combined = merge_data_sources(None, hwc_df, None, "kepler22b", "Kepler-22 b")
+        self.assertAlmostEqual(combined["pl_eqt"], 243.87463)
+
+        # NASA value still wins over the HWC fallback.
+        api_data = pd.Series({"pl_name": "Kepler-22 b", "pl_eqt": 262.0})
+        combined = merge_data_sources(api_data, hwc_df, None, "kepler22b")
+        self.assertEqual(combined["pl_eqt"], 262.0)
+
     def test_merge_data_sources_hwc_no_pname(self):
         df = pd.DataFrame({"X": [1]})
         result = merge_data_sources(None, df, None, "kepler22b")

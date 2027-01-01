@@ -14,7 +14,7 @@
         table { margin-bottom: 20px; }
         th, td { text-align: left; vertical-align: middle; }
         th.planet-column, td.planet-column { white-space: nowrap; min-width: 120px; }
-        .score-value { display: inline-block; width: 100px; text-align: right; margin-right: 5px; white-space: nowrap; font-size: 0.9em;}
+        .score-value { display: inline-block; min-width: 100px; text-align: right; margin-right: 5px; white-space: nowrap; font-size: 0.9em;}
         .progress-custom { width: 150px; height: 18px; display: inline-block; background-color: #e9ecef; border-radius: 4px; overflow: hidden; margin-left: 5px;}
         .progress-bar-custom { height: 100%; transition: width 0.5s ease-in-out; font-size: 0.8em; color: white; text-align: center; line-height: 18px;}
         footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid #ddd; font-size: 0.9em; color: #666; text-align: center; }
@@ -53,19 +53,19 @@
                             <tr>
                                 <td class="planet-column">{{ planet_data.planet_name }}</td>
                                 <td>
-                                    <span class="score-value">{{ "%.2f"|format(planet_data.scores.ESI.score) }}%</span>
+                                    <span class="score-value">{{ planet_data.scores.ESI.display | default("%.2f%%"|format(planet_data.scores.ESI.score)) }}</span>
                                     <div class="progress-custom">
                                         <div class="progress-bar-custom" style="width: {{ planet_data.scores.ESI.score }}%; background-color: {{ planet_data.scores.ESI.color }};"></div>
                                     </div>
                                 </td>
                                 <td>
-                                    <span class="score-value">{{ "%.2f"|format(planet_data.scores.PHI.score) }}%</span>
+                                    <span class="score-value">{{ planet_data.scores.PHI.display | default("%.2f%%"|format(planet_data.scores.PHI.score)) }}</span>
                                     <div class="progress-custom">
                                         <div class="progress-bar-custom" style="width: {{ planet_data.scores.PHI.score }}%; background-color: {{ planet_data.scores.PHI.color }};"></div>
                                     </div>
                                 </td>
                                 <td>
-                                    <span class="score-value">{{ "%.2f"|format(planet_data.scores.SPH.score) }}%</span>
+                                    <span class="score-value">{{ planet_data.scores.SPH.display | default("%.2f%%"|format(planet_data.scores.SPH.score)) }}</span>
                                     <div class="progress-custom">
                                         <div class="progress-bar-custom" style="width: {{ planet_data.scores.SPH.score }}%; background-color: {{ planet_data.scores.SPH.color }};"></div>
                                     </div>
@@ -94,25 +94,25 @@
                             <tr>
                                 <td class="planet-column">{{ planet_data.planet_name }}</td>
                                 <td>
-                                    <span class="score-value">{{ "%.2f"|format(planet_data.scores.Host_Star_Type.score) }}%</span>
+                                    <span class="score-value">{{ planet_data.scores.Host_Star_Type.display | default("%.2f%%"|format(planet_data.scores.Host_Star_Type.score)) }}</span>
                                     <div class="progress-custom">
                                         <div class="progress-bar-custom" style="width: {{ planet_data.scores.Host_Star_Type.score }}%; background-color: {{ planet_data.scores.Host_Star_Type.color }};"></div>
                                     </div>
                                 </td>
                                 <td>
-                                    <span class="score-value">{{ "%.2f"|format(planet_data.scores.System_Age.score) }}%</span>
+                                    <span class="score-value">{{ planet_data.scores.System_Age.display | default("%.2f%%"|format(planet_data.scores.System_Age.score)) }}</span>
                                     <div class="progress-custom">
                                         <div class="progress-bar-custom" style="width: {{ planet_data.scores.System_Age.score }}%; background-color: {{ planet_data.scores.System_Age.color }};"></div>
                                     </div>
                                 </td>
                                 <td>
-                                    <span class="score-value">{{ "%.2f"|format(planet_data.scores.Stellar_Activity.score) }}%</span>
+                                    <span class="score-value">{{ planet_data.scores.Stellar_Activity.display | default("%.2f%%"|format(planet_data.scores.Stellar_Activity.score)) }}</span>
                                     <div class="progress-custom">
                                         <div class="progress-bar-custom" style="width: {{ planet_data.scores.Stellar_Activity.score }}%; background-color: {{ planet_data.scores.Stellar_Activity.color }};"></div>
                                     </div>
                                 </td>
                                 <td>
-                                    <span class="score-value">{{ "%.2f"|format(planet_data.scores.Orbital_Eccentricity.score) }}%</span>
+                                    <span class="score-value">{{ planet_data.scores.Orbital_Eccentricity.display | default("%.2f%%"|format(planet_data.scores.Orbital_Eccentricity.score)) }}</span>
                                     <div class="progress-custom">
                                         <div class="progress-bar-custom" style="width: {{ planet_data.scores.Orbital_Eccentricity.score }}%; background-color: {{ planet_data.scores.Orbital_Eccentricity.color }};"></div>
                                     </div>
@@ -141,25 +141,25 @@
                             <tr>
                                 <td class="planet-column">{{ planet_data.planet_name }}</td>
                                 <td>
-                                    <span class="score-value">{{ "%.2f"|format(planet_data.scores.Atmosphere_Potential.score) }}%</span>
+                                    <span class="score-value">{{ planet_data.scores.Atmosphere_Potential.display | default("%.2f%%"|format(planet_data.scores.Atmosphere_Potential.score)) }}</span>
                                     <div class="progress-custom">
                                         <div class="progress-bar-custom" style="width: {{ planet_data.scores.Atmosphere_Potential.score }}%; background-color: {{ planet_data.scores.Atmosphere_Potential.color }};"></div>
                                     </div>
                                 </td>
                                 <td>
-                                    <span class="score-value">{{ "%.2f"|format(planet_data.scores.Liquid_Water_Potential.score) }}%</span>
+                                    <span class="score-value">{{ planet_data.scores.Liquid_Water_Potential.display | default("%.2f%%"|format(planet_data.scores.Liquid_Water_Potential.score)) }}</span>
                                     <div class="progress-custom">
                                         <div class="progress-bar-custom" style="width: {{ planet_data.scores.Liquid_Water_Potential.score }}%; background-color: {{ planet_data.scores.Liquid_Water_Potential.color }};"></div>
                                     </div>
                                 </td>
                                 <td>
-                                    <span class="score-value">{{ "%.2f"|format(planet_data.scores.Magnetic_Activity.score) }}%</span>
+                                    <span class="score-value">{{ planet_data.scores.Magnetic_Activity.display | default("%.2f%%"|format(planet_data.scores.Magnetic_Activity.score)) }}</span>
                                     <div class="progress-custom">
                                         <div class="progress-bar-custom" style="width: {{ planet_data.scores.Magnetic_Activity.score }}%; background-color: {{ planet_data.scores.Magnetic_Activity.color }};"></div>
                                     </div>
                                 </td>
                                 <td>
-                                    <span class="score-value">{{ "%.2f"|format(planet_data.scores.Presence_of_Moons.score) }}%</span>
+                                    <span class="score-value">{{ planet_data.scores.Presence_of_Moons.display | default("%.2f%%"|format(planet_data.scores.Presence_of_Moons.score)) }}</span>
                                     <div class="progress-custom">
                                         <div class="progress-bar-custom" style="width: {{ planet_data.scores.Presence_of_Moons.score }}%; background-color: {{ planet_data.scores.Presence_of_Moons.color }};"></div>
                                     </div>
@@ -189,31 +189,31 @@
                             <tr>
                                 <td class="planet-column">{{ planet_data.planet_name }}</td>
                                 <td>
-                                    <span class="score-value">{{ "%.2f"|format(planet_data.scores.Habitable_Zone_Position.score) }}%</span>
+                                    <span class="score-value">{{ planet_data.scores.Habitable_Zone_Position.display | default("%.2f%%"|format(planet_data.scores.Habitable_Zone_Position.score)) }}</span>
                                     <div class="progress-custom">
                                         <div class="progress-bar-custom" style="width: {{ planet_data.scores.Habitable_Zone_Position.score }}%; background-color: {{ planet_data.scores.Habitable_Zone_Position.color }};"></div>
                                     </div>
                                 </td>
                                 <td>
-                                    <span class="score-value">{{ "%.2f"|format(planet_data.scores.Size.score) }}%</span>
+                                    <span class="score-value">{{ planet_data.scores.Size.display | default("%.2f%%"|format(planet_data.scores.Size.score)) }}</span>
                                     <div class="progress-custom">
                                         <div class="progress-bar-custom" style="width: {{ planet_data.scores.Size.score }}%; background-color: {{ planet_data.scores.Size.color }};"></div>
                                     </div>
                                 </td>
                                 <td>
-                                    <span class="score-value">{{ "%.2f"|format(planet_data.scores.Density.score) }}%</span>
+                                    <span class="score-value">{{ planet_data.scores.Density.display | default("%.2f%%"|format(planet_data.scores.Density.score)) }}</span>
                                     <div class="progress-custom">
                                         <div class="progress-bar-custom" style="width: {{ planet_data.scores.Density.score }}%; background-color: {{ planet_data.scores.Density.color }};"></div>
                                     </div>
                                 </td>
                                 <td>
-                                    <span class="score-value">{{ "%.2f"|format(planet_data.scores.Mass.score) }}%</span>
+                                    <span class="score-value">{{ planet_data.scores.Mass.display | default("%.2f%%"|format(planet_data.scores.Mass.score)) }}</span>
                                     <div class="progress-custom">
                                         <div class="progress-bar-custom" style="width: {{ planet_data.scores.Mass.score }}%; background-color: {{ planet_data.scores.Mass.color }};"></div>
                                     </div>
                                 </td>
                                 <td>
-                                    <span class="score-value">{{ "%.2f"|format(planet_data.scores.Star_Metallicity.score) }}%</span>
+                                    <span class="score-value">{{ planet_data.scores.Star_Metallicity.display | default("%.2f%%"|format(planet_data.scores.Star_Metallicity.score)) }}</span>
                                     <div class="progress-custom">
                                         <div class="progress-bar-custom" style="width: {{ planet_data.scores.Star_Metallicity.score }}%; background-color: {{ planet_data.scores.Star_Metallicity.color }};"></div>
                                     </div>
@@ -243,31 +243,31 @@
                             <tr>
                                 <td class="planet-column">{{ planet_data.planet_name }}</td>
                                 <td>
-                                    <span class="score-value">{{ "%.2f"|format(planet_data.sephi_scores.SEPHI.score) }}%</span>
+                                    <span class="score-value">{{ planet_data.sephi_scores.SEPHI.display | default("%.2f%%"|format(planet_data.sephi_scores.SEPHI.score)) }}</span>
                                     <div class="progress-custom">
                                         <div class="progress-bar-custom" style="width: {{ planet_data.sephi_scores.SEPHI.score }}%; background-color: {{ planet_data.sephi_scores.SEPHI.color }};"></div>
                                     </div>
                                 </td>
                                 <td>
-                                    <span class="score-value">{{ "%.2f"|format(planet_data.sephi_scores.SEPHI_L1.score) }}%</span>
+                                    <span class="score-value">{{ planet_data.sephi_scores.SEPHI_L1.display | default("%.2f%%"|format(planet_data.sephi_scores.SEPHI_L1.score)) }}</span>
                                     <div class="progress-custom">
                                         <div class="progress-bar-custom" style="width: {{ planet_data.sephi_scores.SEPHI_L1.score }}%; background-color: {{ planet_data.sephi_scores.SEPHI_L1.color }};"></div>
                                     </div>
                                 </td>
                                 <td>
-                                    <span class="score-value">{{ "%.2f"|format(planet_data.sephi_scores.SEPHI_L2.score) }}%</span>
+                                    <span class="score-value">{{ planet_data.sephi_scores.SEPHI_L2.display | default("%.2f%%"|format(planet_data.sephi_scores.SEPHI_L2.score)) }}</span>
                                     <div class="progress-custom">
                                         <div class="progress-bar-custom" style="width: {{ planet_data.sephi_scores.SEPHI_L2.score }}%; background-color: {{ planet_data.sephi_scores.SEPHI_L2.color }};"></div>
                                     </div>
                                 </td>
                                 <td>
-                                    <span class="score-value">{{ "%.2f"|format(planet_data.sephi_scores.SEPHI_L3.score) }}%</span>
+                                    <span class="score-value">{{ planet_data.sephi_scores.SEPHI_L3.display | default("%.2f%%"|format(planet_data.sephi_scores.SEPHI_L3.score)) }}</span>
                                     <div class="progress-custom">
                                         <div class="progress-bar-custom" style="width: {{ planet_data.sephi_scores.SEPHI_L3.score }}%; background-color: {{ planet_data.sephi_scores.SEPHI_L3.color }};"></div>
                                     </div>
                                 </td>
                                 <td>
-                                    <span class="score-value">{{ "%.2f"|format(planet_data.sephi_scores.SEPHI_L4.score) }}%</span>
+                                    <span class="score-value">{{ planet_data.sephi_scores.SEPHI_L4.display | default("%.2f%%"|format(planet_data.sephi_scores.SEPHI_L4.score)) }}</span>
                                     <div class="progress-custom">
                                         <div class="progress-bar-custom" style="width: {{ planet_data.sephi_scores.SEPHI_L4.score }}%; background-color: {{ planet_data.sephi_scores.SEPHI_L4.color }};"></div>
                                     </div>
