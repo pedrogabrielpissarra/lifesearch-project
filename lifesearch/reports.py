@@ -2005,7 +2005,8 @@ def _prepare_data_for_aggregated_reports(all_planets_report_data, output_dir):
 
         # Prepare final data for template
         data_for_template = {
-            "planet_name": _display_text(
+            "data_sources_text": safe_get(planet_data, "data_sources_text", ""),
+                "planet_name": _display_text(
                 planet_raw_TAP_data.get("pl_name"), "Unknown Planet"),
             "classification": _display_text(classification_text),
             "star_type": _display_text(planet_raw_TAP_data.get("st_spectype")),
