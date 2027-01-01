@@ -17,7 +17,7 @@ The primary goal of LifeSearch is to provide a user-friendly yet powerful platfo
 
 LifeSearch incorporates a range of features to facilitate in-depth exoplanet analysis:
 
-*   **Multi-Source Data Aggregation:** Fetches data from the NASA Exoplanet Archive API and integrates it with information from local catalogs like the Habitable Worlds Catalog (HWC) and the Habitable Zone Gallery (HZGallery).
+*   **Multi-Source Data Aggregation:** Fetches data from the [NASA Exoplanet Archive](https://exoplanetarchive.ipac.caltech.edu) API and integrates it with information from local catalogs like the [Habitable Worlds Catalog (HWC)](https://phl.upr.edu/hwc), the [Habitable Zone Gallery (HZGallery)](https://www.hzgallery.org) and [ExoAtmospheres (IAC)](https://research.iac.es/proyecto/exoatmospheres).
 *   **Advanced Habitability Metrics:** Computes several recognized habitability indices and detailed scores for factors crucial for life as we know it.
 *   **Planet Classification:** Provides a classification for exoplanets based on their physical properties (mass, radius) and estimated equilibrium temperatures.
 *   **Customizable Analysis:** Allows users to configure weights for different habitability factors (used in ESI and PHI calculations), enabling tailored analyses based on specific research criteria or hypotheses.
