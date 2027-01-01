@@ -1,3 +1,4 @@
+import math
 import os
 import pandas as pd
 import numpy as np
@@ -84,9 +85,12 @@ def format_float_field(value, precision=".2f"):
     if pd.isna(value) or value == "N/A" or str(value).strip() == "":
         return "N/A"
     try:
-        return f"{float(str(value)):{precision}}"
+        number = float(str(value).replace(",", "."))
     except (ValueError, TypeError):
         return str(value)  # Return as string if conversion fails
+    if not math.isfinite(number):
+        return "N/A"
+    return f"{number:{precision}}"
 
 
 # --- Score Description Functions ---
@@ -152,9 +156,19 @@ def get_score_description_moons(scores_dict, field_name, classification, planet_
 
 
 def to_float_or_none(val):
-    if pd.isna(val) or val is None: return None
-    try: return float(val)
-    except (ValueError, TypeError): return None
+    if val is None or isinstance(val, bool): return None
+    try:
+        number = float(str(val).replace(",", "."))
+    except (ValueError, TypeError):
+        return None
+    return number if math.isfinite(number) else None
+
+
+def _safe_slug(slug):
+    """Filesystem-safe report slug (special planet names, traversal)."""
+    cleaned = "".join(c if c.isalnum() or c in "-_" else "_"
+                      for c in str(slug or "")).strip("._-")
+    return cleaned or "planet"
 
 
 # --- Plotting Functions ---
@@ -178,6 +192,7 @@ def plot_habitable_zone(planet_data, star_data, hz_limits, output_path, planet_n
                      None otherwise.
     """
     ensure_dir(output_path)
+    planet_name_slug = _safe_slug(planet_name_slug)
     plot_filename = f"{planet_name_slug}_hz.png"
     full_plot_path = os.path.join(output_path, plot_filename)
     logger.debug(f"Attempting to plot habitable zone for {planet_name_slug} to {full_plot_path}")
@@ -186,12 +201,14 @@ def plot_habitable_zone(planet_data, star_data, hz_limits, output_path, planet_n
         fig, ax = plt.subplots(figsize=(10, 2))
         ohz_in, chz_in, chz_out, ohz_out, _ = (None, None, None, None, None) if hz_limits is None else hz_limits
 
-        st_lum_val = star_data.get("st_lum")  # Expecting log(L/Lsun)
+        st_lum_val = to_float_or_none(star_data.get("st_lum"))
         L_star_L_sun = None
-        if pd.notna(st_lum_val):
+        if st_lum_val is not None:
             try:
-                L_star_L_sun = 10**float(st_lum_val)
-            except (ValueError, TypeError):
+                L_star_L_sun = 10**st_lum_val
+                if not math.isfinite(L_star_L_sun) or L_star_L_sun <= 0:
+                    L_star_L_sun = None
+            except OverflowError:
                 L_star_L_sun = None
 
         ohz_in_plot, chz_in_plot, chz_out_plot, ohz_out_plot = ohz_in, chz_in, chz_out, ohz_out
@@ -202,23 +219,24 @@ def plot_habitable_zone(planet_data, star_data, hz_limits, output_path, planet_n
             optimistic_inner_limit = (0.75 * np.sqrt(L_star_L_sun))
             optimistic_outer_limit = (2.0 * np.sqrt(L_star_L_sun))
 
-            chz_in_plot = chz_in if pd.notna(chz_in) else conservative_inner_limit
-            chz_out_plot = chz_out if pd.notna(chz_out) else conservative_outer_limit
-            ohz_in_plot = ohz_in if pd.notna(ohz_in) else optimistic_inner_limit
-            ohz_out_plot = ohz_out if pd.notna(ohz_out) else optimistic_outer_limit
+            chz_in_plot = to_float_or_none(chz_in) or conservative_inner_limit
+            chz_out_plot = to_float_or_none(chz_out) or conservative_outer_limit
+            ohz_in_plot = to_float_or_none(ohz_in) or optimistic_inner_limit
+            ohz_out_plot = to_float_or_none(ohz_out) or optimistic_outer_limit
+        else:
+            ohz_in_plot = to_float_or_none(ohz_in_plot)
+            ohz_out_plot = to_float_or_none(ohz_out_plot)
+            chz_in_plot = to_float_or_none(chz_in_plot)
+            chz_out_plot = to_float_or_none(chz_out_plot)
 
-        if pd.notna(ohz_in_plot) and pd.notna(ohz_out_plot):
+        if ohz_in_plot is not None and ohz_out_plot is not None:
             ax.axvspan(ohz_in_plot, ohz_out_plot, alpha=0.3, color="palegreen", label="Optimistic HZ")
-        if pd.notna(chz_in_plot) and pd.notna(chz_out_plot):
+        if chz_in_plot is not None and chz_out_plot is not None:
             ax.axvspan(chz_in_plot, chz_out_plot, alpha=0.5, color="green", label="Conservative HZ")
 
-        pl_orbsmax = planet_data.get("pl_orbsmax")
-        pl_orbsmax_fl = None
-        if pd.notna(pl_orbsmax):
-            try:
-                pl_orbsmax_fl = float(pl_orbsmax)
-            except (ValueError, TypeError):
-                pass
+        pl_orbsmax_fl = to_float_or_none(planet_data.get("pl_orbsmax"))
+        if pl_orbsmax_fl is not None and pl_orbsmax_fl <= 0:
+            pl_orbsmax_fl = None
 
         if pl_orbsmax_fl is not None:
             planet_name_value = planet_data.get("pl_name", planet_name_slug)
@@ -234,7 +252,8 @@ def plot_habitable_zone(planet_data, star_data, hz_limits, output_path, planet_n
         title_text = f"Habitable Zone for {planet_name_value}"
         ax.set_title(title_text)
 
-        x_values = [val for val in [ohz_in_plot, ohz_out_plot, chz_in_plot, chz_out_plot, pl_orbsmax_fl] if pd.notna(val)]
+        x_values = [val for val in [ohz_in_plot, ohz_out_plot, chz_in_plot, chz_out_plot, pl_orbsmax_fl]
+                    if val is not None and val > 0]
         if x_values:
             min_x = min(x_values) * 0.8
             max_x = max(x_values) * 1.2
@@ -276,6 +295,7 @@ def plot_scores_comparison(scores_data, output_path, planet_name_slug):
                      if successful, None otherwise.
     """
     ensure_dir(output_path)
+    planet_name_slug = _safe_slug(planet_name_slug)
     plot_filename = f"{planet_name_slug}_scores.png"
     full_plot_path = os.path.join(output_path, plot_filename)
 
@@ -286,12 +306,12 @@ def plot_scores_comparison(scores_data, output_path, planet_name_slug):
     try:
         valid_scores_data = {}
         for k, v_tuple in scores_data.items():
-            if isinstance(v_tuple, tuple) and len(v_tuple) > 0 and pd.notna(v_tuple[0]):
-                try:
-                    float_val = float(v_tuple[0])
-                    valid_scores_data[k] = (float_val, v_tuple[1] if len(v_tuple) > 1 else get_color_for_percentage(float_val))
-                except (ValueError, TypeError):
+            if isinstance(v_tuple, tuple) and len(v_tuple) > 0:
+                float_val = to_float_or_none(v_tuple[0])
+                if float_val is None:
                     logger.debug(f"Could not convert score value {v_tuple[0]} for {k} to float.")
+                if float_val is not None:
+                    valid_scores_data[k] = (float_val, v_tuple[1] if len(v_tuple) > 1 else get_color_for_percentage(float_val))
 
         if not valid_scores_data:
             logger.warning(f"No valid numeric scores to plot for {planet_name_slug} after filtering.")
@@ -343,6 +363,7 @@ def generate_planet_report_html(planet_data_dict, scores, sephi_scores, plots, t
                      None otherwise.
     """
     ensure_dir(output_dir)
+    planet_name_slug = _safe_slug(planet_name_slug)
     report_filename = f"{planet_name_slug}_report.html"
     full_report_path = os.path.join(output_dir, report_filename)
     logger.debug(f"Generating individual report for {planet_name_slug} to {full_report_path}")
@@ -352,13 +373,13 @@ def generate_planet_report_html(planet_data_dict, scores, sephi_scores, plots, t
         transformed_scores_list = []
         if isinstance(scores, dict):
             for field, data_tuple in scores.items():
-                if isinstance(data_tuple, tuple) and len(data_tuple) >= 2 and pd.notna(data_tuple[0]):
+                if isinstance(data_tuple, tuple) and len(data_tuple) >= 2 and to_float_or_none(data_tuple[0]) is not None:
                     transformed_scores_list.append({"field": field, "value": data_tuple[0], "color": data_tuple[1]})
 
         transformed_sephi_scores_list = []
         if isinstance(sephi_scores, dict):
             for field, data_tuple in sephi_scores.items():
-                if isinstance(data_tuple, tuple) and len(data_tuple) >= 2 and pd.notna(data_tuple[0]):
+                if isinstance(data_tuple, tuple) and len(data_tuple) >= 2 and to_float_or_none(data_tuple[0]) is not None:
                     transformed_sephi_scores_list.append({"field": field, "value": data_tuple[0], "color": data_tuple[1]})
 
         star_info_for_template = {
@@ -371,12 +392,9 @@ def generate_planet_report_html(planet_data_dict, scores, sephi_scores, plots, t
             "age_gyr": format_float_field(planet_data_dict.get("st_age")),
             "metallicity_dex": format_float_field(planet_data_dict.get("st_metfe"))
         }
-        sy_dist_pc = planet_data_dict.get("sy_dist")
-        if pd.notna(sy_dist_pc):
-            try:
-                star_info_for_template["distance_ly"] = f"{float(str(sy_dist_pc)) * 3.26156:.2f}"
-            except (ValueError, TypeError):
-                star_info_for_template["distance_ly"] = "N/A"
+        sy_dist_pc = to_float_or_none(planet_data_dict.get("sy_dist"))
+        if sy_dist_pc is not None and sy_dist_pc >= 0:
+            star_info_for_template["distance_ly"] = f"{sy_dist_pc * 3.26156:.2f}"
         else:
             star_info_for_template["distance_ly"] = "N/A"
 
@@ -388,10 +406,10 @@ def generate_planet_report_html(planet_data_dict, scores, sephi_scores, plots, t
         }
 
         travel_curiosities_for_template = {}
-        dist_pc_for_travel = planet_data_dict.get("sy_dist")
-        if pd.notna(dist_pc_for_travel):
+        dist_pc_for_travel = to_float_or_none(planet_data_dict.get("sy_dist"))
+        if dist_pc_for_travel is not None and dist_pc_for_travel > 0:
             try:
-                dist_ly_f = float(str(dist_pc_for_travel)) * 3.26156
+                dist_ly_f = dist_pc_for_travel * 3.26156
                 travel_curiosities_for_template["distance_ly"] = f"{dist_ly_f:.2f}"  # Added for individual report
                 travel_curiosities_for_template["scenario_1_label"] = "Current Tech (e.g., Parker Solar Probe ~170 km/s)"
                 travel_curiosities_for_template["scenario_1_time"] = f"{dist_ly_f * (299792.458 / 170) / 1000:.1f} thousand years"  # Corrected speed of light
@@ -459,9 +477,8 @@ def enrich_atmosphere_water_magnetic_moons(data, classification):
     temp = None  # Initialize temp as None
 
     if temp_str is not None:
-        try:
-            temp = float(temp_str)  # Try converting to float directly
-        except (ValueError, TypeError):
+        temp = to_float_or_none(temp_str)
+        if temp is None or temp <= 0:
             logger.warning(f"Could not convert pl_eqt '{temp_str}' to float. Attempting recalculation or using default value.")
             temp = None  # Will attempt recalculation below
 
@@ -472,14 +489,14 @@ def enrich_atmosphere_water_magnetic_moons(data, classification):
         pl_orbsmax_str = data.get("pl_orbsmax")
         albedo = 0.3
 
-        st_teff_num, st_rad_num, pl_orbsmax_num = None, None, None
-        try:
-            if st_teff_str is not None: st_teff_num = float(st_teff_str)
-            if st_rad_str is not None: st_rad_num = float(st_rad_str)
-            if pl_orbsmax_str is not None: pl_orbsmax_num = float(pl_orbsmax_str)
-        except (ValueError, TypeError):
+        st_teff_num = to_float_or_none(st_teff_str)
+        st_rad_num = to_float_or_none(st_rad_str)
+        pl_orbsmax_num = to_float_or_none(pl_orbsmax_str)
+        if any(v is not None and v <= 0
+               for v in (st_teff_num, st_rad_num, pl_orbsmax_num)):
+            st_teff_num = st_rad_num = pl_orbsmax_num = None
+        if st_teff_num is None or st_rad_num is None or pl_orbsmax_num is None:
             logger.warning(f"Could not convert stellar parameters for temperature calculation for planet {data.get('pl_name', 'Unknown')}.")
-            # Parameters remain None if conversion fails
 
         if st_teff_num is not None and st_rad_num is not None and pl_orbsmax_num is not None and pl_orbsmax_num > 0:
             # st_rad is in solar radii, pl_orbsmax in AU: convert R_sun -> AU
@@ -514,12 +531,11 @@ def enrich_atmosphere_water_magnetic_moons(data, classification):
 
     # Magnetic Activity (Score)
     mass_str = data.get("pl_masse")
-    mass = None
-    if mass_str is not None:
-        try:
-            mass = float(mass_str)
-        except (ValueError, TypeError):
-            logger.warning(f"Could not convert mass '{mass_str}' to float for planet {data.get('pl_name', 'Unknown')}")
+    mass = to_float_or_none(mass_str)
+    if mass is not None and mass <= 0:
+        mass = None
+    if mass_str is not None and mass is None:
+        logger.warning(f"Could not convert mass '{mass_str}' to float for planet {data.get('pl_name', 'Unknown')}")
 
     # Missing spectral type arrives as float NaN from the catalogs, and
     # bool(NaN) is True: normalize non-strings to "" so the startswith
@@ -604,11 +620,18 @@ def get_score_info(scores_dict, field_name):
         score_dict = scores_dict.get(field_name)
         _score = score_dict.get("score", default_numeric_score)
         _text = score_dict.get("text", default_text)
+        try:
+            _score_float = float(_score)
+            if not math.isfinite(_score_float):
+                raise ValueError("non-finite score")
+        except (TypeError, ValueError):
+            return {"score": default_numeric_score, "color": default_color,
+                    "text": default_text, "display": default_text}
         return {
-            "score": _score,
+            "score": _score_float,
             "color": score_dict.get("color", default_color),
             "text": _text,
-            "display": _text if _score is None or (isinstance(_score, float) and pd.isna(_score)) else f"{float(_score):.2f}%",
+            "display": f"{_score_float:.2f}%",
         }
 
     # Check if the field exists as a tuple
@@ -624,8 +647,12 @@ def get_score_info(scores_dict, field_name):
 
     try:
         numeric_val_for_format = float(raw_score_value)
+        if not math.isfinite(numeric_val_for_format):
+            raise ValueError("non-finite score")
     except (ValueError, TypeError):
-        logger.warning(f"Score value '{raw_score_value}' for field '{field_name}' is not a valid number. Defaulting numeric component to {default_numeric_score} for formatting.")
+        logger.warning(f"Score value '{raw_score_value}' for field '{field_name}' is not a valid number.")
+        return {"score": default_numeric_score, "color": default_color,
+                "text": default_text, "display": default_text}
 
     color_val = default_color
     if len(score_tuple) > 1 and score_tuple[1] is not None and isinstance(score_tuple[1], str) and score_tuple[1].startswith("#"):
@@ -658,18 +685,27 @@ def _prepare_data_for_aggregated_reports(all_planets_report_data, output_dir):
         logger.error(f"Could not save input for debugging: {e_debug}")
 
     def safe_get(dictionary, key, default="N/A"):
-        if dictionary is None:
+        if not isinstance(dictionary, dict):
             return default
         value = dictionary.get(key)
-        if pd.isna(value) or value is None or str(value).strip().lower() == "n/a":
+        if value is None:
+            return default
+        try:
+            if pd.isna(value):
+                return default
+        except (TypeError, ValueError):
+            pass
+        if isinstance(value, float) and not math.isfinite(value):
+            return default
+        if str(value).strip().lower() == "n/a":
             return default
         return value
 
     def find_key_insensitive(dictionary, target_key):
-        if dictionary is None:
+        if not isinstance(dictionary, dict):
             return None
         for key in dictionary.keys():
-            if key.lower() == target_key.lower():
+            if isinstance(key, str) and key.lower() == target_key.lower():
                 return dictionary[key]
         return None
 
@@ -694,8 +730,12 @@ def _prepare_data_for_aggregated_reports(all_planets_report_data, output_dir):
 
         try:
             numeric_val_for_format = float(raw_score_value)
+            if not math.isfinite(numeric_val_for_format):
+                raise ValueError("non-finite score")
         except (ValueError, TypeError):
-            logger.warning(f"Score value '{raw_score_value}' for field '{field_name}' is not a valid number. Defaulting numeric component to {default_numeric_score} for formatting.")
+            logger.warning(f"Score value '{raw_score_value}' for field '{field_name}' is not a valid number.")
+            return {"score": default_numeric_score, "color": default_color,
+                    "text": default_text, "display": default_text}
 
         color_val = default_color
         if len(score_tuple) > 1 and score_tuple[1] is not None and isinstance(score_tuple[1], str) and score_tuple[1].startswith("#"):
@@ -710,7 +750,8 @@ def _prepare_data_for_aggregated_reports(all_planets_report_data, output_dir):
         return {
             "score": numeric_val_for_format,
             "color": color_val,
-            "text": text_val
+            "text": text_val,
+            "display": f"{numeric_val_for_format:.2f}%",
         }
 
     processed_data_list = []
@@ -739,6 +780,8 @@ def _prepare_data_for_aggregated_reports(all_planets_report_data, output_dir):
         if "classification_final_display" in planet_raw_TAP_data:
             classification_text = safe_get(planet_raw_TAP_data, "classification_final_display", classification_text)
 
+        if not isinstance(classification_text, str):
+            classification_text = str(classification_text)
         enriched_details = enrich_atmosphere_water_magnetic_moons(planet_raw_TAP_data, classification_text)
 
         # --- NEW CALCULATION FOR STELLAR ACTIVITY ---
@@ -751,6 +794,8 @@ def _prepare_data_for_aggregated_reports(all_planets_report_data, output_dir):
         if st_age_str is not None:
             try:
                 st_age_float = float(st_age_str)
+                if not math.isfinite(st_age_float) or st_age_float <= 0:
+                    raise ValueError("invalid stellar age")
                 if st_age_float > 5:  # Old star -> real LOW activity -> EXCELENT -> High Score
                     stellar_activity_score_val = 90.0
                     stellar_activity_desc_for_log = "High (age > 5 Gyr)"
@@ -861,8 +906,16 @@ def _prepare_data_for_aggregated_reports(all_planets_report_data, output_dir):
         # ~0 for every planet. Map them to the equivalent enriched scores
         # (only when the underlying data exists) and average over the
         # components that are actually available.
-        _has_temp_data = any(planet_raw_TAP_data.get(k) is not None
+        def _positive_number(value):
+            try:
+                number = float(str(value).replace(",", "."))
+            except (TypeError, ValueError):
+                return False
+            return math.isfinite(number) and number > 0
+
+        _has_temp_data = any(_positive_number(planet_raw_TAP_data.get(k))
                              for k in ("pl_eqt", "st_teff"))
+        _has_mass_data = _positive_number(planet_raw_TAP_data.get("pl_masse"))
         if _has_temp_data:
             for _key, _src in (("Temperature", "Atmosphere_Potential"),
                                ("Bio Potential", "Liquid_Water_Potential")):
@@ -871,7 +924,7 @@ def _prepare_data_for_aggregated_reports(all_planets_report_data, output_dir):
                     "color": scores_for_template[_src]["color"],
                     "text": scores_for_template[_src]["text"],
                 }
-        if planet_raw_TAP_data.get("pl_masse") is not None:
+        if _has_mass_data:
             scores_for_template["Presence of Moons"] = {
                 "score": scores_for_template["Presence_of_Moons"]["score"],
                 "color": scores_for_template["Presence_of_Moons"]["color"],
@@ -880,7 +933,7 @@ def _prepare_data_for_aggregated_reports(all_planets_report_data, output_dir):
         _component_keys = []
         if _has_temp_data:
             _component_keys += ["Temperature", "Bio Potential"]
-        if planet_raw_TAP_data.get("pl_masse") is not None:
+        if _has_mass_data:
             _component_keys += ["Magnetic_Activity", "Presence of Moons"]
         for _key, _src in (("System_Age", "System Age"), ("Size", "Size"),
                            ("Density", "Density")):
@@ -926,7 +979,10 @@ def _prepare_data_for_aggregated_reports(all_planets_report_data, output_dir):
         }
         if pd.notna(sy_dist_pc):
             try:
-                dist_ly_f = float(str(sy_dist_pc)) * 3.26156
+                _dist_pc = float(str(sy_dist_pc).replace(",", "."))
+                if not math.isfinite(_dist_pc) or _dist_pc < 0:
+                    raise ValueError("invalid distance")
+                dist_ly_f = _dist_pc * 3.26156
                 distance_ly_str = f"{dist_ly_f:.2f}"
                 travel_details["distance_ly"] = distance_ly_str
                 travel_details["current_tech_years"] = f"{dist_ly_f * (299792.458 / 170) / 1000:.1f} thousand years"
@@ -950,7 +1006,13 @@ def _prepare_data_for_aggregated_reports(all_planets_report_data, output_dir):
             if not pd.notna(raw_pl_masse):
                 # pl_bmassj is in Jupiter masses: convert to Earth masses
                 _bmassj = planet_raw_TAP_data.get("pl_bmassj")
-                raw_pl_masse = float(_bmassj) * 317.83 if pd.notna(_bmassj) else None
+                try:
+                    _bmassj_float = float(str(_bmassj).replace(",", "."))
+                    raw_pl_masse = (_bmassj_float * 317.83
+                                    if math.isfinite(_bmassj_float)
+                                    and _bmassj_float > 0 else None)
+                except (TypeError, ValueError):
+                    raw_pl_masse = None
             raw_pl_rade = planet_raw_TAP_data.get("pl_rade")
             if pd.notna(raw_pl_masse) and pd.notna(raw_pl_rade):
                 try:
@@ -983,7 +1045,7 @@ def _prepare_data_for_aggregated_reports(all_planets_report_data, output_dir):
             "dkin": "Disk Kinematics",
             "etv": "Eclipse Timing Variations"
         }
-        discovery_method = method_map.get(discovery_method.lower(), discovery_method)
+        discovery_method = method_map.get(str(discovery_method).lower(), str(discovery_method))
         logger.debug(f"Planet {planet_name_for_log}: Discovery Method - NASA (discoverymethod): {planet_raw_TAP_data.get('discoverymethod')}, NASA (disc_method): {planet_raw_TAP_data.get('disc_method')}, Selected: {discovery_method}")
 
         discovery_year = find_key_insensitive(planet_raw_TAP_data, "disc_year")
@@ -1034,11 +1096,24 @@ def _prepare_data_for_aggregated_reports(all_planets_report_data, output_dir):
         sy_dist_pc = planet_raw_TAP_data.get("sy_dist")
         if pd.notna(sy_dist_pc):
             try:
-                star_info["distance_ly"] = f"{float(str(sy_dist_pc)) * 3.26156:.2f}"
+                _dist_pc = float(str(sy_dist_pc).replace(",", "."))
+                if not math.isfinite(_dist_pc) or _dist_pc < 0:
+                    raise ValueError("invalid distance")
+                star_info["distance_ly"] = f"{_dist_pc * 3.26156:.2f}"
             except (ValueError, TypeError):
                 star_info["distance_ly"] = "N/A"
         else:
             star_info["distance_ly"] = "N/A"
+
+        _mass_for_display = planet_raw_TAP_data.get("pl_masse")
+        if not pd.notna(_mass_for_display):
+            try:
+                _bmassj_float = float(str(planet_raw_TAP_data.get("pl_bmassj")).replace(",", "."))
+                _mass_for_display = (_bmassj_float * 317.83
+                                     if math.isfinite(_bmassj_float)
+                                     and _bmassj_float > 0 else None)
+            except (TypeError, ValueError):
+                _mass_for_display = None
 
         # Prepare final data for template
         data_for_template = {
@@ -1048,10 +1123,7 @@ def _prepare_data_for_aggregated_reports(all_planets_report_data, output_dir):
             "distance_light_years": distance_ly_str,
             "equilibrium_temp_k": format_float_field(planet_raw_TAP_data.get("pl_eqt"), ".0f"),
             "planet_radius_earth": format_float_field(planet_raw_TAP_data.get("pl_rade")),
-            "planet_mass_earth": format_float_field(
-                planet_raw_TAP_data.get("pl_masse") if pd.notna(planet_raw_TAP_data.get("pl_masse"))
-                else (float(planet_raw_TAP_data.get("pl_bmassj")) * 317.83  # M_Jup -> M_Earth
-                      if pd.notna(planet_raw_TAP_data.get("pl_bmassj")) else None), ".2f"),
+            "planet_mass_earth": format_float_field(_mass_for_display, ".2f"),
             "planet_density_gcm3": format_float_field(planet_raw_TAP_data.get("pl_dens")),
             "surface_gravity_g": surface_gravity_value_str,
             "orbital_period_days": format_float_field(planet_raw_TAP_data.get("pl_orbper")),

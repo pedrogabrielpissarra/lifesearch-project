@@ -981,7 +981,9 @@ def planets_autocomplete():
         #  Use 'P_NAME' instead 'pl_name'
         if 'P_NAME' in hwc_df.columns:
             #  Filter and select column 'P_NAME'
-            mask = hwc_df['P_NAME'].astype(str).str.lower().str.contains(term, na=False)
+            # Literal search: planet names contain regex characters
+            # (PSR B1257+12, BD+20 594) that must not act as a pattern.
+            mask = hwc_df['P_NAME'].astype(str).str.lower().str.contains(term, na=False, regex=False)
             matched_names = hwc_df.loc[mask, 'P_NAME'].unique()
 
             suggestions = [{'value': name} for name in matched_names]

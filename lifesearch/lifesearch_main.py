@@ -11,6 +11,22 @@ INSUFFICIENT_DATA_TEXT = "Not enough data to calculate"
 from lifesearch.astrobiology import calculate_abi
 
 
+def _finite_float(value):
+    """Finite float for a physical quantity, else None.
+
+    Catalogs encode missing data as None/NaN, and bizarre entries can
+    carry zero, negative or infinite mass/radius/temperature.  Those are
+    not measurements and must become "not enough data", not a score.
+    """
+    if value is None or isinstance(value, bool):
+        return None
+    try:
+        number = float(str(value).strip().replace(",", "."))
+    except (TypeError, ValueError):
+        return None
+    return number if math.isfinite(number) else None
+
+
 # --- Helper Functions ---
 def get_color_for_percentage(value, high_is_good=True):
     """Determines a hex color code based on a percentage value.
@@ -22,12 +38,9 @@ def get_color_for_percentage(value, high_is_good=True):
     Returns:
         str: Hex color code string. Grey for N/A or invalid values.
     """
-    if pd.isna(value) or value is None:
+    value = _finite_float(value)
+    if value is None:
         return "#757575"  # Grey for N/A
-    try:
-        value = float(value)
-    except (ValueError, TypeError):  # pragma: no cover
-        return "#757575"  # pragma: no cover
 
     if high_is_good:
         if value >= 80:
@@ -55,13 +68,12 @@ def get_color_for_percentage(value, high_is_good=True):
 
 def format_value(value, precision=2, default_na="N/A"):
     """Helper to format numerical values or return N/A."""
-    if pd.isna(value) or value is None:
+    number = _finite_float(value)
+    if number is None:
+        if value is not None and not (isinstance(value, float) and value != value):
+            logger.debug(f"format_value: Could not convert {value} to float.")
         return default_na
-    try:
-        return f"{float(value):.{precision}f}"
-    except (ValueError, TypeError):
-        logger.debug(f"format_value: Could not convert {value} to float.")
-        return default_na
+    return f"{number:.{precision}f}"
 
 
 def calculate_travel_times(distance_ly):
@@ -80,7 +92,8 @@ def calculate_travel_times(distance_ly):
         "scenario_2_label": "20% speed of light", "scenario_2_time": "N/A",
         "scenario_3_label": "Near light speed (0.9999c)", "scenario_3_time": "N/A"
     }
-    if pd.isna(distance_ly) or not isinstance(distance_ly, (int, float)) or distance_ly <= 0:
+    distance_ly = _finite_float(distance_ly)
+    if distance_ly is None or distance_ly <= 0:
         logger.debug("Travel times: Distance is N/A or invalid.")
         return travel_info
 
@@ -115,11 +128,7 @@ def classify_planet(mass_earth, radius_earth, temp_k):
         str: A string combining the mass class and temperature class.
     """
     # Edited/supposed values may arrive as strings; never crash on them.
-    def _coerce(value):
-        try:
-            return float(value)
-        except (TypeError, ValueError):
-            return None
+    _coerce = _finite_float
     mass_earth = _coerce(mass_earth)
     radius_earth = _coerce(radius_earth)
     temp_k = _coerce(temp_k)
@@ -141,8 +150,7 @@ def classify_planet(mass_earth, radius_earth, temp_k):
     elif mass_earth < 2: mass_class = "Terran"
     elif mass_earth < 10: mass_class = "Superterran"
     elif mass_earth < 50: mass_class = "Neptunian"
-    elif mass_earth < 5000: mass_class = "Jovian"
-    else: mass_class = "Unknown Mass Class"  # pragma: no cover
+    else: mass_class = "Jovian"  # includes extreme/super-Jovian masses
     logger.debug(f"Mass class: {mass_class}")
 
     if pd.isna(temp_k) or temp_k < 0:
@@ -161,7 +169,18 @@ def classify_planet(mass_earth, radius_earth, temp_k):
 
 
 # --- SEPHI Calculation  ---
-def calculate_sephi(planet_mass, planet_radius, orbital_period, stellar_mass, stellar_radius, stellar_teff, system_age, planet_density_val, planet_name_for_log):
+def calculate_sephi(*args, **kwargs):
+    """SEPHI with a numerical guard: extreme (but finite) inputs from
+    bizarre catalog entries must yield "not enough data", not crash the
+    report with OverflowError/ZeroDivisionError."""
+    try:
+        return _calculate_sephi_impl(*args, **kwargs)
+    except (OverflowError, ZeroDivisionError, ValueError) as exc:
+        logger.warning("SEPHI calculation skipped due to numerical error: %s", exc)
+        return None, None, None, None, None
+
+
+def _calculate_sephi_impl(planet_mass, planet_radius, orbital_period, stellar_mass, stellar_radius, stellar_teff, system_age, planet_density_val, planet_name_for_log):
     """Calculates the Standard Exoplanet Habitability Index (SEPHI) and its components.
 
     SEPHI is based on four components (L1-L4) representing factors like
@@ -186,16 +205,14 @@ def calculate_sephi(planet_mass, planet_radius, orbital_period, stellar_mass, st
     logger.debug(f"Calculating SEPHI for {planet_name_for_log} with inputs: pm={planet_mass}, pr={planet_radius}, po={orbital_period}, sm={stellar_mass}, sr={stellar_radius}, st={stellar_teff}, sa={system_age}, pdens={planet_density_val}")
     params_to_check = [planet_mass, planet_radius, orbital_period, stellar_mass, stellar_radius, stellar_teff, system_age]
     param_names = ["pl_masse", "pl_rade", "pl_orbper", "st_mass", "st_rad", "st_teff", "st_age"]
-    converted_params = {}
-    for name, p_val in zip(param_names, params_to_check):
-        if isinstance(p_val, str) and p_val.strip() == "": converted_params[name] = None
-        else:
-            try: converted_params[name] = float(p_val) if p_val is not None and not pd.isna(p_val) else None
-            except ValueError: converted_params[name] = None  # pragma: no cover
+    converted_params = {name: _finite_float(p_val)
+                        for name, p_val in zip(param_names, params_to_check)}
 
     pm, pr, po, sm, sr, st, sa = (converted_params["pl_masse"], converted_params["pl_rade"], converted_params["pl_orbper"],
                                   converted_params["st_mass"], converted_params["st_rad"], converted_params["st_teff"], converted_params["st_age"])
-    pdens = float(planet_density_val) if planet_density_val is not None and not pd.isna(planet_density_val) else None
+    pdens = _finite_float(planet_density_val)
+    if pdens is not None and pdens <= 0:
+        pdens = None
     logger.debug(f"SEPHI Converted Params: pm={pm}, pr={pr}, po={po}, sm={sm}, sr={sr}, st={st}, sa={sa}, pdens={pdens}")
 
     if any(p is None for p in [pm, pr, po, sm, sr, st, sa]):
@@ -276,6 +293,9 @@ def calculate_sephi(planet_mass, planet_radius, orbital_period, stellar_mass, st
     L4 = 1.0 if M_n_val >= 1.0 else math.exp(-0.5 * ((M_n_val - mu_4) / sigma_4) ** 2)
 
     sephi_val = (L1 * L2 * L3 * L4) ** (1 / 4) if L1 * L2 * L3 * L4 > 0 else 0.0
+    if not all(math.isfinite(v) for v in (sephi_val, L1, L2, L3, L4)):
+        logger.warning(f"SEPHI calculation skipped for {planet_name_for_log} due to non-finite result.")
+        return None, None, None, None, None
     logger.info(f"SEPHI for {planet_name_for_log}: {sephi_val * 100:.2f} (L1:{L1 * 100:.1f}, L2:{L2 * 100:.1f}, L3:{L3 * 100:.1f}, L4:{L4 * 100:.1f})")
     return sephi_val * 100, L1 * 100, L2 * 100, L3 * 100, L4 * 100
 
@@ -324,9 +344,9 @@ def calculate_esi_score(planet_data, weights):
         planet_val = planet_data.get(param_key)
         earth_val = earth_params.get(param_key)
 
-        if pd.notna(planet_val) and pd.notna(earth_val) and earth_val != 0:
+        planet_val_fl = _finite_float(planet_val)
+        if planet_val_fl is not None and planet_val_fl > 0:
             try:
-                planet_val_fl = float(planet_val)
                 earth_val_fl = float(earth_val)
 
                 # Calculate similarity component
@@ -377,9 +397,9 @@ def calculate_sph_score(planet_data, weights):
     logger.debug(f"Calculating SPH for planet: {planet_data.get('pl_name', 'Unknown')}")
     temp_k = planet_data.get("pl_eqt")
     score = 0.0
-    if pd.notna(temp_k):
+    temp_k_fl = _finite_float(temp_k)
+    if temp_k_fl is not None and temp_k_fl > 0:
         try:
-            temp_k_fl = float(temp_k)
             logger.debug(f"SPH temp_k_fl: {temp_k_fl}")
             if 273.15 <= temp_k_fl <= 323.15:
                 mid_optimal = (273.15 + 323.15) / 2
@@ -424,7 +444,10 @@ def calculate_phi_score(planet_data, phi_weights):
     }
 
     # Assess factors based on available data
-    if "Terran" in planet_data.get("classification", "") or "Superterran" in planet_data.get("classification", ""):
+    _classification_text = planet_data.get("classification", "")
+    if not isinstance(_classification_text, str):
+        _classification_text = ""
+    if "Terran" in _classification_text or "Superterran" in _classification_text:
         factors_present_scores["Solid Surface"] = 0.8
         logger.debug("Solid Surface detected: score 0.8")
 
@@ -440,9 +463,9 @@ def calculate_phi_score(planet_data, phi_weights):
             logger.warning(f"st_age could not be converted to float for Stable Energy: {st_age}. Error: {e}")
 
     pl_orbeccen = planet_data.get("pl_orbeccen")
-    if pd.notna(pl_orbeccen):
+    pl_orbeccen_float = _finite_float(pl_orbeccen)
+    if pl_orbeccen_float is not None and pl_orbeccen_float >= 0:
         try:
-            pl_orbeccen_float = float(pl_orbeccen.strip()) if isinstance(pl_orbeccen, str) else float(pl_orbeccen)
             if pl_orbeccen_float < 0.2:
                 factors_present_scores["Stable Orbit"] = 0.9
                 logger.debug("Stable Orbit detected: score 0.9")
@@ -476,11 +499,14 @@ def calculate_phi_score(planet_data, phi_weights):
 
     # No assessable input at all (unknown classification, no star type/age,
     # no eccentricity) means "not enough data", not a genuine PHI of 0.
-    _classification = str(planet_data.get("classification", "") or "").strip()
+    _classification = _classification_text.strip()
+    _mass_class = _classification.split("|")[0].strip().lower()
+    _age_float = _finite_float(st_age)
     _assessable = (
-        (_classification and _classification.lower() not in ("unknown", "n/a"))
-        or (isinstance(st_spectype, str) and st_spectype.strip() and pd.notna(st_age))
-        or pd.notna(pl_orbeccen)
+        (_mass_class and _mass_class not in ("unknown", "unknown mass class", "n/a"))
+        or (isinstance(st_spectype, str) and st_spectype.strip()
+            and _age_float is not None and _age_float >= 0)
+        or (pl_orbeccen_float is not None and pl_orbeccen_float >= 0)
     )
     if total_weight_sum == 0 or not _assessable:
         logger.warning("PHI cannot be calculated: insufficient data or zero weights.")
@@ -519,29 +545,35 @@ def calculate_detailed_habitability_scores(planet_data_dict, hz_data_tuple, weig
     scores = {}
 
     def to_float_or_none(val):
-        if pd.isna(val) or val is None: return None
-        try: return float(val)
-        except (ValueError, TypeError):  # pragma: no cover
-            logger.debug(f"Detailed scores: Could not convert {val} to float.")  # pragma: no cover
-            return None  # pragma: no cover
+        return _finite_float(val)
 
-    radius = to_float_or_none(planet_data_dict.get("pl_rade"))
-    mass = to_float_or_none(planet_data_dict.get("pl_masse"))
-    density = to_float_or_none(planet_data_dict.get("pl_dens"))
-    temp_eq = to_float_or_none(planet_data_dict.get("pl_eqt"))
+    def positive_or_none(val):
+        number = _finite_float(val)
+        return number if number is not None and number > 0 else None
+
+    radius = positive_or_none(planet_data_dict.get("pl_rade"))
+    mass = positive_or_none(planet_data_dict.get("pl_masse"))
+    density = positive_or_none(planet_data_dict.get("pl_dens"))
+    temp_eq = positive_or_none(planet_data_dict.get("pl_eqt"))
     classification = planet_data_dict.get("classification", "Unknown")
+    if not isinstance(classification, str):
+        classification = "Unknown"
     # Exact mass class ("Terran | Mesoplanet..." -> "Terran"); substring checks
     # would wrongly match "Terran" inside "Superterran"/"Subterran".
     mass_class = str(classification).split("|")[0].strip()
     is_terran = mass_class == "Terran"
     is_superterran = mass_class == "Superterran"
     is_subterran = mass_class in ("Subterran", "Mini-Terran")
-    orbit_dist_au = to_float_or_none(planet_data_dict.get("pl_orbsmax"))
+    orbit_dist_au = positive_or_none(planet_data_dict.get("pl_orbsmax"))
     st_lum_log = to_float_or_none(planet_data_dict.get("st_lum"))
     st_spectype = planet_data_dict.get("st_spectype", "")
     st_age_gyr = to_float_or_none(planet_data_dict.get("st_age"))
+    if st_age_gyr is not None and st_age_gyr <= 0:
+        st_age_gyr = None
     st_met_dex = to_float_or_none(planet_data_dict.get("st_met"))
     pl_orbeccen_val = to_float_or_none(planet_data_dict.get("pl_orbeccen"))
+    if pl_orbeccen_val is not None and pl_orbeccen_val < 0:
+        pl_orbeccen_val = None
     logger.debug(f"Detailed scores inputs: r={radius}, m={mass}, d={density}, T={temp_eq}, class={classification}, orb_dist={orbit_dist_au}, lum={st_lum_log}, spec={st_spectype}, age={st_age_gyr}, met={st_met_dex}, ecc={pl_orbeccen_val}")
 
     score_val = None
@@ -587,7 +619,7 @@ def calculate_detailed_habitability_scores(planet_data_dict, hz_data_tuple, weig
 
     hz_score = None
     if hz_data_tuple and len(hz_data_tuple) == 5 and orbit_dist_au is not None:
-        ohz_in, chz_in, chz_out, ohz_out, _ = map(to_float_or_none, hz_data_tuple)
+        ohz_in, chz_in, chz_out, ohz_out, _ = map(positive_or_none, hz_data_tuple)
         if all(v is not None for v in [ohz_in, chz_in, chz_out, ohz_out]):
             if chz_in <= orbit_dist_au <= chz_out: hz_score = 95
             elif ohz_in <= orbit_dist_au < chz_in or chz_out < orbit_dist_au <= ohz_out: hz_score = 65  # pragma: no cover
