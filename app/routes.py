@@ -447,7 +447,7 @@ def configure():
                 elif isinstance(esi_data, (float, int)):
                     esi_val = esi_data
                 else:
-                    esi_val = 0.0
+                    esi_val = None
 
                 phi_data = scores.get("PHI")
                 if isinstance(phi_data, tuple):
@@ -455,7 +455,7 @@ def configure():
                 elif isinstance(phi_data, (float, int)):
                     phi_val = phi_data
                 else:
-                    phi_val = 0.0
+                    phi_val = None
 
                 reference_planet = {
                     "name": planet_data.get("pl_name", normalized_planet_name),
@@ -627,7 +627,7 @@ def get_planet_reference_values():
             elif isinstance(esi_data_api, (float, int)):
                 esi_val_api = esi_data_api
             else:
-                esi_val_api = 0.0
+                esi_val_api = None
 
             phi_data_api = scores.get("PHI")
             if isinstance(phi_data_api, tuple):
@@ -635,7 +635,7 @@ def get_planet_reference_values():
             elif isinstance(phi_data_api, (float, int)):
                 phi_val_api = phi_data_api
             else:
-                phi_val_api = 0.0
+                phi_val_api = None
 
             reference_planet = {
                 "name": planet_data.get("pl_name", normalized_planet_name),
@@ -1065,55 +1065,79 @@ def save_planet_weights():
     Returns:
         flask.Response: JSON response indicating the status of the operation.
     """
-    data = request.json
-    use_individual_weights = data.get('use_individual_weights', False)
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({'status': 'error', 'message': 'JSON object expected'}), 400
+    use_individual_weights = bool(data.get('use_individual_weights', False))
     planet_weights = data.get('planet_weights', {})
+    if not isinstance(planet_weights, dict):
+        return jsonify({'status': 'error', 'message': 'planet_weights must be an object'}), 400
 
     logger.info(f"API save-planet-weights - Raw input: {data}")
 
-    normalized_planet_weights = {}
-    for planet_name, weights in planet_weights.items():
-        normalized_name = normalize_name(planet_name)
-        normalized_planet_weights[normalized_name] = weights
-        logger.info(f"API save-planet-weights - Normalized '{planet_name}' to '{normalized_name}'")
-
-    logger.info(f"API save-planet-weights - Normalized planet_weights: {normalized_planet_weights}")
-
-    initial_hab_weights = session.get('initial_hab_weights', {})
-    initial_phi_weights = session.get('initial_phi_weights', {})
-
-    filtered_planet_weights = {}
-    for planet_name, weights in normalized_planet_weights.items():
-        hab_weights = weights.get('habitability', {})
-        phi_weights = weights.get('phi', {})
-        filtered_hab = {}
-        filtered_phi = {}
-        for key, value in hab_weights.items():
-            if not math.isclose(value, initial_hab_weights.get(planet_name, {}).get(key, 0.0), rel_tol=1e-9):
-                filtered_hab[key] = value
-        for key, value in phi_weights.items():
-            if not math.isclose(value, initial_phi_weights.get(planet_name, {}).get(key, 0.0), rel_tol=1e-9):
-                filtered_phi[key] = value
-        if filtered_hab or filtered_phi:
-            filtered_planet_weights[planet_name] = {}
-            if filtered_hab:
-                filtered_planet_weights[planet_name]['habitability'] = filtered_hab
-            if filtered_phi:
-                filtered_planet_weights[planet_name]['phi'] = filtered_phi
-
-    if use_individual_weights and filtered_planet_weights:
-        existing_weights = session.get('planet_weights', {})
-        existing_weights.update(filtered_planet_weights)
-        session['planet_weights'] = existing_weights
-        session['use_individual_weights'] = True
-        session.modified = True
-        logger.info(f"API save-planet-weights - Saved to session: planet_weights={session['planet_weights']}")
-        logger.info(f"API save-planet-weights - Session keys after save: {list(session.keys())}")
-    else:
+    if not use_individual_weights:
         session.pop('planet_weights', None)
         session['use_individual_weights'] = False
+        session.modified = True
+        return jsonify({'status': 'success', 'saved_weights': {}})
 
-    return jsonify({'status': 'success', 'saved_weights': filtered_planet_weights})
+    # Sliders show the effective weights (saved individual, else global).
+    # Persist exactly what was shown, dropping only entries equal to the
+    # global weight they would merge over anyway. Filtering against the
+    # old "initial" similarity values made untouched sliders silently
+    # revert to the defaults in the reports.
+    global_hab = get_effective_weights(
+        "habitability_weights",
+        dict(current_app.config.get("DEFAULT_HABITABILITY_WEIGHTS", DEFAULT_HABITABILITY_WEIGHTS)))
+    global_phi = get_effective_weights(
+        "phi_weights",
+        dict(current_app.config.get("DEFAULT_PHI_WEIGHTS", DEFAULT_PHI_WEIGHTS)))
+
+    def _sanitize(raw, defaults, global_weights, max_value):
+        clean = {}
+        if not isinstance(raw, dict):
+            return clean
+        for key, value in raw.items():
+            if key not in defaults or isinstance(value, bool):
+                continue
+            try:
+                number = float(str(value).replace(",", "."))
+            except (TypeError, ValueError):
+                continue  # empty/invalid field: ignore, do not crash
+            if not math.isfinite(number):
+                continue
+            number = max(0.0, min(number, max_value))
+            if not math.isclose(number, global_weights.get(key, defaults[key]),
+                                 rel_tol=1e-9, abs_tol=1e-12):
+                clean[key] = number
+        return clean
+
+    existing_weights = session.get('planet_weights', {})
+    if not isinstance(existing_weights, dict):
+        existing_weights = {}
+    for planet_name, weights in planet_weights.items():
+        normalized_name = normalize_name(planet_name)
+        if not isinstance(weights, dict):
+            continue
+        entry = {}
+        hab = _sanitize(weights.get('habitability'), DEFAULT_HABITABILITY_WEIGHTS, global_hab, 1.0)
+        phi = _sanitize(weights.get('phi'), DEFAULT_PHI_WEIGHTS, global_phi, 0.25)
+        if hab:
+            entry['habitability'] = hab
+        if phi:
+            entry['phi'] = phi
+        if entry:
+            existing_weights[normalized_name] = entry
+        else:
+            # Resetting one planet to the global weights clears only that
+            # planet, not every other planet's saved weights.
+            existing_weights.pop(normalized_name, None)
+
+    session['planet_weights'] = existing_weights
+    session['use_individual_weights'] = bool(existing_weights)
+    session.modified = True
+    logger.info(f"API save-planet-weights - Saved to session: planet_weights={existing_weights}")
+    return jsonify({'status': 'success', 'saved_weights': existing_weights})
 
 
 @routes_bp.route('/api/debug-session', methods=['GET'])
