@@ -75,7 +75,7 @@ It integrates NASA Exoplanet Archive data with the HWC, HZGallery and ExoAtmosph
 
 ## Try it online or run it locally
 
-**Just want to try LifeSearch without installing anything?** A hosted demo runs on Render's free plan, deployed from this repository via `render.yaml`. Open [lifesearch-8a20.onrender.com](https://lifesearch-8a20.onrender.com/) in your browser and start searching planets right away — no Python, no setup. Note that free instances sleep after a period of inactivity, so the first visit may take 30–60 seconds to wake up.
+**Just want to try LifeSearch without installing anything?** A hosted demo runs on Render's free plan, deployed from this repository via `render.yaml`. Open [lifesearch-8a20.onrender.com](https://lifesearch-8a20.onrender.com/) in your browser and start searching planets right away, with no Python and no setup. Note that free instances sleep after a period of inactivity, so the first visit may take 30–60 seconds to wake up.
 
 **Prefer to run it yourself?** You need Python 3.10+ (3.12 recommended). From the project root:
 
@@ -101,7 +101,7 @@ Environment variables (all optional for local development):
 | `LIFESEARCH_CATALOG_TTL_HOURS` | Hours between automatic catalog update checks | `168` (7 days) |
 | `LIFESEARCH_CHART_DPI` | Resolution (dpi) of the PNG charts in generated reports; raise it (e.g. `200` or `300`) for larger/print-quality charts, lower it for faster, smaller reports | `120` |
 
-Report charts are rendered at `LIFESEARCH_CHART_DPI` (default `120`, down from the previous fixed `150`, so reports generate faster and the PNGs are smaller while staying crisp on screen). If you want bigger charts — for print, slides, or zooming in — set `LIFESEARCH_CHART_DPI=200` (or `300`) before starting the app; only the PNG resolution changes, never the chart data or calculations. The ESI histogram's catalog distribution is precomputed once and cached until `hwc.csv` changes, instead of re-reading and re-binning the catalog for every report.
+Report charts are rendered at `LIFESEARCH_CHART_DPI` (default `120`, down from the previous fixed `150`, so reports generate faster and the PNGs are smaller while staying crisp on screen). If you want bigger charts (for print, slides, or zooming in), set `LIFESEARCH_CHART_DPI=200` (or `300`) before starting the app; only the PNG resolution changes, never the chart data or calculations. The ESI histogram's catalog distribution is precomputed once and cached until `hwc.csv` changes, instead of re-reading and re-binning the catalog for every report.
 
 The bundled Habitable Worlds Catalog (`lifesearch/data/hwc.csv`) and HZGallery (`lifesearch/data/table-hzgallery.csv`) snapshots refresh themselves: on startup, a background thread re-downloads them from upstream (PHL @ UPR Arecibo and hzgallery.org) when the last check is older than `LIFESEARCH_CATALOG_TTL_HOURS`. A download is only accepted after validation (expected columns, plausible planet count, no drastic shrink), replacement is atomic with the previous file kept as `.bak`, and any failure keeps the bundled snapshot as fallback, so startup never blocks on the network. To update on demand, run `python -m lifesearch.catalog_update --force`.
 
