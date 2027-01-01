@@ -265,7 +265,7 @@ document.getElementById('search-planets-btn').addEventListener('click', async fu
         if (!response.ok) {
             let errorMsg = `HTTP error! status: ${response.status}`;
             try {
-                const errorData = await response.json();
+                const errorData = await response.clone().json();
                 errorMsg += `, message: ${errorData.error || JSON.stringify(errorData)}`;
             } catch (e) {
                 errorMsg += `, response body: ${await response.text()}`;
