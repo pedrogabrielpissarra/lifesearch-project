@@ -67,7 +67,7 @@ def _spectral_class(planet_data):
         if letter in "OBAFGKM":
             return letter
     teff = _num(planet_data.get("st_teff"))
-    if teff is None:
+    if teff is None or teff <= 0:
         return None
     for limit, letter in ((30000, "O"), (10000, "B"), (7500, "A"),
                           (6000, "F"), (5200, "G"), (3700, "K")):
@@ -89,6 +89,8 @@ def _estimate_liquid_water(data):
         return None, "needs equilibrium temperature or insolation"
     score = 100.0 - abs(temp - 275.0) * 0.45
     density = _num(data.get("pl_dens"))
+    if density is not None and density <= 0:
+        density = None
     if density is not None:
         if 3.0 <= density <= 8.0:
             score += 5.0          # rocky body: surface water can pool
@@ -104,8 +106,14 @@ def _estimate_magnetic_activity(data):
     """High score = calm star (low flare risk for the planet)."""
     spectral = _spectral_class(data)
     age = _num(data.get("st_age"))
+    if age is not None and age <= 0:
+        age = None  # zero/negative age is a missing-data sentinel
     rotp = _num(data.get("st_rotp"))
+    if rotp is not None and rotp <= 0:
+        rotp = None
     vsin = _num(data.get("st_vsin"))
+    if vsin is not None and vsin < 0:
+        vsin = None
     if spectral is None and age is None and rotp is None and vsin is None:
         return None, "needs spectral type/Teff, age or stellar rotation"
     score = {"K": 90.0, "G": 85.0, "F": 65.0, "M": 55.0,
@@ -133,7 +141,7 @@ def _estimate_magnetic_activity(data):
         else:
             score += 5.0
         basis.append(f"rotation {rotp:.1f} d")
-    elif vsin is not None:
+    elif vsin is not None and vsin >= 0:
         if vsin > 10:
             score -= 25.0
         elif vsin > 5:
@@ -194,7 +202,7 @@ def _estimate_tidal_locking(data):
 
 def _estimate_evolutionary_time(data):
     age = _num(data.get("st_age"))
-    if age is None or age < 0:
+    if age is None or age <= 0:
         return None, "needs system age"
     # Earth took ~4 Gyr to reach complex life; young systems score less,
     # never zero.
