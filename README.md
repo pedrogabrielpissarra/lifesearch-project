@@ -1,7 +1,7 @@
 # LifeSearch Web Application
 
 LifeSearch Web is a Flask-based application for analyzing exoplanet habitability.  
-It integrates NASA Exoplanet Archive data with the HWC and HZGallery catalogs, and generates detailed reports with visualizations.
+It integrates NASA Exoplanet Archive data with the HWC, HZGallery and ExoAtmospheres (IAC) catalogs, and generates detailed reports with visualizations.
 
 ## Project Structure
 
@@ -214,7 +214,7 @@ You can input custom values for planets using the **Parameters** field.
 ### 5. Click **Search Planets**
 The system will:
 - Fetch data from the NASA Exoplanet Archive (with local caching in `lifesearch/cache`)  
-- Merge it with the HWC (`hwc.csv`) and HZGallery (`table-hzgallery.csv`) catalogs  
+- Merge it with the HWC (`hwc.csv`), HZGallery (`table-hzgallery.csv`) and ExoAtmospheres (`exoatmospheres.csv`, molecular detections) catalogs  
 - Apply your weight configuration  
 - Generate detailed reports with charts and metrics  
 

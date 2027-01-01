@@ -1,6 +1,6 @@
-# LifeSearch (Gaia Arkadia) Formulas
+# LifeSearch Formulas
 
-This document lists the primary mathematical formulas used in the LifeSearch (Gaia Arkadia) program to evaluate exoplanet habitability. The formulas are based on data from the NASA Exoplanet Archive, HWC (`hwc.csv`), and HZGallery (`table-hzgallery.csv`). Each formula is presented in LaTeX, followed by an explanation of its function and application in habitability analysis.
+This document lists the primary mathematical formulas used in the LifeSearch program to evaluate exoplanet habitability. The formulas are based on data from the NASA Exoplanet Archive, HWC (`hwc.csv`), HZGallery (`table-hzgallery.csv`), and ExoAtmospheres (`exoatmospheres.csv`). Each formula is presented in LaTeX, followed by an explanation of its function and application in habitability analysis.
 
 ## 1. Earth Similarity Index (ESI)
 
@@ -413,11 +413,11 @@ When an input required by a score is absent, ESI, SPH, PHI, SEPHI and the detail
 The ABI is a **separate, opt-in layer** displayed next to ESI, SPH, PHI and
 SEPHI. It never feeds back into those indices. It is the plain mean of the
 factors the user left enabled ("include in calculation") that have a score,
-and always carries a coverage badge, e.g. "ABI 72.00% (based on 5 of 7
+and always carries a coverage badge, e.g. "ABI 72.00% (based on 5 of 8
 factors)". With no enabled factor it shows "Not enough data to calculate".
 
-Each factor has a visible state: **measured** (reserved for a future
-measured-data source such as ExoAtmospheres detections), **estimated**
+Each factor has a visible state: **measured** (ExoAtmospheres molecular
+detections, see below), **estimated**
 (simple documented model below, always labelled "estimated", never presented
 as a measurement), **assumed by user** (a score the user supposed, 0-100,
 replacing the estimate or filling a gap) or **no data**. A factor with no
@@ -445,11 +445,17 @@ From escape velocity relative to Earth, v = sqrt(pl_masse / pl_rade):
 score = 45 + 45 * min(v, 1.5) / 1.5, minus a thermal-escape penalty of
 min(40, (Teq - 300) / 10) when Teq > 300 K. Needs mass and radius.
 
-### Life Compounds / CHNOPS (estimated)
-Stellar metallicity as a proxy for heavy-element availability:
-score = 90 + 35 * [Fe/H] (`st_met`), clamped to 0-100. Solar metallicity
-scores 90; -1 dex scores 55. This does not change the PHI Life Compounds
-factor, which remains as documented in sections 2 and 14.
+### Life Compounds / CHNOPS (measured when available, else estimated)
+Measured: when the ExoAtmospheres snapshot
+(`lifesearch/data/exoatmospheres.csv`, from the IAC public CSV export) has
+detections for the planet, the score is 40 + 15 per detected CHNOPS-carrier
+molecule (H2O, CH4, CO2, CO, NH3, HCN, H2S, SO2, DMS, DMDS, O2, O3),
+clamped to 0-100, shown with the detected molecules and publication
+references. Otherwise estimated from stellar metallicity as a proxy for
+heavy-element availability: score = 90 + 35 * [Fe/H] (`st_met`), clamped to
+0-100. Solar metallicity scores 90; -1 dex scores 55. This does not change
+the PHI Life Compounds factor, which remains as documented in sections 2
+and 14.
 
 ### Tidal Locking, freedom from (estimated)
 High score = probably not tidally locked. Base by orbital period
@@ -465,3 +471,11 @@ young systems score less, never zero.
 ### Long-Term Stability (estimated)
 By host spectral class: K 100 (calm, tens of billions of years of fuel),
 G 90, F 70, M 60, A 40, B 20, O 10.
+
+### Chemical Disequilibrium, CH4 + CO2 (measured only)
+Methane and carbon dioxide detected together are a potential biosignature
+pair (chemical disequilibrium). From ExoAtmospheres detections only:
+100 when both CH4 and CO2 are detected, 50 when only one of them is, and
+no data (factor born disabled) when neither is recorded. There is no
+estimate for this factor; the user may suppose a score instead. Example:
+K2-18 b has CH4 and CO2 detections and scores 100 (measured).
