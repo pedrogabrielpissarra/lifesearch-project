@@ -155,3 +155,51 @@ def test_abi_in_individual_summary_and_combined_reports():
             assert "estimated" in html
             assert "Liquid Water Potential" in html
             assert "Tidal Locking" in html
+
+
+def test_abi_tab_reaches_interface_for_kepler22b_and_kepler452b(monkeypatch):
+    """Regression: the Astrobiology tab button existed but its pane was
+    never rendered, so the tab opened empty even though the API returned
+    planet.astrobiology with all factors."""
+    import copy
+
+    from app import create_app
+    import app.routes as routes
+
+    data = {
+        "Kepler-22 b": dict(pl_name="Kepler-22 b", hostname="Kepler-22",
+                            pl_rade=2.38, pl_masse=9.1, pl_dens=3.72,
+                            pl_eqt=262, pl_orbper=289.9, pl_orbsmax=0.849,
+                            pl_orbeccen=0.0, st_teff=5518, st_rad=0.979,
+                            st_mass=0.97, st_age=4.0, st_spectype="G5V",
+                            sy_dist=190.0),
+        "Kepler-452 b": dict(pl_name="Kepler-452 b", hostname="Kepler-452",
+                             pl_rade=1.63, pl_eqt=265, pl_orbper=384.8,
+                             pl_orbsmax=1.046, pl_orbeccen=0.0, st_teff=5757,
+                             st_rad=1.11, st_mass=1.037, st_age=6.0,
+                             st_spectype="G2V", sy_dist=430.0),
+    }
+    monkeypatch.setattr(routes, "fetch_exoplanet_data_api",
+                        lambda name: copy.deepcopy(data[name]))
+    app = create_app()
+    app.config.update(TESTING=True, WTF_CSRF_ENABLED=False,
+                      SECRET_KEY="test_secret")
+    with app.test_client() as client:
+        resp = client.post("/api/planets/parameters",
+                           json={"planet_names": list(data)})
+    assert resp.status_code == 200
+    planets = {p["pl_name"]: p for p in resp.json["planets"]}
+    for name in data:
+        abi = planets[name]["astrobiology"]
+        assert abi["score"] is not None
+        assert len(abi["factors"]) == 7
+        assert abi["enabled_count"] >= 1
+        assert "of 7 factors" in abi["display"]
+    # The card template must render the pane the tab button targets and
+    # actually call the field builder with the planet payload.
+    template = open(os.path.join(os.path.dirname(__file__), "..", "app",
+                                 "templates", "index.html"),
+                    encoding="utf-8").read()
+    assert 'data-bs-target="#astrobiology-${index}"' in template
+    assert 'id="astrobiology-${index}"' in template
+    assert "${createAstrobiologyFields(planet)}" in template
