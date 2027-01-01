@@ -181,6 +181,56 @@ def test_enrich_atmosphere_star_type_M():
     assert r["magnetic_activity_score"] == 40
 
 
+def test_summary_combined_nan_spectype_regression(tmp_output_dir, template_env):
+    """Regression: missing st_spectype arrives as float NaN (bool(NaN) is
+    True) and crashed summary/combined with
+    "'float' object has no attribute 'startswith'" (K2-18 b / WASP-39 b).
+    """
+    from lifesearch.lifesearch_main import process_planet_data
+
+    weights = {"habitability": {"Size": 1.0, "Density": 1.0,
+                                 "Habitable Zone": 1.0},
+               "phi": {"Solid Surface": 0.25, "Stable Energy": 0.25,
+                       "Life Compounds": 0.25, "Stable Orbit": 0.25}}
+    nan = float("nan")
+    planets = [
+        ("K2-18 b", dict(pl_name="K2-18 b", pl_rade=2.61, pl_masse=8.63,
+                         pl_dens=2.67, pl_eqt=255, pl_orbper=32.94,
+                         pl_orbsmax=0.159, pl_orbeccen=0.0, st_spectype=nan,
+                         st_age=nan, st_mass=0.495, st_rad=0.444,
+                         st_teff=3457, hostname="K2-18", sy_dist=38)),
+        ("WASP-39 b", dict(pl_name="WASP-39 b", pl_rade=14.3, pl_masse=89.0,
+                           pl_dens=0.18, pl_eqt=1116, pl_orbper=4.06,
+                           pl_orbsmax=0.048, pl_orbeccen=0.0,
+                           st_spectype=nan, st_age=9.0, st_mass=0.93,
+                           st_rad=0.895, st_teff=5400, hostname="WASP-39",
+                           sy_dist=215)),
+        ("Kepler-22 b", dict(pl_name="Kepler-22 b", pl_rade=2.1,
+                             pl_masse=9.1, pl_dens=5.0, pl_eqt=279,
+                             pl_orbper=289.9, pl_orbsmax=0.85,
+                             pl_orbeccen=0.0, st_spectype="G5V", st_age=7.0,
+                             st_mass=0.97, st_rad=1.1, st_teff=5518,
+                             hostname="Kepler-22", sy_dist=190)),
+    ]
+    # Unit level: NaN spectral type must not raise in any mass branch.
+    for _, data in planets[:2]:
+        result = reports.enrich_atmosphere_water_magnetic_moons(
+            data, "Superterran")
+        assert result["magnetic_activity_score"] == 80
+
+    processed = [process_planet_data(name, data, weights)
+                 for name, data in planets]
+    for generate, marker in (
+            (reports.generate_summary_report_html, "Summary: 3 planets"),
+            (reports.generate_combined_report_html, "Combined: 3 planets")):
+        path = generate(processed, template_env, tmp_output_dir)
+        with open(path, encoding="utf-8") as f:
+            content = f.read()
+        assert marker in content
+        assert "Report Error" not in content
+        assert "startswith" not in content
+
+
 def test_enrich_atmosphere_star_params_invalid_all_none(caplog):
     caplog.set_level("WARNING")
     # Force all stellar parameters to invalid values
