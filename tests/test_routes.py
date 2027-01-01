@@ -22,18 +22,34 @@ class TestRoutes:
         assert b"LifeSearch Web" in response.data
 
     def test_logo_and_favicon_are_referenced_and_served(self, client):
-        """The approved logo appears in the header and as the favicon."""
+        """The telescope emblem is the official logo: header, favicon, README."""
+        import io
+        from pathlib import Path
+
+        from PIL import Image
+
         response = client.get("/index")
         assert response.status_code == 200
         assert b'/static/logo-mark.png' in response.data
         assert b'rel="icon"' in response.data
         assert b'/static/favicon.png' in response.data
 
-        for filename in ("logo.png", "logo-mark.png", "favicon.png"):
+        readme = Path(__file__).resolve().parents[1].joinpath(
+            "README.md").read_text(encoding="utf-8")
+        assert 'src="app/static/logo-mark.png"' in readme
+        assert 'src="app/static/logo.png"' not in readme
+
+        for filename in ("logo-mark.png", "favicon.png"):
             asset = client.get(f"/static/{filename}")
             assert asset.status_code == 200
             assert asset.mimetype == "image/png"
             assert asset.data.startswith(b"\x89PNG\r\n\x1a\n")
+            # Transparent corners, opaque emblem in the middle.
+            image = Image.open(io.BytesIO(asset.data)).convert("RGBA")
+            alpha = image.getchannel("A")
+            assert alpha.getpixel((0, 0)) == 0
+            assert alpha.getpixel((image.width - 1, image.height - 1)) == 0
+            assert alpha.getpixel((image.width // 2, image.height // 2)) == 255
 
     def test_index_post_invalid(self, client):
         """POST in /index without planet names should return 200 and show error message"""
