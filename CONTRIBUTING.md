@@ -27,3 +27,13 @@ Use the GitHub Issues tab to report bugs or suggest features. Please include:
 ## Contact
 
 For major contributions or questions, open an issue or reach out on GitHub: [@pedrogabrielpissarra](https://github.com/pedrogabrielpissarra).
+
+## What we value in updates
+
+LifeSearch runs on the web, including on modest hosting and phones. Contributions should keep it light and fast:
+
+- Prefer simple, readable changes over heavy high-tech rewrites.
+- Charts and images must stay lightweight. The default chart DPI is modest on purpose; do not raise it or add heavy graphics that slow report generation.
+- New features should work in the browser without long waits, and degrade gracefully when a data source is slow or unavailable.
+- Keep the honest data labels: measured, estimated, assumed by user and no data must never be blurred.
+- Add or update tests for what you change, and keep the full suite green.
