@@ -248,3 +248,8 @@ You’ll be redirected to a results page with links to:
 - **Missing data:** scores that cannot be computed for lack of input data display **"Not enough data to calculate"** (grey) instead of a misleading 0%. Genuinely low scores remain numeric.
 - **Planet comparison:** searching 4–5 planets produces individual, summary and combined reports side by side (verified end to end with Earth, Kepler-22 b, LHS 1140 b, Jupiter and Kepler-186 f).
 - **Tests:** the suite currently has **213 tests**, including golden tests (`tests/test_golden_planets.py`) pinning hand-checked ESI/SPH/PHI/SEPHI values for Earth, Kepler-22b, LHS 1140 b and Jupiter, and `tests/test_insufficient_data.py` for the missing-data behaviour. Run them with `python -m pytest -q`.
+
+
+## Author
+
+Pedro Gabriel Pissarra writes about astronomy and cosmic signals on [Medium](https://medium.com/@pedro.pissarra).
