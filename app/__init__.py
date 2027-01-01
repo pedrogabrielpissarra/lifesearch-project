@@ -69,7 +69,13 @@ def create_app():
     app = Flask(__name__, template_folder="templates", static_folder="static")
 
     # Configuration
-    app.config["SECRET_KEY"] = os.environ.get("FLASK_SECRET_KEY", "dev_secret_key_for_lifesearch")
+    secret_key = os.environ.get("FLASK_SECRET_KEY") or os.environ.get("SECRET_KEY")
+    if not secret_key:
+        if os.environ.get("RENDER"):
+            raise RuntimeError("FLASK_SECRET_KEY environment variable must be set in production")
+        secret_key = "dev_secret_key_for_lifesearch"
+        logger.warning("FLASK_SECRET_KEY not set; using development secret key")
+    app.config["SECRET_KEY"] = secret_key
     app.config["RESULTS_DIR"] = _prepare_directory(
         "LIFESEARCH_RESULTS_DIR", "lifesearch_results", description="results"
     )

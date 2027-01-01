@@ -90,6 +90,113 @@ def normalize_name(name):
     return ''.join(c for c in name.lower() if c.isalnum())
 
 
+# --- USER PARAMETER OVERRIDES (editable fields before the reports) ---
+# Numeric fields a user may suppose/edit in the interface. Values for these
+# must end up as floats (or None when cleared); anything else is ignored
+# instead of crashing the calculations downstream.
+NUMERIC_OVERRIDE_FIELDS = {
+    "pl_orbper", "pl_orbsmax", "pl_orbeccen", "pl_orbincl",
+    "pl_rade", "pl_masse", "pl_bmassj", "pl_dens", "pl_eqt",
+    "st_teff", "st_rad", "st_mass", "st_age", "st_met", "st_lum", "sy_dist",
+}
+
+EARTH_DENSITY_G_CM3 = 5.51
+JUPITER_MASS_EARTH = 317.83
+
+
+def _parse_override_value(raw):
+    """Parse one override value: '' -> None (cleared), '5,6' -> 5.6."""
+    text = str(raw).strip()
+    if text == "":
+        return None
+    try:
+        return float(text)
+    except ValueError:
+        pass
+    # Decimal comma (e.g. pt-BR keyboards): "5,6" means 5.6.
+    if "," in text and "." not in text:
+        try:
+            return float(text.replace(",", "."))
+        except ValueError:
+            pass
+    return text
+
+
+def parse_parameter_overrides(text):
+    """Parse 'Planet: param=value; param2=value2' lines into a dict.
+
+    Returns {normalized_planet_name: {param: value}}. Empty values become
+    None (the user cleared the field); decimal commas are accepted.
+    """
+    overrides = {}
+    if not text:
+        return overrides
+    for line in str(text).strip().split("\n"):
+        if ":" not in line:
+            continue
+        planet_part, params_part = line.split(":", 1)
+        planet_key = normalize_name(planet_part.strip())
+        if not planet_key:
+            continue
+        entry = overrides.setdefault(planet_key, {})
+        for param_entry in params_part.strip().split(";"):
+            if "=" not in param_entry:
+                continue
+            key, value = param_entry.split("=", 1)
+            entry[key.strip()] = _parse_override_value(value)
+    return overrides
+
+
+def _as_positive_float(value):
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return None
+    return number if number > 0 else None
+
+
+def derive_density_g_cm3(mass_earth, radius_earth):
+    """Density from mass/radius in Earth units, or None if not derivable."""
+    mass = _as_positive_float(mass_earth)
+    radius = _as_positive_float(radius_earth)
+    if mass is None or radius is None:
+        return None
+    return EARTH_DENSITY_G_CM3 * mass / radius ** 3
+
+
+def apply_parameter_overrides(combined_data, overrides):
+    """Apply user-edited values on top of the merged catalog data.
+
+    Applied AFTER merge_data_sources so a supposed/edited value always wins
+    over NASA/HWC/HZGallery, and clearing a field (None) is respected
+    instead of being silently refilled by a catalog. Derived fields are
+    kept consistent: editing mass or radius recomputes density (unless the
+    user also edited density explicitly) and syncs pl_bmassj with pl_masse.
+    Non-numeric values for numeric fields are ignored, never stored.
+    """
+    data = dict(combined_data or {})
+    if not overrides:
+        return data
+    applied = {}
+    for key, value in overrides.items():
+        if key in NUMERIC_OVERRIDE_FIELDS and value is not None \
+                and not isinstance(value, (int, float)):
+            logger.warning(
+                "Ignoring non-numeric override %s=%r", key, value)
+            continue
+        data[key] = value
+        applied[key] = value
+
+    if "pl_masse" in applied:
+        mass = _as_positive_float(applied["pl_masse"])
+        data["pl_bmassj"] = mass / JUPITER_MASS_EARTH if mass else None
+    if ("pl_masse" in applied or "pl_rade" in applied) \
+            and "pl_dens" not in applied:
+        data["pl_dens"] = derive_density_g_cm3(
+            data.get("pl_masse"), data.get("pl_rade"))
+    return data
+
+
 # --- CACHE HELPER FUNCTIONS ---
 def get_cache_filepath(planet_name_slug):
     """Constructs the full file path for a cached planet data file.
