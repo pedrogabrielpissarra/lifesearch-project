@@ -186,11 +186,25 @@
             
             {% if plots.hz_plot %}
                 <div class="mt-4">
-                    <h3>Habitable Zone Chart</h3>
-                    <img src="{{ plots.hz_plot }}" class="img-fluid scatter-plot" alt="Habitable Zone Chart">
+                    <h3>Habitable Zone Map</h3>
+                    <img src="{{ plots.hz_plot }}" class="img-fluid scatter-plot" alt="Habitable Zone Map">
+                    <p class="text-muted"><small>Optimistic and conservative habitable zones, the planet's orbit,
+                    and the Earth-equivalent distance: where a planet around this star would receive the
+                    same insolation Earth receives from the Sun.</small></p>
                 </div>
             {% else %}
-                <p class="missing-plot">Habitable zone chart not available.</p>
+                <p class="missing-plot">Habitable zone map not available.</p>
+            {% endif %}
+
+            {% if plots.mass_radius_plot %}
+                <div class="mt-4">
+                    <h3>Mass-Radius Diagram</h3>
+                    <img src="{{ plots.mass_radius_plot }}" class="img-fluid scatter-plot" alt="Mass-Radius Diagram">
+                    <p class="text-muted"><small>Log-log mass versus radius against Earth, Neptune and Jupiter,
+                    with constant-density guides separating rocky from gaseous regimes.</small></p>
+                </div>
+            {% else %}
+                <p class="missing-plot">Mass-radius diagram not available: not enough data to calculate (mass or radius unknown).</p>
             {% endif %}
         </div>
 

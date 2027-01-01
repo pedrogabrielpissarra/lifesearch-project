@@ -84,6 +84,20 @@
                     </table>
                 </div>
 
+                <div class="section text-center">
+                    <h2>Index Comparison Radar</h2>
+                    {% if radar_plot %}
+                        <img src="{{ radar_plot }}" class="img-fluid" style="max-width: 640px; border: 1px solid #ddd; padding: 5px;" alt="Index Comparison Radar Chart">
+                        <p class="text-muted"><small>ESI, SPH, PHI, SEPHI and ABI per planet. Missing indexes are
+                        omitted from the chart, never plotted as zero; a dashed outline means at least
+                        one index is missing.</small></p>
+                    {% else %}
+                        <p class="text-muted"><em>Index radar chart not available: not enough data to calculate
+                        (no planet has at least three of ESI/SPH/PHI/SEPHI/ABI).</em></p>
+                    {% endif %}
+                </div>
+
+
                 <!-- Table 2: Orbital and Stellar Factors(Scores) -->
                 <div class="section">
                     <h2>Stellar and Orbital Factors (Scores)</h2>

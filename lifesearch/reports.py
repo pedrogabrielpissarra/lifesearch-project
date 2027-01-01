@@ -180,24 +180,99 @@ def _safe_slug(slug):
 
 
 # --- Plotting Functions ---
-def plot_habitable_zone(planet_data, star_data, hz_limits, output_path, planet_name_slug):
-    """Generates and saves a plot of the habitable zone for a given planet.
+def _positive_or_none(value):
+    number = to_float_or_none(value)
+    return number if number is not None and number > 0 else None
 
-    Visualizes the optimistic and conservative habitable zones relative to the
-    planet's orbital semi-major axis. The plot is saved as a PNG file.
-    It can calculate HZ limits based on stellar luminosity if not provided.
+
+def _valid_zone(inner, outer):
+    inner = _positive_or_none(inner)
+    outer = _positive_or_none(outer)
+    if inner is None or outer is None or outer <= inner:
+        return (None, None)
+    return (inner, outer)
+
+
+def _habitable_zone_plot_data(planet_data, star_data, hz_limits):
+    """Resolve the numbers behind the habitable-zone map.
+
+    Returns optimistic/conservative inner and outer limits (AU), the
+    planet's semi-major axis and the Earth-equivalent distance: the
+    distance from this star where a planet receives the same insolation
+    Earth receives from the Sun, sqrt(L/L_sun) AU.  Any value that is
+    missing or physically invalid comes back as None, never as zero.
+    """
+    planet_data = planet_data if isinstance(planet_data, dict) else {}
+    star_data = star_data if isinstance(star_data, dict) else {}
+    ohz_in = chz_in = chz_out = ohz_out = None
+    if hz_limits is not None:
+        try:
+            ohz_in, chz_in, chz_out, ohz_out = list(hz_limits)[:4]
+        except TypeError:
+            ohz_in = chz_in = chz_out = ohz_out = None
+
+    # st_lum is log10(L/L_sun).  The routes pass the formatted star_info
+    # dict (luminosity_log_solar) while other callers pass st_lum.
+    log_lum = None
+    for source in (star_data, planet_data):
+        for key in ("st_lum", "luminosity_log_solar"):
+            log_lum = to_float_or_none(source.get(key))
+            if log_lum is not None:
+                break
+        if log_lum is not None:
+            break
+    luminosity = None
+    if log_lum is not None:
+        try:
+            luminosity = 10 ** log_lum
+        except OverflowError:
+            luminosity = None
+        if luminosity is not None and (
+                not math.isfinite(luminosity) or luminosity <= 0):
+            luminosity = None
+
+    earth_equivalent_au = None
+    if luminosity is not None:
+        root = math.sqrt(luminosity)
+        # Same simple scaling the chart always used for the zone limits.
+        chz_in = _positive_or_none(chz_in) or 0.95 * root
+        chz_out = _positive_or_none(chz_out) or 1.67 * root
+        ohz_in = _positive_or_none(ohz_in) or 0.75 * root
+        ohz_out = _positive_or_none(ohz_out) or 2.0 * root
+        earth_equivalent_au = root
+
+    ohz_in, ohz_out = _valid_zone(ohz_in, ohz_out)
+    chz_in, chz_out = _valid_zone(chz_in, chz_out)
+    return {
+        "optimistic_inner_au": ohz_in,
+        "optimistic_outer_au": ohz_out,
+        "conservative_inner_au": chz_in,
+        "conservative_outer_au": chz_out,
+        "planet_orbit_au": _positive_or_none(planet_data.get("pl_orbsmax")),
+        "earth_equivalent_au": earth_equivalent_au,
+    }
+
+
+def plot_habitable_zone(planet_data, star_data, hz_limits, output_path, planet_name_slug):
+    """Generates and saves a habitable-zone map for a given planet.
+
+    HWC-inspired strip map: optimistic and conservative habitable zones,
+    the planet's orbit and an Earth reference marker at the
+    Earth-equivalent distance (same insolation Earth receives).  When
+    the orbit or the zone limits are unknown the chart is still saved,
+    with an explicit "not enough data" note instead of invented values.
 
     Args:
-        planet_data (dict): Dictionary containing planet parameters like 'pl_orbsmax', 'pl_name'.
-        star_data (dict): Dictionary containing stellar parameters like 'st_lum'.
-        hz_limits (tuple or None): Tuple of (ohz_in, chz_in, chz_out, ohz_out, teqa_hz_flag)
-                                   or None if limits need to be calculated.
+        planet_data (dict): Planet parameters like 'pl_orbsmax', 'pl_name'.
+        star_data (dict): Stellar parameters like 'st_lum' (log L/L_sun).
+        hz_limits (tuple or None): (ohz_in, chz_in, chz_out, ohz_out, ...)
+                                   in AU, or None to derive from luminosity.
         output_path (str): The directory where the plot will be saved.
-        planet_name_slug (str): A slugified version of the planet name, used for the filename.
+        planet_name_slug (str): Slugified planet name for the filename.
 
     Returns:
-        str or None: The filename of the saved plot (e.g., "planet_slug_hz.png") if successful,
-                     None otherwise.
+        str or None: The filename of the saved plot (e.g., "planet_slug_hz.png")
+                     if successful, None otherwise.
     """
     ensure_dir(output_path)
     planet_name_slug = _safe_slug(planet_name_slug)
@@ -206,75 +281,74 @@ def plot_habitable_zone(planet_data, star_data, hz_limits, output_path, planet_n
     logger.debug(f"Attempting to plot habitable zone for {planet_name_slug} to {full_plot_path}")
 
     try:
-        fig, ax = plt.subplots(figsize=(10, 2))
-        ohz_in, chz_in, chz_out, ohz_out, _ = (None, None, None, None, None) if hz_limits is None else hz_limits
+        data = _habitable_zone_plot_data(planet_data, star_data, hz_limits)
+        ohz_in = data["optimistic_inner_au"]
+        ohz_out = data["optimistic_outer_au"]
+        chz_in = data["conservative_inner_au"]
+        chz_out = data["conservative_outer_au"]
+        orbit = data["planet_orbit_au"]
+        earth_au = data["earth_equivalent_au"]
+        planet_name_value = (planet_data.get("pl_name", planet_name_slug)
+                             if isinstance(planet_data, dict)
+                             else planet_name_slug)
 
-        st_lum_val = to_float_or_none(star_data.get("st_lum"))
-        L_star_L_sun = None
-        if st_lum_val is not None:
-            try:
-                L_star_L_sun = 10**st_lum_val
-                if not math.isfinite(L_star_L_sun) or L_star_L_sun <= 0:
-                    L_star_L_sun = None
-            except OverflowError:
-                L_star_L_sun = None
-
-        ohz_in_plot, chz_in_plot, chz_out_plot, ohz_out_plot = ohz_in, chz_in, chz_out, ohz_out
-
-        if L_star_L_sun is not None:
-            conservative_inner_limit = (0.95 * np.sqrt(L_star_L_sun))
-            conservative_outer_limit = (1.67 * np.sqrt(L_star_L_sun))
-            optimistic_inner_limit = (0.75 * np.sqrt(L_star_L_sun))
-            optimistic_outer_limit = (2.0 * np.sqrt(L_star_L_sun))
-
-            chz_in_plot = to_float_or_none(chz_in) or conservative_inner_limit
-            chz_out_plot = to_float_or_none(chz_out) or conservative_outer_limit
-            ohz_in_plot = to_float_or_none(ohz_in) or optimistic_inner_limit
-            ohz_out_plot = to_float_or_none(ohz_out) or optimistic_outer_limit
-        else:
-            ohz_in_plot = to_float_or_none(ohz_in_plot)
-            ohz_out_plot = to_float_or_none(ohz_out_plot)
-            chz_in_plot = to_float_or_none(chz_in_plot)
-            chz_out_plot = to_float_or_none(chz_out_plot)
-
-        if ohz_in_plot is not None and ohz_out_plot is not None:
-            ax.axvspan(ohz_in_plot, ohz_out_plot, alpha=0.3, color="palegreen", label="Optimistic HZ")
-        if chz_in_plot is not None and chz_out_plot is not None:
-            ax.axvspan(chz_in_plot, chz_out_plot, alpha=0.5, color="green", label="Conservative HZ")
-
-        pl_orbsmax_fl = to_float_or_none(planet_data.get("pl_orbsmax"))
-        if pl_orbsmax_fl is not None and pl_orbsmax_fl <= 0:
-            pl_orbsmax_fl = None
-
-        if pl_orbsmax_fl is not None:
-            planet_name_value = planet_data.get("pl_name", planet_name_slug)
-            orbit_details = f"({pl_orbsmax_fl:.2f} AU)"
-            label_text = f"{planet_name_value} {orbit_details}"
-            ax.plot(pl_orbsmax_fl, 0, "o", markersize=10, color="blue", label=label_text)
+        fig, ax = plt.subplots(figsize=(10, 2.6))
+        if ohz_in is not None:
+            ax.axvspan(ohz_in, ohz_out, alpha=0.25, color="palegreen",
+                       label=f"Optimistic HZ ({ohz_in:.2f}-{ohz_out:.2f} AU)")
+        if chz_in is not None:
+            ax.axvspan(chz_in, chz_out, alpha=0.45, color="green",
+                       label=f"Conservative HZ ({chz_in:.2f}-{chz_out:.2f} AU)")
+        if earth_au is not None:
+            ax.plot(earth_au, 0.35, marker="D", markersize=8, color="darkgreen",
+                    linestyle="None",
+                    label=f"Earth-equivalent distance ({earth_au:.2f} AU)")
+            ax.annotate("Earth\nreference", (earth_au, 0.35),
+                        textcoords="offset points", xytext=(0, 10),
+                        ha="center", fontsize=8, color="darkgreen")
+        if orbit is not None:
+            ax.plot(orbit, 0, "o", markersize=11, color="blue",
+                    label=f"{planet_name_value} ({orbit:.2f} AU)")
+            ax.annotate(str(planet_name_value), (orbit, 0),
+                        textcoords="offset points", xytext=(0, -18),
+                        ha="center", fontsize=9, color="blue")
         else:
             logger.warning(f"Orbital semi-major axis (pl_orbsmax) not available or not float for {planet_name_slug}.")
 
-        ax.set_yticks([])
-        ax.set_xlabel("Distance from Star (AU)")
-        planet_name_value = planet_data.get("pl_name", planet_name_slug)
-        title_text = f"Habitable Zone for {planet_name_value}"
-        ax.set_title(title_text)
+        missing = []
+        if ohz_in is None and chz_in is None:
+            missing.append("habitable-zone limits")
+        if orbit is None:
+            missing.append("orbital distance")
+        if missing:
+            ax.text(0.5, 0.85,
+                    f"{INSUFFICIENT_DATA_TEXT}: no {' or '.join(missing)}",
+                    transform=ax.transAxes, ha="center", fontsize=10,
+                    color="#dc3545", style="italic")
 
-        x_values = [val for val in [ohz_in_plot, ohz_out_plot, chz_in_plot, chz_out_plot, pl_orbsmax_fl]
-                    if val is not None and val > 0]
+        ax.set_yticks([])
+        ax.set_ylim(-0.6, 0.9)
+        ax.set_xlabel("Distance from star (AU)")
+        ax.set_title(f"Habitable Zone Map for {planet_name_value}")
+
+        x_values = [v for v in (ohz_in, ohz_out, chz_in, chz_out, orbit,
+                                earth_au) if v is not None]
         if x_values:
-            min_x = min(x_values) * 0.8
-            max_x = max(x_values) * 1.2
-            if min_x == max_x:
-                min_x -= 0.5
-                max_x += 0.5
-            ax.set_xlim(min_x, max_x)
+            min_x, max_x = min(x_values), max(x_values)
+            if max_x / min_x > 30:
+                # Pulsar-planet territory: a linear axis would crush the
+                # zone into the left edge.
+                ax.set_xscale("log")
+                ax.set_xlim(min_x / 1.6, max_x * 1.6)
+            else:
+                pad = max((max_x - min_x) * 0.15, max_x * 0.05, 0.05)
+                ax.set_xlim(max(0.0, min_x - pad), max_x + pad)
         else:
             ax.set_xlim(0, 2)
 
-        ax.legend(loc="upper right")
+        ax.legend(loc="upper right", fontsize=8)
         plt.tight_layout()
-        plt.savefig(full_plot_path)
+        plt.savefig(full_plot_path, dpi=150)
         plt.close(fig)
         logger.info(f"Habitable zone plot saved to {full_plot_path}")
         return plot_filename
@@ -346,6 +420,242 @@ def plot_scores_comparison(scores_data, output_path, planet_name_slug):
         return plot_filename
     except Exception as e:
         logger.error(f"Error generating scores comparison plot for {planet_name_slug}: {e}", exc_info=True)
+        traceback.print_exc()
+        return None
+
+
+# --- HWC-inspired charts: mass-radius diagram and index radar ---
+
+# Solar-system reference points: (mass in Earth masses, radius in Earth radii)
+MASS_RADIUS_REFERENCES = {
+    "Earth": (1.0, 1.0),
+    "Neptune": (17.15, 3.88),
+    "Jupiter": (317.83, 11.21),
+}
+
+RADAR_INDEXES = ("ESI", "SPH", "PHI", "SEPHI", "ABI")
+
+
+def _mass_radius_plot_data(planet_data):
+    """Mass/radius (Earth units) for the diagram, or None values.
+
+    Mass falls back to pl_bmassj (Jupiter masses) converted with the
+    same 317.83 factor used elsewhere.  Missing, zero, negative or
+    non-finite values come back as None: the chart is then skipped
+    instead of plotting an invented point.
+    """
+    planet_data = planet_data if isinstance(planet_data, dict) else {}
+    mass = _positive_or_none(planet_data.get("pl_masse"))
+    if mass is None:
+        bmassj = _positive_or_none(planet_data.get("pl_bmassj"))
+        mass = bmassj * 317.83 if bmassj is not None else None
+    return {
+        "mass_earth": mass,
+        "radius_earth": _positive_or_none(planet_data.get("pl_rade")),
+    }
+
+
+def plot_mass_radius(planet_data, output_path, planet_name_slug):
+    """Generates a log-log mass-radius diagram with solar-system references.
+
+    The planet is plotted against Earth, Neptune and Jupiter, with
+    constant-density guides (Earth-like density and 1 g/cm3) so rocky
+    and gaseous regimes are visible at a glance, HWC style.
+
+    Returns the saved filename, or None when mass or radius is unknown
+    (the report then shows a "not available" note instead of a chart).
+    """
+    ensure_dir(output_path)
+    planet_name_slug = _safe_slug(planet_name_slug)
+    plot_filename = f"{planet_name_slug}_mass_radius.png"
+    full_plot_path = os.path.join(output_path, plot_filename)
+
+    data = _mass_radius_plot_data(planet_data)
+    mass, radius = data["mass_earth"], data["radius_earth"]
+    if mass is None or radius is None:
+        logger.warning(
+            f"Mass-radius chart skipped for {planet_name_slug}: "
+            f"mass={mass}, radius={radius} (not enough data).")
+        return None
+
+    try:
+        planet_name_value = (planet_data.get("pl_name", planet_name_slug)
+                             if isinstance(planet_data, dict)
+                             else planet_name_slug)
+        fig, ax = plt.subplots(figsize=(7, 5.5))
+
+        # Constant-density guides: rho = 5.51 * M / R^3 (Earth units),
+        # so M = (rho / 5.51) * R^3.
+        ref_radii = [r for _, r in MASS_RADIUS_REFERENCES.values()]
+        ref_masses = [m for m, _ in MASS_RADIUS_REFERENCES.values()]
+        x_min = min([radius] + ref_radii) / 2.5
+        x_max = max([radius] + ref_radii) * 2.5
+        y_min = min([mass] + ref_masses) / 4
+        y_max = max([mass] + ref_masses) * 4
+        guide_radii = np.logspace(math.log10(x_min), math.log10(x_max), 50)
+        for rho, style, label in (
+                (5.51, "--", "Earth-like density (5.51 g/cm3)"),
+                (1.0, ":", "Density 1 g/cm3")):
+            ax.plot(guide_radii, (rho / 5.51) * guide_radii ** 3,
+                    linestyle=style, color="grey", linewidth=1, label=label)
+
+        for name, (ref_mass, ref_radius) in MASS_RADIUS_REFERENCES.items():
+            ax.plot(ref_radius, ref_mass, marker="s", markersize=8,
+                    color="darkorange", linestyle="None")
+            ax.annotate(name, (ref_radius, ref_mass),
+                        textcoords="offset points", xytext=(6, 6),
+                        fontsize=9, color="darkorange")
+
+        ax.plot(radius, mass, marker="o", markersize=12, color="blue",
+                linestyle="None",
+                label=f"{planet_name_value} ({mass:.2f} Earth masses, "
+                      f"{radius:.2f} Earth radii)")
+        ax.annotate(str(planet_name_value), (radius, mass),
+                    textcoords="offset points", xytext=(8, -14),
+                    fontsize=10, color="blue")
+
+        ax.set_xscale("log")
+        ax.set_yscale("log")
+        ax.set_xlim(x_min, x_max)
+        ax.set_ylim(y_min, y_max)
+        ax.set_xlabel("Radius (Earth radii)")
+        ax.set_ylabel("Mass (Earth masses)")
+        ax.set_title(f"Mass-Radius Diagram for {planet_name_value}")
+        ax.grid(True, which="both", alpha=0.3)
+        ax.legend(loc="upper left", fontsize=8)
+        plt.tight_layout()
+        plt.savefig(full_plot_path, dpi=150)
+        plt.close(fig)
+        logger.info(f"Mass-radius plot saved to {full_plot_path}")
+        return plot_filename
+    except Exception as e:
+        logger.error(f"Error generating mass-radius plot for {planet_name_slug}: {e}", exc_info=True)
+        traceback.print_exc()
+        return None
+
+
+def _score_value_or_none(raw):
+    """Numeric score from a tuple/dict/scalar, clipped to 0-100, or None."""
+    if isinstance(raw, dict):
+        if raw.get("display") == INSUFFICIENT_DATA_TEXT:
+            return None
+        raw = raw.get("score")
+    elif isinstance(raw, (tuple, list)):
+        raw = raw[0] if raw else None
+    value = to_float_or_none(raw)
+    if value is None:
+        return None
+    return float(np.clip(value, 0, 100))
+
+
+def _index_radar_data(all_planets_report_data):
+    """Per-planet ESI/SPH/PHI/SEPHI/ABI values for the radar chart.
+
+    Accepts the raw bundles routes pass to the aggregated reports
+    (planet_data_dict / scores_for_report / sephi_scores_for_report /
+    astrobiology) and the processed template dicts (scores /
+    sephi_scores).  Missing indexes stay None: they are omitted from
+    the chart, never plotted as zero.  Planets with fewer than three
+    available indexes cannot form a radar shape and are left out.
+    """
+    entries = []
+    if not isinstance(all_planets_report_data, (list, tuple)):
+        return entries
+    for entry in all_planets_report_data:
+        if not isinstance(entry, dict):
+            continue
+        planet_data = entry.get("planet_data_dict") or {}
+        name = (entry.get("planet_name")
+                or planet_data.get("pl_name")
+                or "Unknown Planet")
+        scores = entry.get("scores_for_report") or entry.get("scores") or {}
+        sephi = (entry.get("sephi_scores_for_report")
+                 or entry.get("sephi_scores") or {})
+        astrobiology = entry.get("astrobiology") or planet_data.get(
+            "astrobiology") or {}
+        values = {
+            "ESI": _score_value_or_none(scores.get("ESI")),
+            "SPH": _score_value_or_none(scores.get("SPH")),
+            "PHI": _score_value_or_none(scores.get("PHI")),
+            "SEPHI": _score_value_or_none(sephi.get("SEPHI")),
+            "ABI": _score_value_or_none(
+                astrobiology.get("score")
+                if isinstance(astrobiology, dict) and astrobiology
+                else scores.get("ABI")),
+        }
+        available = sum(1 for v in values.values() if v is not None)
+        if available >= 3:
+            entries.append({
+                "name": str(name),
+                "values": values,
+                "abi_low_coverage": bool(
+                    isinstance(astrobiology, dict)
+                    and astrobiology.get("low_coverage")),
+            })
+    return entries
+
+
+def plot_index_radar(all_planets_report_data, output_path,
+                     filename="index_radar.png"):
+    """Generates a radar chart comparing ESI/SPH/PHI/SEPHI/ABI per planet.
+
+    Missing indexes are omitted (gap in the line, no marker), never
+    plotted as zero; the polygon is only filled when all five indexes
+    exist.  Returns the saved filename, or None when no planet has at
+    least three available indexes.
+    """
+    ensure_dir(output_path)
+    entries = _index_radar_data(all_planets_report_data)
+    if not entries:
+        logger.warning("Index radar chart skipped: no planet has at "
+                       "least three of ESI/SPH/PHI/SEPHI/ABI.")
+        return None
+    full_plot_path = os.path.join(output_path, filename)
+
+    try:
+        angles = np.linspace(0, 2 * np.pi, len(RADAR_INDEXES),
+                             endpoint=False)
+        fig, ax = plt.subplots(figsize=(7, 6),
+                               subplot_kw={"projection": "polar"})
+        colors = ["#1f77b4", "#d62728", "#2ca02c", "#9467bd", "#ff7f0e",
+                  "#17becf"]
+        for i, entry in enumerate(entries):
+            color = colors[i % len(colors)]
+            label = entry["name"]
+            if entry["abi_low_coverage"]:
+                label += " (ABI low coverage)"
+            points = [(angles[j], entry["values"][index])
+                      for j, index in enumerate(RADAR_INDEXES)
+                      if entry["values"][index] is not None]
+            point_angles = [p[0] for p in points]
+            point_values = [p[1] for p in points]
+            if len(points) == len(RADAR_INDEXES):
+                closed_angles = point_angles + point_angles[:1]
+                closed_values = point_values + point_values[:1]
+                ax.plot(closed_angles, closed_values, color=color,
+                        linewidth=2, label=label)
+                ax.fill(closed_angles, closed_values, color=color, alpha=0.12)
+            else:
+                ax.plot(point_angles, point_values, color=color,
+                        linewidth=2, linestyle="--", label=label)
+            ax.plot(point_angles, point_values, marker="o", markersize=5,
+                    color=color, linestyle="None")
+
+        ax.set_xticks(angles)
+        ax.set_xticklabels(list(RADAR_INDEXES))
+        ax.set_ylim(0, 100)
+        ax.set_yticks([25, 50, 75, 100])
+        ax.set_title("Index Comparison (ESI / SPH / PHI / SEPHI / ABI)\n"
+                     "Missing indexes are omitted, not zero",
+                     pad=24, fontsize=11)
+        ax.legend(loc="upper right", bbox_to_anchor=(1.25, 1.1), fontsize=8)
+        plt.tight_layout()
+        plt.savefig(full_plot_path, dpi=150, bbox_inches="tight")
+        plt.close(fig)
+        logger.info(f"Index radar plot saved to {full_plot_path}")
+        return filename
+    except Exception as e:
+        logger.error(f"Error generating index radar plot: {e}", exc_info=True)
         traceback.print_exc()
         return None
 
@@ -1236,7 +1546,12 @@ def generate_summary_report_html(all_planets_report_data, template_env, output_d
             # Create an empty report instead of returning None
             processed_planets_data = []
 
-        context = {"all_planets_data": processed_planets_data, "datetime": datetime}
+        radar_filename = plot_index_radar(
+            all_planets_report_data, os.path.join(output_dir, "charts"))
+        context = {"all_planets_data": processed_planets_data,
+                   "radar_plot": (f"charts/{radar_filename}"
+                                  if radar_filename else None),
+                   "datetime": datetime}
         html_content = template.render(context)
 
         with open(full_report_path, "w", encoding="utf-8") as f:
@@ -1325,7 +1640,12 @@ def generate_combined_report_html(all_planets_report_data, template_env, output_
             # Create an empty report instead of returning None
             processed_planets_data = []
 
-        context = {"all_planets_data": processed_planets_data, "datetime": datetime}
+        radar_filename = plot_index_radar(
+            all_planets_report_data, os.path.join(output_dir, "charts"))
+        context = {"all_planets_data": processed_planets_data,
+                   "radar_plot": (f"charts/{radar_filename}"
+                                  if radar_filename else None),
+                   "datetime": datetime}
         html_content = template.render(context)
 
         with open(full_report_path, "w", encoding="utf-8") as f:
