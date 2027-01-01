@@ -302,7 +302,7 @@
                                     <div{% if not factor.included %} class="text-muted"{% endif %}>
                                         {{ factor.label }}:
                                         {% if factor.score is not none %}{{ "%.2f"|format(factor.score) }}%{% else %}{{ factor.display }}{% endif %}
-                                        <span class="badge bg-secondary">{{ factor.state_label }}</span>
+                                        <span class="badge {% if factor.state == 'measured' %}bg-success{% else %}bg-secondary{% endif %}">{{ factor.state_label }}</span>
                                         {% if not factor.included %}(not included){% endif %}
                                     </div>
                                     {% endfor %}

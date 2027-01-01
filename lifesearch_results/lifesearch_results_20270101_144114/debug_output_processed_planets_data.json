@@ -1,0 +1,568 @@
+[
+  {
+    "planet_name": "Kepler-22 b",
+    "classification": "Neptunian | Mesoplanet (Temperate 2 - Optimal for Earth Life)",
+    "star_type": "G5V",
+    "distance_light_years": "619.70",
+    "equilibrium_temp_k": "279",
+    "planet_radius_earth": "2.38",
+    "planet_mass_earth": "12.70",
+    "planet_density_gcm3": "5.20",
+    "surface_gravity_g": "2.24",
+    "orbital_period_days": "289.90",
+    "semi_major_axis_au": "0.85",
+    "eccentricity": "0.00",
+    "travel_curiosities": {
+      "distance_ly": "619.70",
+      "current_tech_years": "1092.8 thousand years",
+      "twenty_ls_years": "3098.5 years",
+      "near_ls_years": "626.0 years"
+    },
+    "habitable_zone_description": "627.3",
+    "scores": {
+      "ABI": {
+        "score": 73.0,
+        "color": "#90ee90",
+        "text": "based on 5 of 8 factors",
+        "display": "73.00% (based on 5 of 8 factors)"
+      },
+      "ESI": {
+        "score": 83.93,
+        "color": "#4CAF50",
+        "text": "83.93"
+      },
+      "SPH": {
+        "score": 77.02,
+        "color": "#8BC34A",
+        "text": "77.02"
+      },
+      "PHI": {
+        "score": 40.0,
+        "color": "#FFC107",
+        "text": "40.0"
+      },
+      "Host_Star_Type": {
+        "score": 95.0,
+        "color": "#4CAF50",
+        "text": "95"
+      },
+      "System_Age": {
+        "score": 90.0,
+        "color": "#4CAF50",
+        "text": "90"
+      },
+      "Stellar_Activity": {
+        "score": 90.0,
+        "color": "#28a745",
+        "text": "High (age > 5 Gyr)"
+      },
+      "Orbital_Eccentricity": {
+        "score": 95.0,
+        "color": "#4CAF50",
+        "text": "95"
+      },
+      "Atmosphere_Potential": {
+        "score": 90.0,
+        "color": "#28a745",
+        "text": "Likely"
+      },
+      "Liquid_Water_Potential": {
+        "score": 90.0,
+        "color": "#28a745",
+        "text": "Likely"
+      },
+      "Magnetic_Activity": {
+        "score": 10.0,
+        "color": "#dc3545",
+        "text": "High"
+      },
+      "Presence_of_Moons": {
+        "score": 30.0,
+        "color": "#fd7e14",
+        "text": "Unlikely"
+      },
+      "Habitable_Zone_Position": {
+        "score": 95.0,
+        "color": "#4CAF50",
+        "text": "95"
+      },
+      "Temperature": {
+        "score": 90.0,
+        "color": "#28a745",
+        "text": "Likely"
+      },
+      "Bio Potential": {
+        "score": 90.0,
+        "color": "#28a745",
+        "text": "Likely"
+      },
+      "Presence of Moons": {
+        "score": 30.0,
+        "color": "#fd7e14",
+        "text": "Unlikely"
+      },
+      "Size": {
+        "score": 70.0,
+        "color": "#8BC34A",
+        "text": "70"
+      },
+      "Density": {
+        "score": 50.0,
+        "color": "#FFC107",
+        "text": "50"
+      },
+      "Mass": {
+        "score": 70.0,
+        "color": "#8BC34A",
+        "text": "70"
+      },
+      "Star_Metallicity": {
+        "score": 90.0,
+        "color": "#4CAF50",
+        "text": "90"
+      },
+      "Habitability": {
+        "score": 49.85427487967651,
+        "color": "#ffc107",
+        "text": "Overall Habitability Score",
+        "display": "49.85%"
+      }
+    },
+    "sephi_scores": {
+      "SEPHI": {
+        "score": 89.26,
+        "color": "#4CAF50",
+        "text": "89.26",
+        "display": "89.26%"
+      },
+      "SEPHI_L1": {
+        "score": 75.5,
+        "color": "#8BC34A",
+        "text": "75.5",
+        "display": "75.50%"
+      },
+      "SEPHI_L2": {
+        "score": 87.7,
+        "color": "#4CAF50",
+        "text": "87.7",
+        "display": "87.70%"
+      },
+      "SEPHI_L3": {
+        "score": 95.8,
+        "color": "#4CAF50",
+        "text": "95.8",
+        "display": "95.80%"
+      },
+      "SEPHI_L4": {
+        "score": 100.0,
+        "color": "#4CAF50",
+        "text": "100.0",
+        "display": "100.00%"
+      }
+    },
+    "astrobiology": {
+      "score": 73.0,
+      "display": "73.00% (based on 5 of 8 factors)",
+      "coverage": "based on 5 of 8 factors",
+      "enabled_count": 5,
+      "total_factors": 8,
+      "factors": [
+        {
+          "key": "liquid_water",
+          "label": "Liquid Water Potential",
+          "score": 55.0,
+          "state": "assumed",
+          "state_label": "assumed by user",
+          "enabled": true,
+          "included": true,
+          "basis": "value supposed by the user",
+          "display": "55.00% (assumed by user)"
+        },
+        {
+          "key": "magnetic_activity",
+          "label": "Magnetic Activity / Flares",
+          "score": 90.0,
+          "state": "estimated",
+          "state_label": "estimated",
+          "enabled": true,
+          "included": true,
+          "basis": "from G-type star, age 7.0 Gyr, v sin i 0.6 km/s",
+          "display": "90.00% (estimated)"
+        },
+        {
+          "key": "atmosphere_retention",
+          "label": "Atmosphere Retention",
+          "score": 90.0,
+          "state": "estimated",
+          "state_label": "estimated",
+          "enabled": true,
+          "included": true,
+          "basis": "from escape velocity 2.31 x Earth and Teq 279 K",
+          "display": "90.00% (estimated)"
+        },
+        {
+          "key": "life_compounds",
+          "label": "Life Compounds (CHNOPS)",
+          "score": 40.0,
+          "state": "assumed",
+          "state_label": "assumed by user",
+          "enabled": true,
+          "included": true,
+          "basis": "value supposed by the user",
+          "display": "40.00% (assumed by user)"
+        },
+        {
+          "key": "tidal_locking",
+          "label": "Tidal Locking (freedom from)",
+          "score": 95.0,
+          "state": "estimated",
+          "state_label": "estimated",
+          "enabled": false,
+          "included": false,
+          "basis": "from orbital period 289.9 d around G-type star",
+          "display": "95.00% (estimated)"
+        },
+        {
+          "key": "evolutionary_time",
+          "label": "Evolutionary Time",
+          "score": 95.0,
+          "state": "estimated",
+          "state_label": "estimated",
+          "enabled": false,
+          "included": false,
+          "basis": "from system age 7.0 Gyr",
+          "display": "95.00% (estimated)"
+        },
+        {
+          "key": "long_term_stability",
+          "label": "Long-Term Stability",
+          "score": 90.0,
+          "state": "estimated",
+          "state_label": "estimated",
+          "enabled": true,
+          "included": true,
+          "basis": "from G-type host star",
+          "display": "90.00% (estimated)"
+        },
+        {
+          "key": "chemical_disequilibrium",
+          "label": "Chemical Disequilibrium (CH4 + CO2)",
+          "score": null,
+          "state": "no_data",
+          "state_label": "no data",
+          "enabled": false,
+          "included": false,
+          "basis": "needs CH4/CO2 detections (ExoAtmospheres) or a supposed score",
+          "display": "Not enough data to calculate"
+        }
+      ]
+    },
+    "star_info": {
+      "temperature_k": "5518",
+      "radius_solar": "0.98",
+      "mass_solar": "0.97",
+      "luminosity_log_solar": "N/A",
+      "age_gyr": "7.00",
+      "metallicity_dex": "N/A",
+      "constellation": "N/A",
+      "distance_ly": "619.70"
+    },
+    "magnetic_activity_score": 10.0,
+    "presence_of_moons_score": 30,
+    "atmosphere_potential_desc": "Likely",
+    "liquid_water_potential_desc": "Likely",
+    "magnetic_activity_desc": "High",
+    "presence_of_moons_desc": "Unlikely",
+    "discovery_method": "N/A",
+    "discovery_year": "N/A",
+    "discovery_facility": "N/A",
+    "discovery_telescope": "N/A",
+    "x_pixel_ra": "N/A",
+    "y_pixel_dec": "N/A",
+    "right_ascension": "N/A",
+    "declination": "N/A"
+  },
+  {
+    "planet_name": "Kepler-452 b",
+    "classification": "Superterran | Mesoplanet (Temperate 1)",
+    "star_type": "G2V",
+    "distance_light_years": "1402.47",
+    "equilibrium_temp_k": "265",
+    "planet_radius_earth": "1.63",
+    "planet_mass_earth": "3.29",
+    "planet_density_gcm3": "4.17",
+    "surface_gravity_g": "1.24",
+    "orbital_period_days": "384.80",
+    "semi_major_axis_au": "1.05",
+    "eccentricity": "0.00",
+    "travel_curiosities": {
+      "distance_ly": "1402.47",
+      "current_tech_years": "2473.2 thousand years",
+      "twenty_ls_years": "7012.4 years",
+      "near_ls_years": "1416.6 years"
+    },
+    "habitable_zone_description": "340.0",
+    "scores": {
+      "ABI": {
+        "score": 86.23,
+        "color": "#28a745",
+        "text": "based on 6 of 8 factors",
+        "display": "86.23% (based on 6 of 8 factors)"
+      },
+      "ESI": {
+        "score": 86.76,
+        "color": "#4CAF50",
+        "text": "86.76"
+      },
+      "SPH": {
+        "score": 40.0,
+        "color": "#FFC107",
+        "text": "40"
+      },
+      "PHI": {
+        "score": 60.0,
+        "color": "#8BC34A",
+        "text": "60.0"
+      },
+      "Host_Star_Type": {
+        "score": 95.0,
+        "color": "#4CAF50",
+        "text": "95"
+      },
+      "System_Age": {
+        "score": 90.0,
+        "color": "#4CAF50",
+        "text": "90"
+      },
+      "Stellar_Activity": {
+        "score": 90.0,
+        "color": "#28a745",
+        "text": "High (age > 5 Gyr)"
+      },
+      "Orbital_Eccentricity": {
+        "score": 95.0,
+        "color": "#4CAF50",
+        "text": "95"
+      },
+      "Atmosphere_Potential": {
+        "score": 50.0,
+        "color": "#ffc107",
+        "text": "Possible"
+      },
+      "Liquid_Water_Potential": {
+        "score": 50.0,
+        "color": "#ffc107",
+        "text": "Possible"
+      },
+      "Magnetic_Activity": {
+        "score": 80.0,
+        "color": "#28a745",
+        "text": "High"
+      },
+      "Presence_of_Moons": {
+        "score": 80.0,
+        "color": "#28a745",
+        "text": "Possible"
+      },
+      "Habitable_Zone_Position": {
+        "score": 65.0,
+        "color": "#8BC34A",
+        "text": "65"
+      },
+      "Temperature": {
+        "score": 50.0,
+        "color": "#ffc107",
+        "text": "Possible"
+      },
+      "Bio Potential": {
+        "score": 50.0,
+        "color": "#ffc107",
+        "text": "Possible"
+      },
+      "Presence of Moons": {
+        "score": 80.0,
+        "color": "#28a745",
+        "text": "Possible"
+      },
+      "Size": {
+        "score": 90.0,
+        "color": "#4CAF50",
+        "text": "90"
+      },
+      "Density": {
+        "score": 90.0,
+        "color": "#4CAF50",
+        "text": "90"
+      },
+      "Mass": {
+        "score": 90.0,
+        "color": "#4CAF50",
+        "text": "90"
+      },
+      "Star_Metallicity": {
+        "score": 90.0,
+        "color": "#4CAF50",
+        "text": "90"
+      },
+      "Habitability": {
+        "score": 73.56860169547362,
+        "color": "#90ee90",
+        "text": "Overall Habitability Score",
+        "display": "73.57%"
+      }
+    },
+    "sephi_scores": {
+      "SEPHI": {
+        "score": 68.18,
+        "color": "#8BC34A",
+        "text": "68.18",
+        "display": "68.18%"
+      },
+      "SEPHI_L1": {
+        "score": 22.4,
+        "color": "#FF9800",
+        "text": "22.4",
+        "display": "22.40%"
+      },
+      "SEPHI_L2": {
+        "score": 98.7,
+        "color": "#4CAF50",
+        "text": "98.7",
+        "display": "98.70%"
+      },
+      "SEPHI_L3": {
+        "score": 98.0,
+        "color": "#4CAF50",
+        "text": "98.0",
+        "display": "98.00%"
+      },
+      "SEPHI_L4": {
+        "score": 100.0,
+        "color": "#4CAF50",
+        "text": "100.0",
+        "display": "100.00%"
+      }
+    },
+    "astrobiology": {
+      "score": 86.23,
+      "display": "86.23% (based on 6 of 8 factors)",
+      "coverage": "based on 6 of 8 factors",
+      "enabled_count": 6,
+      "total_factors": 8,
+      "factors": [
+        {
+          "key": "liquid_water",
+          "label": "Liquid Water Potential",
+          "score": 100.0,
+          "state": "estimated",
+          "state_label": "estimated",
+          "enabled": true,
+          "included": true,
+          "basis": "from Teq 265 K and density 4.17 g/cm3",
+          "display": "100.00% (estimated)"
+        },
+        {
+          "key": "magnetic_activity",
+          "label": "Magnetic Activity / Flares",
+          "score": 90.0,
+          "state": "estimated",
+          "state_label": "estimated",
+          "enabled": false,
+          "included": false,
+          "basis": "from G-type star, age 6.0 Gyr",
+          "display": "90.00% (estimated)"
+        },
+        {
+          "key": "atmosphere_retention",
+          "label": "Atmosphere Retention",
+          "score": 30.0,
+          "state": "assumed",
+          "state_label": "assumed by user",
+          "enabled": true,
+          "included": true,
+          "basis": "value supposed by the user",
+          "display": "30.00% (assumed by user)"
+        },
+        {
+          "key": "life_compounds",
+          "label": "Life Compounds (CHNOPS)",
+          "score": 97.35,
+          "state": "estimated",
+          "state_label": "estimated",
+          "enabled": true,
+          "included": true,
+          "basis": "from stellar metallicity +0.21 dex (CHNOPS proxy)",
+          "display": "97.35% (estimated)"
+        },
+        {
+          "key": "tidal_locking",
+          "label": "Tidal Locking (freedom from)",
+          "score": 95.0,
+          "state": "estimated",
+          "state_label": "estimated",
+          "enabled": true,
+          "included": true,
+          "basis": "from orbital period 384.8 d around G-type star",
+          "display": "95.00% (estimated)"
+        },
+        {
+          "key": "evolutionary_time",
+          "label": "Evolutionary Time",
+          "score": 95.0,
+          "state": "estimated",
+          "state_label": "estimated",
+          "enabled": true,
+          "included": true,
+          "basis": "from system age 6.0 Gyr",
+          "display": "95.00% (estimated)"
+        },
+        {
+          "key": "long_term_stability",
+          "label": "Long-Term Stability",
+          "score": 100.0,
+          "state": "assumed",
+          "state_label": "assumed by user",
+          "enabled": true,
+          "included": true,
+          "basis": "value supposed by the user",
+          "display": "100.00% (assumed by user)"
+        },
+        {
+          "key": "chemical_disequilibrium",
+          "label": "Chemical Disequilibrium (CH4 + CO2)",
+          "score": null,
+          "state": "no_data",
+          "state_label": "no data",
+          "enabled": false,
+          "included": false,
+          "basis": "needs CH4/CO2 detections (ExoAtmospheres) or a supposed score",
+          "display": "Not enough data to calculate"
+        }
+      ]
+    },
+    "star_info": {
+      "temperature_k": "5757",
+      "radius_solar": "1.11",
+      "mass_solar": "1.04",
+      "luminosity_log_solar": "N/A",
+      "age_gyr": "6.00",
+      "metallicity_dex": "N/A",
+      "constellation": "N/A",
+      "distance_ly": "1402.47"
+    },
+    "magnetic_activity_score": 80,
+    "presence_of_moons_score": 80,
+    "atmosphere_potential_desc": "Possible",
+    "liquid_water_potential_desc": "Possible",
+    "magnetic_activity_desc": "High",
+    "presence_of_moons_desc": "Possible",
+    "discovery_method": "N/A",
+    "discovery_year": "N/A",
+    "discovery_facility": "N/A",
+    "discovery_telescope": "N/A",
+    "x_pixel_ra": "N/A",
+    "y_pixel_dec": "N/A",
+    "right_ascension": "N/A",
+    "declination": "N/A"
+  }
+]
