@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="app/static/logo.png" alt="LifeSearch logo" width="320">
+</p>
+
 # LifeSearch Web Application
 
 LifeSearch Web is a Flask-based application for analyzing exoplanet habitability.  
@@ -15,8 +19,9 @@ It integrates NASA Exoplanet Archive data with the HWC, HZGallery and ExoAtmosph
 │   ├── forms.py               # Defines WTForms for user input
 │   ├── routes.py              # Defines all application routes and API endpoints
 │   ├── static/                # Static assets like CSS, JS, and images
-│   │   └── charts/            # Placeholder for generated chart images
-│   │       └── none.txt       # Placeholder file
+│   │   ├── favicon.png        # Browser favicon
+│   │   ├── logo.png           # Full LifeSearch logo
+│   │   └── logo-mark.png      # Telescope emblem used in the header
 │   └── templates/             # Jinja2 HTML templates for rendering pages
 │       ├── base.html          # Base template for consistent page structure
 │       ├── combined_template.html # Template for combined planet reports

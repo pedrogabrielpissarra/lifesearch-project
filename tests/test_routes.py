@@ -21,6 +21,20 @@ class TestRoutes:
         assert response.status_code == 200
         assert b"LifeSearch Web" in response.data
 
+    def test_logo_and_favicon_are_referenced_and_served(self, client):
+        """The approved logo appears in the header and as the favicon."""
+        response = client.get("/index")
+        assert response.status_code == 200
+        assert b'/static/logo-mark.png' in response.data
+        assert b'rel="icon"' in response.data
+        assert b'/static/favicon.png' in response.data
+
+        for filename in ("logo.png", "logo-mark.png", "favicon.png"):
+            asset = client.get(f"/static/{filename}")
+            assert asset.status_code == 200
+            assert asset.mimetype == "image/png"
+            assert asset.data.startswith(b"\x89PNG\r\n\x1a\n")
+
     def test_index_post_invalid(self, client):
         """POST in /index without planet names should return 200 and show error message"""
         response = client.post("/index", data={"planet_names": ""})
