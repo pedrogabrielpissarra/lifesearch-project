@@ -293,6 +293,9 @@ document.getElementById('search-planets-btn').addEventListener('click', async fu
                 <div class="tab-pane fade" id="star-${index}">
                     ${createParameterFields(planet, 'star')}
                 </div>
+                <div class="tab-pane fade" id="astrobiology-${index}">
+                    ${createAstrobiologyFields(planet)}
+                </div>
             </div>
         `;
         
