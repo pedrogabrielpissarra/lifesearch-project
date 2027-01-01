@@ -37,3 +37,4 @@ LifeSearch runs on the web, including on modest hosting and phones. Contribution
 - New features should work in the browser without long waits, and degrade gracefully when a data source is slow or unavailable.
 - Keep the honest data labels: measured, estimated, assumed by user and no data must never be blurred.
 - Add or update tests for what you change, and keep the full suite green.
+- Describe what each new or changed file does: a short header or docstring at the top explaining what it executes, its inputs and its outputs, so reviewers can follow without guessing.
