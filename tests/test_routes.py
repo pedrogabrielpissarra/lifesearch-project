@@ -21,6 +21,22 @@ class TestRoutes:
         assert response.status_code == 200
         assert b"LifeSearch Web" in response.data
 
+    def test_how_to_use_page_and_nav_link(self, client):
+        """How to Use page renders its sections and is linked in the header."""
+        response = client.get("/how-to-use")
+        assert response.status_code == 200
+        for marker in (b"How to Use LifeSearch", b"What LifeSearch is for",
+                       b"Who it is for", b"Use cases", b"Step by step",
+                       b"Astrobiology", b"measured", b"estimated",
+                       b"assumed by user", b"no data", b"Configure Weights",
+                       b"NASA Exoplanet Archive", b"ExoAtmospheres",
+                       b"ESI", b"SPH", b"PHI", b"SEPHI", b"ABI"):
+            assert marker in response.data, marker
+        index = client.get("/index")
+        assert index.status_code == 200
+        assert b'href="/how-to-use"' in index.data
+        assert b"How to Use" in index.data
+
     def test_logo_and_favicon_are_referenced_and_served(self, client):
         """The telescope emblem is the official logo: header, favicon, README."""
         import io
@@ -50,6 +66,32 @@ class TestRoutes:
             assert alpha.getpixel((0, 0)) == 0
             assert alpha.getpixel((image.width - 1, image.height - 1)) == 0
             assert alpha.getpixel((image.width // 2, image.height // 2)) == 255
+
+    def test_loading_feedback_on_search_and_generate_reports(self, client):
+        """Search/Generate show a spinner and lock against double-clicks."""
+        response = client.get("/index")
+        assert response.status_code == 200
+        html = response.data.decode("utf-8")
+
+        # Generate Reports: spinner in the button + status line below it.
+        assert 'id="generate-reports-btn"' in html
+        assert 'id="generate-reports-spinner"' in html
+        assert 'id="generate-reports-status"' in html
+        assert "Generating reports... This may take a few seconds." in html
+        # Submit handler locks the button and blocks a second submission,
+        # without preventing the first (real) form submission.
+        assert "getElementById('parameters-form').addEventListener('submit'" in html
+        assert "generateReportsSubmitted" in html
+        assert "button.disabled = isLoading" in html
+        assert "aria-busy" in html
+        # Back-button (bfcache) restore re-enables the buttons.
+        assert "addEventListener('pageshow'" in html
+
+        # Search: spinner + disabled state while the request runs.
+        assert 'id="search-planets-spinner"' in html
+        assert "setSearchLoading(true)" in html
+        assert "setSearchLoading(false)" in html
+        assert "'Searching...'" in html
 
     def test_index_post_invalid(self, client):
         """POST in /index without planet names should return 200 and show error message"""

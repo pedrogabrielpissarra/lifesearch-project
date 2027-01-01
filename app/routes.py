@@ -372,6 +372,12 @@ def index():
     return render_template("index.html", form=form, title="LifeSearch Web")
 
 
+@routes_bp.route("/how-to-use", methods=["GET"])
+def how_to_use():
+    """Renders the How to Use page explaining LifeSearch to new users."""
+    return render_template("how_to_use.html", title="How to Use")
+
+
 @routes_bp.route("/configure", methods=["GET", "POST"])
 def configure():
     """Handles the configuration page for habitability and PHI weights.
