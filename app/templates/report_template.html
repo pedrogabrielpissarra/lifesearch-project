@@ -37,7 +37,7 @@
                     <tr><td>Radius (Earth Radii)</td><td>{{ planet_data.pl_rade | default('N/A') }}</td></tr>
                     <tr><td>Mass (Earth Masses)</td><td>{{ planet_data.pl_masse | default('N/A') }}</td></tr>
                     <tr><td>Density (g/cm&sup3;)</td><td>{{ planet_data.pl_dens | default('N/A') }}</td></tr>
-                    <tr><td>Surface Gravity (Earth g)</td><td>{{ planet_data.pl_eqt | default('N/A') }}</td></tr> <!-- Assuming pl_eqt might be surface gravity, or pl_grav if available -->
+                    <tr><td>Surface Gravity (Earth g)</td><td>{{ planet_data.surface_gravity_g | default('Not enough data to calculate') }}</td></tr>
                     <tr><td>Equilibrium Temperature (K)</td><td>{{ planet_data.pl_eqt | default('N/A') }}</td></tr>
                     <tr><td>Classification</td><td>{{ classification_display | default('N/A') }}</td></tr>
                 </tbody>

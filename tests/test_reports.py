@@ -516,12 +516,12 @@ def test_prepare_data_surface_gravity_errors(tmp_output_dir, caplog):
     caplog.set_level("WARNING")
     d1 = {"planet_data_dict": {"pl_name": "X5", "pl_masse": "bad", "pl_rade": "bad"}}
     r1 = reports._prepare_data_for_aggregated_reports([d1], tmp_output_dir)
-    assert r1[0]["surface_gravity_g"] == "N/A"
+    assert r1[0]["surface_gravity_g"] == "Not enough data to calculate"
     assert "Could not convert mass" in caplog.text
 
     d2 = {"planet_data_dict": {"pl_name": "X6", "pl_masse": 1, "pl_rade": 0}}
     r2 = reports._prepare_data_for_aggregated_reports([d2], tmp_output_dir)
-    assert "N/A" in r2[0]["surface_gravity_g"] or "0" in r2[0]["surface_gravity_g"]
+    assert r2[0]["surface_gravity_g"] == "Not enough data to calculate"
     assert "radius is zero or invalid" in caplog.text
 
 
