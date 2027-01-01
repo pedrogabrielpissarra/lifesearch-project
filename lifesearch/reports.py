@@ -193,6 +193,173 @@ def _valid_zone(inner, outer):
     return (inner, outer)
 
 
+def _display_text(value, default="N/A"):
+    """Readable text for report fields; never leak None/NaN literals."""
+    if value is None or isinstance(value, bool):
+        return default
+    try:
+        if pd.isna(value):
+            return default
+    except (TypeError, ValueError):
+        pass
+    text = str(value).strip()
+    if not text or text.lower() in {"none", "nan", "n/a", "null"}:
+        return default
+    return text
+
+
+def _positive_display(value, precision=".2f", default="N/A"):
+    number = _positive_or_none(value)
+    return default if number is None else f"{number:{precision}}"
+
+
+def _nonnegative_display(value, precision=".2f", default="N/A"):
+    number = to_float_or_none(value)
+    if number is None or number < 0:
+        return default
+    return f"{number:{precision}}"
+
+
+def _finite_display(value, precision=".2f", default="N/A"):
+    number = to_float_or_none(value)
+    return default if number is None else f"{number:{precision}}"
+
+
+def _metallicity_display(data):
+    """Metallicity from st_met (current NASA field), st_metfe as fallback.
+
+    The detailed Star Metallicity score reads st_met, so the value shown
+    next to it must come from the same field; reading only the legacy
+    st_metfe produced "N/A dex (90.00%)" in the summary report.
+    """
+    data = data if isinstance(data, dict) else {}
+    for key in ("st_met", "st_metfe"):
+        number = to_float_or_none(data.get(key))
+        if number is not None:
+            return f"{number:.2f}"
+    return "N/A"
+
+
+def _mass_earth_or_none(data):
+    raw = data.get("pl_masse")
+    if isinstance(raw, str):
+        raw = raw.strip().lstrip("<>")
+    mass = _positive_or_none(raw)
+    if mass is not None:
+        return mass
+    # pl_bmassj is in Jupiter masses: convert to Earth masses.
+    bmassj = _positive_or_none(data.get("pl_bmassj"))
+    return bmassj * 317.83 if bmassj is not None else None
+
+
+def surface_gravity_display(data):
+    """Surface gravity in Earth g: M/R^2 from Earth mass and radius.
+
+    Falls back to a legacy pl_grav already expressed in Earth g, and to
+    "Not enough data to calculate" when mass or radius is missing or
+    invalid.  Never reuse pl_eqt (equilibrium temperature) here: that
+    put "284.00" in K2-18 b's gravity field in the individual report.
+    """
+    data = data if isinstance(data, dict) else {}
+    mass = _mass_earth_or_none(data)
+    radius = _positive_or_none(data.get("pl_rade"))
+    if mass is not None and radius is not None:
+        return f"{mass / (radius ** 2):.2f}"
+    legacy = _positive_or_none(data.get("pl_grav"))
+    if legacy is not None:
+        return f"{legacy:.2f}"
+    if mass is None and _display_text(data.get("pl_masse")) != "N/A":
+        logger.warning(
+            "Could not convert mass (%r) or radius (%r) to float for "
+            "surface gravity calculation for %s.",
+            data.get("pl_masse"), data.get("pl_rade"),
+            data.get("pl_name", "Unknown Planet"))
+    elif radius is None and _display_text(data.get("pl_rade")) != "N/A":
+        logger.warning(
+            "Cannot calculate surface gravity for %s: radius is zero or "
+            "invalid (%r).", data.get("pl_name", "Unknown Planet"),
+            data.get("pl_rade"))
+    return INSUFFICIENT_DATA_TEXT
+
+
+def habitable_zone_description(data, hz_data_tuple, score_info=None):
+    """Readable habitable-zone position for the summary report.
+
+    The fifth element of hz_data_tuple is HZGallery's TEQA (a raw
+    equilibrium-temperature number), not a description: printing it put
+    "627.3" / "375.8" in the summary's Habitable Zone Position column.
+    Derive the description from the zone limits and the orbit instead,
+    with the same score the combined report shows.
+    """
+    data = data if isinstance(data, dict) else {}
+    orbit = _positive_or_none(data.get("pl_orbsmax"))
+    limits = []
+    legacy_text = None
+    if hz_data_tuple is not None:
+        try:
+            items = list(hz_data_tuple)
+        except TypeError:
+            items = []
+        limits = [_positive_or_none(v) for v in items[:4]]
+        if len(items) > 4 and isinstance(items[4], str):
+            candidate = _display_text(items[4])
+            # Only a genuine description, never a numeric string.
+            if candidate != "N/A" and to_float_or_none(candidate) is None:
+                legacy_text = candidate
+    while len(limits) < 4:
+        limits.append(None)
+    ohz_in, chz_in, chz_out, ohz_out = limits
+
+    score = None
+    if isinstance(score_info, dict):
+        score = to_float_or_none(score_info.get("score"))
+        if score_info.get("display") == INSUFFICIENT_DATA_TEXT:
+            score = None
+    if score is not None:
+        score = float(np.clip(score, 0, 100))
+
+    def with_score(text, derived_score):
+        shown = score if score is not None else derived_score
+        return f"{text} ({shown:.2f}%)" if shown is not None else text
+
+    if (orbit is not None and None not in limits
+            and ohz_in <= chz_in < chz_out <= ohz_out):
+        if chz_in <= orbit <= chz_out:
+            pct = (orbit - chz_in) / (chz_out - chz_in) * 100
+            return with_score(
+                f"In conservative habitable zone "
+                f"({pct:.0f}% of the way across it)", 95.0)
+        if ohz_in <= orbit <= ohz_out:
+            pct = (orbit - ohz_in) / (ohz_out - ohz_in) * 100
+            return with_score(
+                f"In optimistic habitable zone "
+                f"({pct:.0f}% of the way across it)", 65.0)
+        side = ("Inside inner edge of optimistic habitable zone"
+                if orbit < ohz_in else
+                "Outside outer edge of optimistic habitable zone")
+        return with_score(side, 20.0)
+
+    # No catalog limits: same luminosity fallback the detailed score uses.
+    log_lum = to_float_or_none(data.get("st_lum"))
+    if orbit is not None and log_lum is not None:
+        lum_linear = 10 ** log_lum
+        hz_in = math.sqrt(lum_linear / 1.1)
+        hz_out = math.sqrt(lum_linear / 0.53)
+        if hz_in <= orbit <= hz_out:
+            pct = (orbit - hz_in) / (hz_out - hz_in) * 100
+            return with_score(
+                f"In estimated habitable zone "
+                f"({pct:.0f}% of the way across it)", 80.0)
+        side = ("Inside inner edge of estimated habitable zone"
+                if orbit < hz_in else
+                "Outside outer edge of estimated habitable zone")
+        return with_score(side, 25.0)
+
+    if legacy_text is not None:
+        return with_score(legacy_text, None)
+    return INSUFFICIENT_DATA_TEXT
+
+
 def _habitable_zone_plot_data(planet_data, star_data, hz_limits):
     """Resolve the numbers behind the habitable-zone map.
 
@@ -700,15 +867,33 @@ def generate_planet_report_html(planet_data_dict, scores, sephi_scores, plots, t
                 if isinstance(data_tuple, tuple) and len(data_tuple) >= 2 and to_float_or_none(data_tuple[0]) is not None:
                     transformed_sephi_scores_list.append({"field": field, "value": data_tuple[0], "color": data_tuple[1]})
 
+        # Display copy: physical fields are validated (positive/finite)
+        # so raw catalog values never leak into the wrong field, and
+        # surface gravity is M/R^2, never the equilibrium temperature.
+        planet_data_for_template = dict(planet_data_dict)
+        planet_data_for_template["pl_name"] = _display_text(
+            planet_data_dict.get("pl_name"), "Unknown Planet")
+        planet_data_for_template["pl_rade"] = _positive_display(
+            planet_data_dict.get("pl_rade"))
+        _mass_earth = _mass_earth_or_none(planet_data_dict)
+        planet_data_for_template["pl_masse"] = (
+            f"{_mass_earth:.2f}" if _mass_earth is not None else "N/A")
+        planet_data_for_template["pl_dens"] = _positive_display(
+            planet_data_dict.get("pl_dens"))
+        planet_data_for_template["pl_eqt"] = _positive_display(
+            planet_data_dict.get("pl_eqt"))
+        planet_data_for_template["surface_gravity_g"] = (
+            surface_gravity_display(planet_data_dict))
+
         star_info_for_template = {
-            "name": planet_data_dict.get("hostname", "N/A"),
-            "type": planet_data_dict.get("st_spectype", "N/A"),
-            "temperature_k": format_float_field(planet_data_dict.get("st_teff"), ".0f"),
-            "radius_solar": format_float_field(planet_data_dict.get("st_rad")),
-            "mass_solar": format_float_field(planet_data_dict.get("st_mass")),
-            "luminosity_log_solar": format_float_field(planet_data_dict.get("st_lum")),
-            "age_gyr": format_float_field(planet_data_dict.get("st_age")),
-            "metallicity_dex": format_float_field(planet_data_dict.get("st_metfe"))
+            "name": _display_text(planet_data_dict.get("hostname")),
+            "type": _display_text(planet_data_dict.get("st_spectype")),
+            "temperature_k": _positive_display(planet_data_dict.get("st_teff"), ".0f"),
+            "radius_solar": _positive_display(planet_data_dict.get("st_rad")),
+            "mass_solar": _positive_display(planet_data_dict.get("st_mass")),
+            "luminosity_log_solar": _finite_display(planet_data_dict.get("st_lum")),
+            "age_gyr": _positive_display(planet_data_dict.get("st_age")),
+            "metallicity_dex": _metallicity_display(planet_data_dict)
         }
         sy_dist_pc = to_float_or_none(planet_data_dict.get("sy_dist"))
         if sy_dist_pc is not None and sy_dist_pc >= 0:
@@ -717,10 +902,10 @@ def generate_planet_report_html(planet_data_dict, scores, sephi_scores, plots, t
             star_info_for_template["distance_ly"] = "N/A"
 
         orbit_info_for_template = {
-            "semi_major_axis_au": format_float_field(planet_data_dict.get("pl_orbsmax")),
-            "period_days": format_float_field(planet_data_dict.get("pl_orbper")),
-            "eccentricity": format_float_field(planet_data_dict.get("pl_orbeccen")),
-            "inclination_deg": format_float_field(planet_data_dict.get("pl_orbincl"))
+            "semi_major_axis_au": _positive_display(planet_data_dict.get("pl_orbsmax")),
+            "period_days": _positive_display(planet_data_dict.get("pl_orbper")),
+            "eccentricity": _nonnegative_display(planet_data_dict.get("pl_orbeccen")),
+            "inclination_deg": _finite_display(planet_data_dict.get("pl_orbincl"))
         }
 
         travel_curiosities_for_template = {}
@@ -748,12 +933,14 @@ def generate_planet_report_html(planet_data_dict, scores, sephi_scores, plots, t
             travel_curiosities_for_template["scenario_3_time"] = "N/A"
 
         context = {
-            "planet_data": planet_data_dict,
-            "planet_info": planet_data_dict,
+            "planet_data": planet_data_for_template,
+            "planet_info": planet_data_for_template,
             "orbit_info": orbit_info_for_template,
             "star_info": star_info_for_template,
             "travel_curiosities": travel_curiosities_for_template,
-            "classification_display": planet_data_dict.get("classification_final_display", planet_data_dict.get("classification", "N/A")),
+            "classification_display": _display_text(
+                planet_data_dict.get("classification_final_display")
+                or planet_data_dict.get("classification")),
             "scores": transformed_scores_list,
             "sephi_scores": transformed_sephi_scores_list,
             "astrobiology": astrobiology or planet_data_dict.get("astrobiology"),
@@ -948,6 +1135,7 @@ def get_score_info(scores_dict, field_name):
         except (TypeError, ValueError):
             return {"score": default_numeric_score, "color": default_color,
                     "text": default_text, "display": default_text}
+        _score_float = float(np.clip(_score_float, 0, 100))
         return {
             "score": _score_float,
             "color": score_dict.get("color", default_color),
@@ -970,6 +1158,8 @@ def get_score_info(scores_dict, field_name):
         numeric_val_for_format = float(raw_score_value)
         if not math.isfinite(numeric_val_for_format):
             raise ValueError("non-finite score")
+        numeric_val_for_format = float(
+            np.clip(numeric_val_for_format, 0, 100))
     except (ValueError, TypeError):
         logger.warning(f"Score value '{raw_score_value}' for field '{field_name}' is not a valid number.")
         return {"score": default_numeric_score, "color": default_color,
@@ -1066,6 +1256,8 @@ def _prepare_data_for_aggregated_reports(all_planets_report_data, output_dir):
             numeric_val_for_format = float(raw_score_value)
             if not math.isfinite(numeric_val_for_format):
                 raise ValueError("non-finite score")
+            numeric_val_for_format = float(
+                np.clip(numeric_val_for_format, 0, 100))
         except (ValueError, TypeError):
             logger.warning(f"Score value '{raw_score_value}' for field '{field_name}' is not a valid number.")
             return {"score": default_numeric_score, "color": default_color,
@@ -1171,10 +1363,10 @@ def _prepare_data_for_aggregated_reports(all_planets_report_data, output_dir):
             "System_Age": get_score_info(scores_processed, "System Age"),
             # >>>>> Should use stellar_activity_score_val and stellar_activity_desc_for_log <<<<<
             "Stellar_Activity": {
-                # Supose that the score is already between 0 and 100
                 "score": stellar_activity_score_val,
                 "color": get_color_for_percentage(stellar_activity_score_val),
-                "text": stellar_activity_desc_for_log,  # Trying to use the description from the logic above
+                "text": stellar_activity_desc_for_log,
+                "display": f"{stellar_activity_score_val:.2f}%",
             },
             "Orbital_Eccentricity": get_score_info(scores_processed, "Orbital Eccentricity"),
             # >>>>> USE enriched_details <<<<<
@@ -1182,16 +1374,10 @@ def _prepare_data_for_aggregated_reports(all_planets_report_data, output_dir):
                 enriched_details, "atmosphere_potential"),
             "Liquid_Water_Potential": _enriched_score_info(
                 enriched_details, "liquid_water_potential"),
-            "Magnetic_Activity": {
-                "score": np.clip(float(enriched_details.get("magnetic_activity_score", 0.0)), 0, 100),
-                "color": get_color_for_percentage(float(enriched_details.get("magnetic_activity_score", 0.0))),
-                "text": enriched_details.get("magnetic_activity_desc", "N/A")
-            },
-            "Presence_of_Moons": {
-                "score": np.clip(float(enriched_details.get("presence_of_moons_score", 0.0)), 0, 100),
-                "color": get_color_for_percentage(float(enriched_details.get("presence_of_moons_score", 0.0))),
-                "text": enriched_details.get("presence_of_moons_desc", "N/A")
-            },
+            "Magnetic_Activity": _enriched_score_info(
+                enriched_details, "magnetic_activity"),
+            "Presence_of_Moons": _enriched_score_info(
+                enriched_details, "presence_of_moons"),
             # "Magnetic_Activity": get_score_info(scores_processed, "Magnetic Activity"),
             "Habitable_Zone_Position": get_score_info(scores_processed, "Habitable Zone Position"),
             "Temperature": get_score_description(scores_processed, "Temperature", classification_text),
@@ -1223,6 +1409,9 @@ def _prepare_data_for_aggregated_reports(all_planets_report_data, output_dir):
                 if key in sephi_processed and isinstance(sephi_processed[key], (list, tuple)) and len(sephi_processed[key]) >= 1:
                     try:
                         score = float(sephi_processed[key][0])
+                        if not math.isfinite(score):
+                            raise ValueError("non-finite SEPHI score")
+                        score = float(np.clip(score, 0, 100))
                         color = sephi_processed[key][1] if len(sephi_processed[key]) > 1 and isinstance(sephi_processed[key][1], str) else get_color_for_percentage(score)
                         text = str(score) if len(sephi_processed[key]) <= 2 else str(sephi_processed[key][2])
                         sephi_scores_for_template[display_key] = {
@@ -1327,44 +1516,17 @@ def _prepare_data_for_aggregated_reports(all_planets_report_data, output_dir):
             except (ValueError, TypeError):
                 logger.warning(f"Could not calculate travel times for {planet_name_for_log} due to distance conversion error for sy_dist: {sy_dist_pc}")
 
-        # Obtain HZ description
-        hz_description = "N/A"
-        if hz_data_tuple_raw and len(hz_data_tuple_raw) > 4 and pd.notna(hz_data_tuple_raw[4]):
-            hz_description = str(hz_data_tuple_raw[4])
+        # Habitable-zone position as a readable description with the
+        # same score the combined report shows.  The tuple's fifth
+        # element is HZGallery TEQA (a raw number), never print it.
+        hz_description = habitable_zone_description(
+            planet_raw_TAP_data, hz_data_tuple_raw,
+            scores_for_template.get("Habitable_Zone_Position"))
 
-        # Calculate surface gravity if not available
-        surface_gravity_value_str = "N/A"
-        raw_pl_grav = planet_raw_TAP_data.get("pl_grav")
-        if pd.notna(raw_pl_grav):
-            surface_gravity_value_str = format_float_field(raw_pl_grav, ".2f")
-        else:
-            raw_pl_masse = planet_raw_TAP_data.get("pl_masse")
-            if not pd.notna(raw_pl_masse):
-                # pl_bmassj is in Jupiter masses: convert to Earth masses
-                _bmassj = planet_raw_TAP_data.get("pl_bmassj")
-                try:
-                    _bmassj_float = float(str(_bmassj).replace(",", "."))
-                    raw_pl_masse = (_bmassj_float * 317.83
-                                    if math.isfinite(_bmassj_float)
-                                    and _bmassj_float > 0 else None)
-                except (TypeError, ValueError):
-                    raw_pl_masse = None
-            raw_pl_rade = planet_raw_TAP_data.get("pl_rade")
-            if pd.notna(raw_pl_masse) and pd.notna(raw_pl_rade):
-                try:
-                    mass_earth_str = str(raw_pl_masse)
-                    if mass_earth_str.startswith("<"):
-                        mass_earth_str = mass_earth_str.lstrip("<")
-                    mass_earth = float(mass_earth_str)
-                    radius_earth = float(str(raw_pl_rade))
-                    if radius_earth > 0:
-                        calculated_gravity = mass_earth / (radius_earth ** 2)
-                        surface_gravity_value_str = format_float_field(calculated_gravity, ".2f")
-                        logger.info(f"Calculated surface gravity for {planet_name_for_log}: {surface_gravity_value_str} g (M={mass_earth} M⊕, R={radius_earth} R⊕)")
-                    else:
-                        logger.warning(f"Cannot calculate surface gravity for {planet_name_for_log}: radius is zero or invalid ({radius_earth}).")
-                except (ValueError, TypeError) as e_calc:
-                    logger.warning(f"Could not convert mass ('{raw_pl_masse}') or radius ('{raw_pl_rade}') to float for surface gravity calculation for {planet_name_for_log}. Error: {e_calc}")
+        # Surface gravity in Earth g (M/R^2), same helper as the
+        # individual report; never the equilibrium temperature.
+        surface_gravity_value_str = surface_gravity_display(
+            planet_raw_TAP_data)
 
         # Add discovery data
         discovery_method = find_key_insensitive(planet_raw_TAP_data, "discoverymethod")
@@ -1381,21 +1543,24 @@ def _prepare_data_for_aggregated_reports(all_planets_report_data, output_dir):
             "dkin": "Disk Kinematics",
             "etv": "Eclipse Timing Variations"
         }
-        discovery_method = method_map.get(str(discovery_method).lower(), str(discovery_method))
+        discovery_method = method_map.get(
+            str(discovery_method).lower(), _display_text(discovery_method))
         logger.debug(f"Planet {planet_name_for_log}: Discovery Method - NASA (discoverymethod): {planet_raw_TAP_data.get('discoverymethod')}, NASA (disc_method): {planet_raw_TAP_data.get('disc_method')}, Selected: {discovery_method}")
 
         discovery_year = find_key_insensitive(planet_raw_TAP_data, "disc_year")
-        discovery_year = discovery_year if discovery_year is not None and not pd.isna(discovery_year) and str(discovery_year).strip().lower() != "n/a" else "N/A"
+        _year_num = to_float_or_none(discovery_year)
+        discovery_year = (str(int(_year_num)) if _year_num is not None
+                          else _display_text(discovery_year))
         logger.debug(f"Planet {planet_name_for_log}: Discovery Year - NASA (disc_year): {planet_raw_TAP_data.get('disc_year')}, Selected: {discovery_year}")
 
         discovery_facility = find_key_insensitive(planet_raw_TAP_data, "disc_facility")
         if discovery_facility is None or pd.isna(discovery_facility) or str(discovery_facility).strip().lower() == "n/a":
             discovery_facility = find_key_insensitive(planet_raw_TAP_data, "disc_instrument")
-        discovery_facility = discovery_facility if discovery_facility is not None and not pd.isna(discovery_facility) and str(discovery_facility).strip().lower() != "n/a" else "N/A"
+        discovery_facility = _display_text(discovery_facility)
         logger.debug(f"Planet {planet_name_for_log}: Discovery Instrument - NASA (disc_instrument): {planet_raw_TAP_data.get('disc_instrument')}, Selected: {discovery_facility}")
 
         discovery_telescope = find_key_insensitive(planet_raw_TAP_data, "disc_telescope")
-        discovery_telescope = discovery_telescope if discovery_telescope is not None and not pd.isna(discovery_telescope) and str(discovery_telescope).strip().lower() != "n/a" else "N/A"
+        discovery_telescope = _display_text(discovery_telescope)
         logger.debug(f"Planet {planet_name_for_log}: Discovery Telescope - NASA (disc_telescope): {planet_raw_TAP_data.get('disc_telescope')}, Selected: {discovery_telescope}")
 
         # Add coordinates data
@@ -1412,22 +1577,23 @@ def _prepare_data_for_aggregated_reports(all_planets_report_data, output_dir):
         right_ascension = find_key_insensitive(planet_raw_TAP_data, "S_RA_STR")
         if right_ascension is None or pd.isna(right_ascension) or str(right_ascension).strip().lower() == "n/a":
             right_ascension = find_key_insensitive(planet_raw_TAP_data, "rastr")
-        right_ascension = right_ascension if right_ascension is not None and not pd.isna(right_ascension) and str(right_ascension).strip().lower() != "n/a" else "N/A"
+        right_ascension = _display_text(right_ascension)
 
         declination = find_key_insensitive(planet_raw_TAP_data, "S_DEC_STR")
         if declination is None or pd.isna(declination) or str(declination).strip().lower() == "n/a":
             declination = find_key_insensitive(planet_raw_TAP_data, "decstr")
-        declination = declination if declination is not None and not pd.isna(declination) and str(declination).strip().lower() != "n/a" else "N/A"
+        declination = _display_text(declination)
 
         # Prepare star info for template
         star_info = {
-            "temperature_k": format_float_field(planet_raw_TAP_data.get("st_teff"), ".0f"),
-            "radius_solar": format_float_field(planet_raw_TAP_data.get("st_rad")),
-            "mass_solar": format_float_field(planet_raw_TAP_data.get("st_mass")),
-            "luminosity_log_solar": format_float_field(planet_raw_TAP_data.get("st_lum")),
-            "age_gyr": format_float_field(planet_raw_TAP_data.get("st_age")),
-            "metallicity_dex": format_float_field(planet_raw_TAP_data.get("st_metfe")),
-            "constellation": find_key_insensitive(planet_raw_TAP_data, "S_CONSTELLATION") or "N/A"
+            "temperature_k": _positive_display(planet_raw_TAP_data.get("st_teff"), ".0f"),
+            "radius_solar": _positive_display(planet_raw_TAP_data.get("st_rad")),
+            "mass_solar": _positive_display(planet_raw_TAP_data.get("st_mass")),
+            "luminosity_log_solar": _finite_display(planet_raw_TAP_data.get("st_lum")),
+            "age_gyr": _positive_display(planet_raw_TAP_data.get("st_age")),
+            "metallicity_dex": _metallicity_display(planet_raw_TAP_data),
+            "constellation": _display_text(
+                find_key_insensitive(planet_raw_TAP_data, "S_CONSTELLATION"))
         }
         sy_dist_pc = planet_raw_TAP_data.get("sy_dist")
         if pd.notna(sy_dist_pc):
@@ -1441,30 +1607,23 @@ def _prepare_data_for_aggregated_reports(all_planets_report_data, output_dir):
         else:
             star_info["distance_ly"] = "N/A"
 
-        _mass_for_display = planet_raw_TAP_data.get("pl_masse")
-        if not pd.notna(_mass_for_display):
-            try:
-                _bmassj_float = float(str(planet_raw_TAP_data.get("pl_bmassj")).replace(",", "."))
-                _mass_for_display = (_bmassj_float * 317.83
-                                     if math.isfinite(_bmassj_float)
-                                     and _bmassj_float > 0 else None)
-            except (TypeError, ValueError):
-                _mass_for_display = None
+        _mass_for_display = _mass_earth_or_none(planet_raw_TAP_data)
 
         # Prepare final data for template
         data_for_template = {
-            "planet_name": planet_raw_TAP_data.get("pl_name", "N/A"),
-            "classification": classification_text,
-            "star_type": planet_raw_TAP_data.get("st_spectype", "N/A"),
+            "planet_name": _display_text(
+                planet_raw_TAP_data.get("pl_name"), "Unknown Planet"),
+            "classification": _display_text(classification_text),
+            "star_type": _display_text(planet_raw_TAP_data.get("st_spectype")),
             "distance_light_years": distance_ly_str,
-            "equilibrium_temp_k": format_float_field(planet_raw_TAP_data.get("pl_eqt"), ".0f"),
-            "planet_radius_earth": format_float_field(planet_raw_TAP_data.get("pl_rade")),
-            "planet_mass_earth": format_float_field(_mass_for_display, ".2f"),
-            "planet_density_gcm3": format_float_field(planet_raw_TAP_data.get("pl_dens")),
+            "equilibrium_temp_k": _positive_display(planet_raw_TAP_data.get("pl_eqt"), ".0f"),
+            "planet_radius_earth": _positive_display(planet_raw_TAP_data.get("pl_rade")),
+            "planet_mass_earth": _positive_display(_mass_for_display),
+            "planet_density_gcm3": _positive_display(planet_raw_TAP_data.get("pl_dens")),
             "surface_gravity_g": surface_gravity_value_str,
-            "orbital_period_days": format_float_field(planet_raw_TAP_data.get("pl_orbper")),
-            "semi_major_axis_au": format_float_field(planet_raw_TAP_data.get("pl_orbsmax")),
-            "eccentricity": format_float_field(planet_raw_TAP_data.get("pl_orbeccen")),
+            "orbital_period_days": _positive_display(planet_raw_TAP_data.get("pl_orbper")),
+            "semi_major_axis_au": _positive_display(planet_raw_TAP_data.get("pl_orbsmax")),
+            "eccentricity": _nonnegative_display(planet_raw_TAP_data.get("pl_orbeccen")),
             "travel_curiosities": travel_details,
             "habitable_zone_description": hz_description,
             "scores": scores_for_template,
@@ -1473,16 +1632,16 @@ def _prepare_data_for_aggregated_reports(all_planets_report_data, output_dir):
             "star_info": star_info,
             "magnetic_activity_score": enriched_details.get("magnetic_activity_score", 0.0),
             "presence_of_moons_score": enriched_details.get("presence_of_moons_score", 0.0),
-            "atmosphere_potential_desc": enriched_details.get("atmosphere_potential_desc", "N/A"),
-            "liquid_water_potential_desc": enriched_details.get("liquid_water_potential_desc", "N/A"),
-            "magnetic_activity_desc": enriched_details.get("magnetic_activity_desc", "N/A"),
-            "presence_of_moons_desc": enriched_details.get("presence_of_moons_desc", "N/A"),
+            "atmosphere_potential_desc": _display_text(enriched_details.get("atmosphere_potential_desc")),
+            "liquid_water_potential_desc": _display_text(enriched_details.get("liquid_water_potential_desc")),
+            "magnetic_activity_desc": _display_text(enriched_details.get("magnetic_activity_desc")),
+            "presence_of_moons_desc": _display_text(enriched_details.get("presence_of_moons_desc")),
             "discovery_method": discovery_method,
             "discovery_year": discovery_year,
             "discovery_facility": discovery_facility,
             "discovery_telescope": discovery_telescope,
-            "x_pixel_ra": format_float_field(x_pixel_ra, ".5f"),
-            "y_pixel_dec": format_float_field(y_pixel_dec, ".5f"),
+            "x_pixel_ra": _finite_display(x_pixel_ra, ".5f"),
+            "y_pixel_dec": _finite_display(y_pixel_dec, ".5f"),
             "right_ascension": right_ascension,
             "declination": declination
         }
