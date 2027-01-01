@@ -75,6 +75,9 @@
                 <a class="nav-link {{ 'active' if request.endpoint == 'configure' else '' }}" href="{{ url_for('routes.configure') }}">
                     <i class="bi bi-sliders"></i> Configure Weights
                 </a>
+                <a class="nav-link {{ 'active' if request.endpoint == 'routes.how_to_use' else '' }}" href="{{ url_for('routes.how_to_use') }}">
+                    <i class="bi bi-question-circle"></i> How to Use
+                </a>
             </nav>
         </header>
 

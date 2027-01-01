@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card planet-card">
+    <div class="card-body">
+        <h2 class="card-title"><i class="bi bi-question-circle"></i> How to Use LifeSearch</h2>
+        <p class="lead">
+            LifeSearch compares exoplanets side by side using real catalog data,
+            habitability indexes and charts &mdash; and it always shows you where
+            each number came from.
+        </p>
+
+        <h3 class="mt-4">What LifeSearch is for</h3>
+        <p>
+            Thousands of exoplanets are known, but their data is scattered across
+            catalogs and often incomplete. LifeSearch brings that data together in
+            one place so you can ask a simple question about any planet:
+            <em>how Earth-like and how promising for life does it look, given what
+            we actually know?</em> It answers with several complementary indexes
+            (ESI, SPH, PHI, SEPHI and ABI, explained below), charts and reports
+            you can share &mdash; never hiding missing data behind a fake zero.
+        </p>
+        <p>
+            It is a comparison and exploration tool, not a verdict: a high score
+            does not prove a planet has life, and a low score does not prove it
+            does not. The scores help you see <em>why</em> a planet looks
+            interesting, and what we still do not know about it.
+        </p>
+
+        <h3 class="mt-4">Who it is for</h3>
+        <ul>
+            <li><strong>Researchers</strong> who want a quick, transparent first
+                look at candidate planets before deeper modelling.</li>
+            <li><strong>Students</strong> learning how habitability is assessed,
+                with every factor labelled by how solid its data is.</li>
+            <li><strong>Amateur astronomers</strong> choosing interesting targets
+                and understanding the planets behind the names.</li>
+            <li><strong>Citizen scientists</strong> &mdash; for example people
+                analysing transit light curves &mdash; who want context on the
+                planets they help observe.</li>
+            <li><strong>The simply curious</strong>: anyone who has wondered
+                which known worlds look most like home.</li>
+        </ul>
+
+        <h3 class="mt-4">Use cases</h3>
+        <ul>
+            <li><strong>Compare habitability candidates.</strong> Put four or five
+                planets side by side (try Kepler-22 b, Kepler-452 b, LHS 1140 b
+                and TRAPPIST-1 e) and read the summary and combined reports,
+                including the index radar chart.</li>
+            <li><strong>Test hypotheses by supposing values.</strong> Many planets
+                are missing a mass, a radius or an age. Edit the fields, suppose
+                a value from a paper you read, and see how the indexes respond
+                &mdash; your assumption is always labelled as yours.</li>
+            <li><strong>Prepare an observation or a target list.</strong> Check
+                which planets have measured atmospheres, which sit in the
+                habitable zone, and where the data gaps are, before spending
+                telescope time.</li>
+            <li><strong>Teaching and outreach.</strong> The charts &mdash;
+                habitable-zone map, mass&ndash;radius diagram, temperature vs
+                insolation, ESI histogram against the whole catalog &mdash; make
+                good slides and classroom material.</li>
+            <li><strong>Citizen science.</strong> Look up a planet from a
+                light-curve project, see its indexes and astrobiology factors,
+                and bring informed questions back to your community.</li>
+        </ul>
+
+        <h3 class="mt-4">Step by step</h3>
+
+        <h4 class="mt-3">1. Search for planets</h4>
+        <p>
+            On the <a href="{{ url_for('routes.index') }}">Search</a> page, type
+            one or more planet names (for example <code>Kepler-22 b</code> or
+            <code>K2-18 b</code>). Autocomplete suggests names as you type.
+            Comparing four or five planets at a time works well. Click
+            <strong>Search Planets</strong> and a card appears for each planet.
+        </p>
+
+        <h4 class="mt-3">2. Review and edit the parameters</h4>
+        <p>
+            Each planet card has tabs (Orbital, Physical, Star, Astrobiology)
+            with editable fields. If a value is missing, you can suppose one
+            &mdash; for example a mass from a recent study &mdash; and the
+            indexes recalculate. Clearing a field means &ldquo;unknown&rdquo;:
+            LifeSearch will not silently refill it, and any score that needs it
+            shows <em>Not enough data to calculate</em> instead of a misleading
+            zero. Decimal commas are accepted (<code>1,5</code> works).
+        </p>
+
+        <h4 class="mt-3">3. Explore the Astrobiology tab</h4>
+        <p>
+            The Astrobiology tab adds an opt-in layer, the
+            <strong>Astrobiology Index (ABI)</strong>, next to the classic
+            indexes &mdash; it never changes them. Each factor (liquid water
+            potential, magnetic activity, atmosphere retention, life compounds,
+            tidal locking, evolutionary time, long-term stability and chemical
+            disequilibrium) carries a badge showing how solid it is:
+        </p>
+        <ul>
+            <li><span class="badge bg-success">measured</span> &mdash; real
+                detection data, for example molecules found in the atmosphere
+                (from the ExoAtmospheres database). Measured always wins over
+                an estimate.</li>
+            <li><span class="badge bg-secondary">estimated</span> &mdash;
+                calculated from other known quantities, with the basis shown
+                under the factor. An estimate never disguises itself as a
+                measurement.</li>
+            <li><span class="badge bg-secondary">assumed by user</span> &mdash;
+                a score you supposed yourself (0&ndash;100), for example based
+                on a study you read.</li>
+            <li><span class="badge bg-secondary">no data</span> &mdash; nothing
+                to base the factor on. It starts switched off and stays out of
+                the calculation; it is never counted as zero.</li>
+        </ul>
+        <p>
+            Use the toggle to include or exclude a factor, or type your own
+            supposed score. The ABI is the average of the included factors and
+            always states its coverage, such as <em>based on 7 of 8
+            factors</em>. With fewer than three factors it is shown in grey
+            with a low-coverage warning &mdash; interpret it with caution.
+        </p>
+
+        <h4 class="mt-3">4. Generate the reports</h4>
+        <p>
+            Click <strong>Generate Reports</strong> (it can take a few seconds;
+            the spinner shows it is working). You get:
+        </p>
+        <ul>
+            <li><strong>Individual reports</strong> &mdash; one per planet, with
+                data tables, scores and charts (habitable-zone map,
+                mass&ndash;radius, temperature vs insolation, ESI histogram
+                against the catalog).</li>
+            <li><strong>Summary report</strong> &mdash; the key scores of all
+                planets side by side, with the index radar chart.</li>
+            <li><strong>Combined report</strong> &mdash; the detailed
+                comparison, factor by factor.</li>
+        </ul>
+
+        <h4 class="mt-3">5. Configure Weights (optional)</h4>
+        <p>
+            The <a href="{{ url_for('routes.configure') }}">Configure
+            Weights</a> page lets you change how much each factor counts in the
+            ESI and PHI for each planet, with a reference table updating as you
+            move the sliders. It is a way to ask &ldquo;what if I care more
+            about the orbit than the size?&rdquo; &mdash; the default weights
+            are one click away with Reset.
+        </p>
+
+        <h3 class="mt-4">The indexes, in plain language</h3>
+        <ul>
+            <li><strong>ESI (Earth Similarity Index)</strong> &mdash; how
+                similar the planet is to Earth in size, density and
+                temperature. 100% would be a twin of Earth.</li>
+            <li><strong>SPH (Standard Primary Habitability)</strong> &mdash; a
+                broad habitability score combining planet and star factors.</li>
+            <li><strong>PHI (Planetary Habitability Index)</strong> &mdash;
+                focuses on a solid surface, stable energy from the star, life
+                compounds and a stable orbit.</li>
+            <li><strong>SEPHI</strong> &mdash; a statistical habitability index
+                with four levels (surface, atmosphere, water, magnetic field);
+                it needs more data, so it is often unavailable.</li>
+            <li><strong>ABI (Astrobiology Index)</strong> &mdash; LifeSearch's
+                own opt-in layer described above, built to separate measured
+                facts from estimates and assumptions.</li>
+        </ul>
+        <p>
+            No single index tells the whole story &mdash; that is why LifeSearch
+            shows them together, with their coverage and their sources.
+        </p>
+
+        <h3 class="mt-4">Where the data comes from</h3>
+        <ul>
+            <li><strong>NASA Exoplanet Archive</strong> &mdash; the primary
+                source for planet and star parameters.</li>
+            <li><strong>Habitable Worlds Catalog (HWC)</strong>, PHL &mdash;
+                fallback data, autocomplete and the ESI histogram.</li>
+            <li><strong>HZGallery</strong> &mdash; habitable-zone limits.</li>
+            <li><strong>ExoAtmospheres</strong> (Instituto de Astrof&iacute;sica
+                de Canarias) &mdash; real molecular detections that feed the
+                <span class="badge bg-success">measured</span> ABI factors.</li>
+        </ul>
+        <p>
+            Catalogs are checked for updates automatically and validated before
+            replacing the local copy; if an update fails, the previous catalog
+            keeps working. When sources disagree or data is missing, LifeSearch
+            says so instead of inventing a value.
+        </p>
+
+        <h3 class="mt-4">Honest limits</h3>
+        <ul>
+            <li>Scores compare planets; they do not detect life.</li>
+            <li>Catalogs age: a planet's parameters can change with new
+                observations, and some catalogs are updated rarely.</li>
+            <li>Estimates are only as good as their inputs &mdash; always check
+                the badge and the basis under each factor.</li>
+        </ul>
+        <p>
+            Ready? Head to the <a href="{{ url_for('routes.index') }}">Search</a>
+            page and try <code>K2-18 b</code> (it has measured molecules) against
+            <code>Kepler-22 b</code>.
+        </p>
+    </div>
+</div>
+{% endblock %}

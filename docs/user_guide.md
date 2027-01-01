@@ -128,6 +128,9 @@ For production deployment:
 
 ## 3. Usage Instructions
 
+> New to LifeSearch? The application itself has a **How to Use** page (`/how-to-use`, linked in the header) explaining what LifeSearch is for, who it is for, use cases and a step-by-step walkthrough in plain language.
+
+
 The LifeSearch Web Application allows you to search for exoplanets, configure habitability weights, and generate detailed reports with visualizations. Below is a step-by-step guide based on the current user experience.
 
 ### 3.1. Home Page (`/` or `/index`)
