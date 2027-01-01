@@ -4,6 +4,7 @@
 <div class="pt-4">
     <h2>Configure Weights</h2>
     <p class="lead">Adjust weights (0.0 to 1.0) for each factor used in habitability calculations. Default values are 1.0 for general factors and 0.25 for PHI components.</p>
+    <p class="text-muted">Size, Density and Habitable Zone weights affect the ESI; the PHI factor weights affect the PHI. SPH and SEPHI are not weighted. The remaining habitability factors are saved but do not change any score yet.</p>
 
 <!-- New section for reference values -->
 <div class="card mb-4">
@@ -26,8 +27,8 @@
                         {% for planet in reference_values %}
                             <tr>
                                 <td>{{ planet.name }}</td>
-                                <td>{{ "%.2f"|format(planet.esi) }}%</td>
-                                <td>{{ "%.2f"|format(planet.phi) }}%</td>
+                                <td>{% if planet.esi is not none %}{{ "%.2f"|format(planet.esi) }}%{% else %}Not enough data to calculate{% endif %}</td>
+                                <td>{% if planet.phi is not none %}{{ "%.2f"|format(planet.phi) }}%{% else %}Not enough data to calculate{% endif %}</td>
                                 <td>{{ planet.classification }}</td>
                             </tr>
                         {% endfor %}
@@ -85,7 +86,7 @@ const DEFAULT_HAB_WEIGHTS = JSON.parse('{{ default_hab_weights_json|safe }}');
 const DEFAULT_PHI_WEIGHTS = JSON.parse('{{ default_phi_weights_json|safe }}');
 const CURRENT_GLOBAL_HAB_WEIGHTS = JSON.parse('{{ current_global_hab_weights_json|safe }}');
 const CURRENT_GLOBAL_PHI_WEIGHTS = JSON.parse('{{ current_global_phi_weights_json|safe }}');
-const CURRENT_PLANET_SPECIFIC_WEIGHTS = JSON.parse('{{ current_planet_specific_weights_json|safe }}');
+let CURRENT_PLANET_SPECIFIC_WEIGHTS = JSON.parse('{{ current_planet_specific_weights_json|safe }}');
 const INITIAL_HAB_WEIGHTS = JSON.parse('{{ initial_hab_weights_json|safe }}');
 const INITIAL_PHI_WEIGHTS = JSON.parse('{{ initial_phi_weights_json|safe }}');
 const USE_INDIVIDUAL_WEIGHTS_ON_LOAD = {{ use_individual_weights_val|lower }};
@@ -156,23 +157,15 @@ document.addEventListener('DOMContentLoaded', function() {
         }
 
         const displayNameKey = factorDef.label;
+        const savedCategory = category === 'hab' ? 'habitability' : 'phi';
 
-        // Use initial weights for PHI and HAB if available
-        if (category === 'hab' && INITIAL_HAB_WEIGHTS[planetNormalizedName] && INITIAL_HAB_WEIGHTS[planetNormalizedName][displayNameKey] !== undefined) {
-            console.log(`Using INITIAL_HAB_WEIGHTS for ${planetNormalizedName}, ${displayNameKey}: ${INITIAL_HAB_WEIGHTS[planetNormalizedName][displayNameKey]}`);
-            return INITIAL_HAB_WEIGHTS[planetNormalizedName][displayNameKey];
-        }
-        if (category === 'phi' && INITIAL_PHI_WEIGHTS[planetNormalizedName] && INITIAL_PHI_WEIGHTS[planetNormalizedName][displayNameKey] !== undefined) {
-            console.log(`Using INITIAL_PHI_WEIGHTS for ${planetNormalizedName}, ${displayNameKey}: ${INITIAL_PHI_WEIGHTS[planetNormalizedName][displayNameKey]}`);
-            return INITIAL_PHI_WEIGHTS[planetNormalizedName][displayNameKey];
-        }
-
+        // Sliders must show the effective weight: the saved individual
+        // weight when there is one, otherwise the global weight below.
         if (CURRENT_PLANET_SPECIFIC_WEIGHTS &&
             CURRENT_PLANET_SPECIFIC_WEIGHTS[planetNormalizedName] &&
-            CURRENT_PLANET_SPECIFIC_WEIGHTS[planetNormalizedName][category] &&
-            CURRENT_PLANET_SPECIFIC_WEIGHTS[planetNormalizedName][category][displayNameKey] !== undefined) {
-            console.log(`Using CURRENT_PLANET_SPECIFIC_WEIGHTS for ${planetNormalizedName}, ${displayNameKey}: ${CURRENT_PLANET_SPECIFIC_WEIGHTS[planetNormalizedName][category][displayNameKey]}`);
-            return CURRENT_PLANET_SPECIFIC_WEIGHTS[planetNormalizedName][category][displayNameKey];
+            CURRENT_PLANET_SPECIFIC_WEIGHTS[planetNormalizedName][savedCategory] &&
+            CURRENT_PLANET_SPECIFIC_WEIGHTS[planetNormalizedName][savedCategory][displayNameKey] !== undefined) {
+            return CURRENT_PLANET_SPECIFIC_WEIGHTS[planetNormalizedName][savedCategory][displayNameKey];
         }
 
         const globalCategoryWeights = category === 'hab' ? CURRENT_GLOBAL_HAB_WEIGHTS : CURRENT_GLOBAL_PHI_WEIGHTS;
@@ -288,19 +281,12 @@ document.addEventListener('DOMContentLoaded', function() {
 
                 let currentPlanetHabWeights = {};
                 let currentPlanetPhiWeights = {};
-                let hasChanges = false;
-
-                const initialHab = INITIAL_HAB_WEIGHTS[planetNormalizedName] || {};
-                const initialPhi = INITIAL_PHI_WEIGHTS[planetNormalizedName] || {};
 
                 habFactorDefinitions.forEach(factorDef => {
                     const inputElement = card.querySelector(`.planet-weight-input[data-weight-type="hab"][data-weight-key="${factorDef.key}"]`);
                     if (inputElement) {
                         const val = parseFloat(inputElement.value);
-                        currentPlanetHabWeights[factorDef.label] = val;
-                        if (Math.abs(val - (initialHab[factorDef.label] ?? factorDef.defaultVal)) > 1e-9) {
-                            hasChanges = true;
-                        }
+                        if (Number.isFinite(val)) currentPlanetHabWeights[factorDef.label] = val;
                     }
                 });
 
@@ -308,22 +294,17 @@ document.addEventListener('DOMContentLoaded', function() {
                     const inputElement = card.querySelector(`.planet-weight-input[data-weight-type="phi"][data-weight-key="${factorDef.key}"]`);
                     if (inputElement) {
                         const val = parseFloat(inputElement.value);
-                        currentPlanetPhiWeights[factorDef.label] = val;
-                        if (Math.abs(val - (initialPhi[factorDef.label] ?? factorDef.defaultVal)) > 1e-9) {
-                            hasChanges = true;
-                        }
+                        if (Number.isFinite(val)) currentPlanetPhiWeights[factorDef.label] = val;
                     }
                 });
 
-                if (hasChanges) {
-                    collectedWeights[planetNormalizedName] = {
-                        habitability: currentPlanetHabWeights,
-                        phi: currentPlanetPhiWeights
-                    };
-                }
+                collectedWeights[planetNormalizedName] = {
+                    habitability: currentPlanetHabWeights,
+                    phi: currentPlanetPhiWeights
+                };
 
                 console.log(`Saving weights for ${planetDisplayName}:`, {
-                    use_individual_weights: useIndividual && Object.keys(collectedWeights).length > 0,
+                    use_individual_weights: useIndividual,
                     planet_weights: collectedWeights
                 });
 
@@ -332,7 +313,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({
-                            use_individual_weights: useIndividual && Object.keys(collectedWeights).length > 0,
+                            use_individual_weights: useIndividual,
                             planet_weights: collectedWeights
                         })
                     });
@@ -389,7 +370,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 habFactorDefinitions.forEach(factor => {
                     const slider = document.querySelector(`.planet-weight-slider[data-planet-normalized-name="${planetNormalizedName}"][data-weight-key="${factor.key}"][data-weight-type="hab"]`);
                     const input = document.querySelector(`.planet-weight-input[data-planet-normalized-name="${planetNormalizedName}"][data-weight-key="${factor.key}"][data-weight-type="hab"]`);
-                    const initialValue = INITIAL_HAB_WEIGHTS[planetNormalizedName]?.[factor.label] ?? factor.defaultVal;
+                    const initialValue = factor.defaultVal;
                     console.log(`Resetting ${planetNormalizedName}, ${factor.label} to ${initialValue}`);
                     if (slider) slider.value = initialValue;
                     if (input) input.value = initialValue;
@@ -398,7 +379,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 phiFactorDefinitions.forEach(factor => {
                     const slider = document.querySelector(`.planet-weight-slider[data-planet-normalized-name="${planetNormalizedName}"][data-weight-key="${factor.key}"][data-weight-type="phi"]`);
                     const input = document.querySelector(`.planet-weight-input[data-planet-normalized-name="${planetNormalizedName}"][data-weight-key="${factor.key}"][data-weight-type="phi"]`);
-                    const initialValue = INITIAL_PHI_WEIGHTS[planetNormalizedName]?.[factor.label] ?? factor.defaultVal;
+                    const initialValue = factor.defaultVal;
                     console.log(`Resetting ${planetNormalizedName}, ${factor.label} to ${initialValue}`);
                     if (slider) slider.value = initialValue;
                     if (input) input.value = initialValue;
@@ -419,19 +400,12 @@ document.addEventListener('DOMContentLoaded', function() {
 
                 let currentPlanetHabWeights = {};
                 let currentPlanetPhiWeights = {};
-                let hasChanges = false;
-
-                const initialHab = INITIAL_HAB_WEIGHTS[planetNormalizedName] || {};
-                const initialPhi = INITIAL_PHI_WEIGHTS[planetNormalizedName] || {};
 
                 habFactorDefinitions.forEach(factorDef => {
                     const inputElement = card.querySelector(`.planet-weight-input[data-weight-type="hab"][data-weight-key="${factorDef.key}"]`);
                     if (inputElement) {
                         const val = parseFloat(inputElement.value);
-                        currentPlanetHabWeights[factorDef.label] = val;
-                        if (Math.abs(val - (initialHab[factorDef.label] ?? factorDef.defaultVal)) > 1e-9) {
-                            hasChanges = true;
-                        }
+                        if (Number.isFinite(val)) currentPlanetHabWeights[factorDef.label] = val;
                     }
                 });
 
@@ -439,23 +413,18 @@ document.addEventListener('DOMContentLoaded', function() {
                     const inputElement = card.querySelector(`.planet-weight-input[data-weight-type="phi"][data-weight-key="${factorDef.key}"]`);
                     if (inputElement) {
                         const val = parseFloat(inputElement.value);
-                        currentPlanetPhiWeights[factorDef.label] = val;
-                        if (Math.abs(val - (initialPhi[factorDef.label] ?? factorDef.defaultVal)) > 1e-9) {
-                            hasChanges = true;
-                        }
+                        if (Number.isFinite(val)) currentPlanetPhiWeights[factorDef.label] = val;
                     }
                 });
 
-                if (hasChanges) {
-                    collectedWeights[planetNormalizedName] = {
-                        habitability: currentPlanetHabWeights,
-                        phi: currentPlanetPhiWeights
-                    };
-                }
+                collectedWeights[planetNormalizedName] = {
+                    habitability: currentPlanetHabWeights,
+                    phi: currentPlanetPhiWeights
+                };
             });
 
             console.log('Sending weights to API:', {
-                use_individual_weights: useIndividual && Object.keys(collectedWeights).length > 0,
+                use_individual_weights: useIndividual,
                 planet_weights: collectedWeights
             });
 
@@ -464,7 +433,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
-                        use_individual_weights: useIndividual && Object.keys(collectedWeights).length > 0,
+                        use_individual_weights: useIndividual,
                         planet_weights: collectedWeights
                     })
                 });
@@ -485,6 +454,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     async function loadReferenceValues() {
+        const tableBody = document.getElementById('reference_values');
         try {
             const useIndividual = useIndividualWeightsCheckbox.checked;
             const payload = {
@@ -502,7 +472,6 @@ document.addEventListener('DOMContentLoaded', function() {
                 throw new Error(`HTTP error! status: ${response.status}`);
             }
             const data = await response.json();
-            const tableBody = document.getElementById('reference_values');
             tableBody.innerHTML = '';
 
             if (data.planets && data.planets.length > 0) {
@@ -510,8 +479,8 @@ document.addEventListener('DOMContentLoaded', function() {
                     const row = document.createElement('tr');
                     row.innerHTML = `
                         <td>${planet.name}</td>
-                        <td>${(planet.esi).toFixed(2)}%</td>
-                        <td>${(planet.phi).toFixed(2)}%</td>
+                        <td>${planet.esi == null ? 'Not enough data to calculate' : planet.esi.toFixed(2) + '%'}</td>
+                        <td>${planet.phi == null ? 'Not enough data to calculate' : planet.phi.toFixed(2) + '%'}</td>
                         <td>${planet.classification}</td>
                     `;
                     tableBody.appendChild(row);
@@ -521,7 +490,7 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         } catch (error) {
             console.error('Error loading reference values:', error);
-            tableBody.innerHTML = `<tr><td colspan="4" class="text-center text-danger">Failed to load reference values: ${error.message}</td></tr>`;
+            if (tableBody) tableBody.innerHTML = `<tr><td colspan="4" class="text-center text-danger">Failed to load reference values: ${error.message}</td></tr>`;
         }
     }
 
