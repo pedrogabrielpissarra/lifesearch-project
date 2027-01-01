@@ -8,6 +8,8 @@ logger = logging.getLogger(__name__)
 # because the underlying data is missing (not because the planet scored 0).
 INSUFFICIENT_DATA_TEXT = "Not enough data to calculate"
 
+from lifesearch.astrobiology import calculate_abi
+
 
 # --- Helper Functions ---
 def get_color_for_percentage(value, high_is_good=True):
@@ -791,6 +793,13 @@ def process_planet_data(planet_name, combined_data, weights_config):
         for i in range(1, 5): sephi_scores_for_report[f"L{i}"] = (None, get_color_for_percentage(None))
     logger.debug(f"SEPHI scores for {planet_name}: {sephi_scores_for_report}")
 
+    # Astrobiology Index: separate opt-in layer, never feeds ESI/SPH/PHI/SEPHI.
+    astrobiology = calculate_abi(planet_data_dict, weights_config.get("astrobiology"))
+    planet_data_dict["astrobiology"] = astrobiology
+    scores_for_report["ABI"] = (astrobiology["score"],
+                                get_color_for_percentage(astrobiology["score"]))
+    logger.debug(f"ABI for {planet_name}: {astrobiology['display']}")
+
     # Add formatted direct values to planet_data_dict for easier template access if needed
     # This ensures that if a template directly accesses e.g. {{ planet_info.pl_rade }},
     # it gets a formatted value or N/A, but keeps numerical fields as floats for calculations.
@@ -821,6 +830,7 @@ def process_planet_data(planet_name, combined_data, weights_config):
         "planet_data_dict": planet_data_dict,
         "scores_for_report": scores_for_report,
         "sephi_scores_for_report": sephi_scores_for_report,
+        "astrobiology": astrobiology,
         "hz_data_tuple": hz_data_tuple,
         "star_data_for_plot": star_data_for_plot,
         "classification_display": planet_data_dict.get("classification"),  # Make it directly accessible

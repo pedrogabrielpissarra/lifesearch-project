@@ -323,7 +323,7 @@ def plot_scores_comparison(scores_data, output_path, planet_name_slug):
 
 
 # --- HTML Report Generation ---
-def generate_planet_report_html(planet_data_dict, scores, sephi_scores, plots, template_env, output_dir, planet_name_slug):
+def generate_planet_report_html(planet_data_dict, scores, sephi_scores, plots, template_env, output_dir, planet_name_slug, astrobiology=None):
     """Generates an individual HTML report for a planet.
 
     Uses a Jinja2 template ("report_template.html") to render the planet's data,
@@ -420,6 +420,7 @@ def generate_planet_report_html(planet_data_dict, scores, sephi_scores, plots, t
             "classification_display": planet_data_dict.get("classification_final_display", planet_data_dict.get("classification", "N/A")),
             "scores": transformed_scores_list,
             "sephi_scores": transformed_sephi_scores_list,
+            "astrobiology": astrobiology or planet_data_dict.get("astrobiology"),
             "plots": plots,
             "datetime": datetime
         }
@@ -759,7 +760,18 @@ def _prepare_data_for_aggregated_reports(all_planets_report_data, output_dir):
         # --- END NEW CALCULATION FOR STELLAR ACTIVITY ---
 
         # Prepare scores for template
+        astrobiology = p_data.get("astrobiology") or planet_raw_TAP_data.get("astrobiology")
+        if not isinstance(astrobiology, dict):
+            from lifesearch.astrobiology import calculate_abi
+            astrobiology = calculate_abi(planet_raw_TAP_data)
+        _abi_score = astrobiology.get("score")
         scores_for_template = {
+            "ABI": {
+                "score": _abi_score if _abi_score is not None else 0.0,
+                "color": get_color_for_percentage(_abi_score),
+                "text": astrobiology.get("coverage", ""),
+                "display": astrobiology.get("display", INSUFFICIENT_DATA_TEXT),
+            },
             "ESI": get_score_info(scores_processed, "ESI"),
             "SPH": get_score_info(scores_processed, "SPH"),
             "PHI": get_score_info(scores_processed, "PHI"),
@@ -1042,6 +1054,7 @@ def _prepare_data_for_aggregated_reports(all_planets_report_data, output_dir):
             "habitable_zone_description": hz_description,
             "scores": scores_for_template,
             "sephi_scores": sephi_scores_for_template,
+            "astrobiology": astrobiology,
             "star_info": star_info,
             "magnetic_activity_score": enriched_details.get("magnetic_activity_score", 0.0),
             "presence_of_moons_score": enriched_details.get("presence_of_moons_score", 0.0),

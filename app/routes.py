@@ -28,6 +28,7 @@ from lifesearch.data import (
     normalize_name,
     parse_parameter_overrides,
 )
+from lifesearch.astrobiology import calculate_abi, sanitize_abi_config
 from lifesearch.lifesearch_main import process_planet_data
 from lifesearch.reports import (
     generate_combined_report_html,
@@ -294,6 +295,25 @@ def inject_global_vars():
     }
 
 
+
+def _parse_abi_config_input(raw):
+    """Parse the Astrobiology tab JSON into {normalized_planet: config}."""
+    parsed = {}
+    if not raw:
+        return parsed
+    try:
+        data = json.loads(raw) if isinstance(raw, str) else raw
+    except (ValueError, TypeError):
+        logger.warning("Invalid astrobiology_config JSON; ignoring it.")
+        return parsed
+    if isinstance(data, dict):
+        for planet_name, config in data.items():
+            clean = sanitize_abi_config(config)
+            if clean["enabled"] or clean["assumed"]:
+                parsed[normalize_name(planet_name)] = clean
+    return parsed
+
+
 @routes_bp.route("/", methods=["GET", "POST"])
 @routes_bp.route("/index", methods=["GET", "POST"], endpoint="index")
 def index():
@@ -337,6 +357,8 @@ def index():
 
         session["planet_names_list"] = planet_names_list
         session["parameter_overrides_input"] = parameter_overrides_input
+        session["astrobiology_config"] = _parse_abi_config_input(
+            form.astrobiology_config.data)
         session.modified = True
         logger.info(f"Index: Updated session with planet_names_list={planet_names_list}, parameter_overrides_input={parameter_overrides_input}")
         logger.info(f"Index: Session after update: {dict(session)}")
@@ -775,10 +797,14 @@ def results():
         logger.info(f"Final habitability weights for '{normalized_planet_name}': {current_hab_weights}")
         logger.info(f"Final PHI weights for '{normalized_planet_name}': {current_phi_weights}")
 
+        abi_config_map = session.get("astrobiology_config", {})
+        abi_config = (abi_config_map.get(normalize_name(planet_name))
+                      or abi_config_map.get(normalized_planet_name))
         processed_result = process_planet_data(
             normalized_planet_name,
             combined_data,
-            {"habitability": current_hab_weights, "phi": current_phi_weights}
+            {"habitability": current_hab_weights, "phi": current_phi_weights,
+             "astrobiology": abi_config}
         )
 
         if not processed_result:
@@ -819,7 +845,8 @@ def results():
                 plots,
                 template_env,
                 absolute_session_results_dir,
-                normalized_planet_name
+                normalized_planet_name,
+                astrobiology=processed_result.get("astrobiology")
             )
 
             if report_path:
@@ -995,6 +1022,8 @@ def get_planet_parameters():
         return jsonify({'error': 'No planet names provided'}), 400
 
     planets_data_raw = []  # renamed to indicate raw data before cleaning
+    hwc_df = load_hwc_catalog(os.path.join(current_app.config["DATA_DIR"], "hwc.csv"))
+    hz_gallery_df = load_hzgallery_catalog(os.path.join(current_app.config["DATA_DIR"], "table-hzgallery.csv"))
 
     for planet_name in planet_names:
         try:
@@ -1010,6 +1039,13 @@ def get_planet_parameters():
 
             if isinstance(api_data, pd.Series):
                 api_data = api_data.to_dict()
+
+            # Astrobiology tab preview, from the same merged data the
+            # reports will use (estimates labelled as estimates).
+            _norm, _combined = prepare_planet_dataset(
+                planet_name, dict(api_data), hwc_df, hz_gallery_df, logger)
+            if _combined:
+                api_data["astrobiology"] = calculate_abi(_combined)
 
             planets_data_raw.append(api_data)
 

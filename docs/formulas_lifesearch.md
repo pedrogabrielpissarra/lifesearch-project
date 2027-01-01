@@ -407,3 +407,61 @@ When an input required by a score is absent, ESI, SPH, PHI, SEPHI and the detail
 
 ### Golden tests
 `tests/test_golden_planets.py` pins hand-checked values so calculation changes are deliberate: ESI Earth 100, Kepler-22b 79.47, LHS 1140 b 87.77, Jupiter 38.51; PHI ceiling 60 for an Earth twin; SPH Earth 40 (it uses equilibrium temperature, 255 K); SEPHI Earth 100, LHS 1140 b ≈95.3. The full suite currently has 213 tests.
+
+## 15. Astrobiology Index (ABI)
+
+The ABI is a **separate, opt-in layer** displayed next to ESI, SPH, PHI and
+SEPHI. It never feeds back into those indices. It is the plain mean of the
+factors the user left enabled ("include in calculation") that have a score,
+and always carries a coverage badge, e.g. "ABI 72.00% (based on 5 of 7
+factors)". With no enabled factor it shows "Not enough data to calculate".
+
+Each factor has a visible state: **measured** (reserved for a future
+measured-data source such as ExoAtmospheres detections), **estimated**
+(simple documented model below, always labelled "estimated", never presented
+as a measurement), **assumed by user** (a score the user supposed, 0-100,
+replacing the estimate or filling a gap) or **no data**. A factor with no
+data starts **disabled** (grey, outside the calculation), not at zero; the
+user can toggle any factor in or out and/or suppose a score for it.
+
+All scores are 0-100, higher is more favourable to life as we know it.
+
+### Liquid Water Potential (estimated)
+From equilibrium temperature `pl_eqt` (or insolation `pl_insol`, via
+Teq = 255 * insol^0.25 K): score = 100 - |Teq - 275| * 0.45, plus 5 for a
+rocky density (3-8 g/cm3), minus 25 for a gas giant (density < 1.5 g/cm3),
+minus 10 for density > 10 g/cm3, clamped to 0-100.
+
+### Magnetic Activity / Flares (estimated)
+High score = calm star. Base by spectral class (K 90, G 85, F 65, M 55,
+A 35, B 20, O 10; class inferred from `st_teff` when `st_spectype` is
+missing), adjusted by system age `st_age` (young stars are active:
+-30 below 0.5 Gyr, -20 below 1, -10 below 2, +5 for 2-8, -5 above 10) and
+by stellar rotation (`st_rotp`: -30 below 5 d, -20 below 10 d, -5 below
+20 d, +5 above; or `st_vsin`: -25 above 10 km/s, -15 above 5, -5 above 2).
+
+### Atmosphere Retention (estimated)
+From escape velocity relative to Earth, v = sqrt(pl_masse / pl_rade):
+score = 45 + 45 * min(v, 1.5) / 1.5, minus a thermal-escape penalty of
+min(40, (Teq - 300) / 10) when Teq > 300 K. Needs mass and radius.
+
+### Life Compounds / CHNOPS (estimated)
+Stellar metallicity as a proxy for heavy-element availability:
+score = 90 + 35 * [Fe/H] (`st_met`), clamped to 0-100. Solar metallicity
+scores 90; -1 dex scores 55. This does not change the PHI Life Compounds
+factor, which remains as documented in sections 2 and 14.
+
+### Tidal Locking, freedom from (estimated)
+High score = probably not tidally locked. Base by orbital period
+`pl_orbper` (>= 100 d: 95; >= 50: 85; >= 30: 70; >= 15: 50; >= 7: 35;
+below: 20), minus 15 around M dwarfs (close-in habitable zone) and 5
+around K dwarfs. Needs period and spectral class/Teff.
+
+### Evolutionary Time (estimated)
+From system age `st_age`: < 0.5 Gyr: 20; < 1: 40; < 2: 60; < 4: 80;
+4-8: 95; 8-10: 90; > 10: 80. Earth took ~4 Gyr to reach complex life;
+young systems score less, never zero.
+
+### Long-Term Stability (estimated)
+By host spectral class: K 100 (calm, tens of billions of years of fuel),
+G 90, F 70, M 60, A 40, B 20, O 10.

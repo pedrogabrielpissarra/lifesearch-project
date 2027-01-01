@@ -47,6 +47,7 @@
             {{ form.hidden_tag() }}
         <input type="hidden" id="planet-names-hidden" name="planet_names">
         <input type="hidden" id="parameter-overrides-hidden" name="parameter_overrides">
+        <input type="hidden" id="astrobiology-config-hidden" name="astrobiology_config">
     
         <div class="d-grid gap-2 mt-4">
             <button type="submit" class="btn btn-success btn-lg">Generate Reports</button>
@@ -277,6 +278,9 @@ document.getElementById('search-planets-btn').addEventListener('click', async fu
                 <li class="nav-item" role="presentation">
                     <button class="nav-link" data-bs-toggle="tab" data-bs-target="#star-${index}" type="button">Star</button>
                 </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" data-bs-toggle="tab" data-bs-target="#astrobiology-${index}" type="button">Astrobiology</button>
+                </li>
             </ul>
             
             <div class="tab-content pt-3">
@@ -316,13 +320,17 @@ document.getElementById('search-planets-btn').addEventListener('click', async fu
                 { key: 'pl_rade', label: 'Radius (Earth radii)', type: 'number', step: '0.01' },
                 { key: 'pl_masse', label: 'Mass (Earth mass)', type: 'number', step: '0.01' },
                 { key: 'pl_dens', label: 'Density (g/cm³)', type: 'number', step: '0.01' },
-                { key: 'pl_eqt', label: 'Equilibrium Temperature (K)', type: 'number', step: '1' }
+                { key: 'pl_eqt', label: 'Equilibrium Temperature (K)', type: 'number', step: '1' },
+                { key: 'pl_insol', label: 'Insolation (Earth flux)', type: 'number', step: '0.01' }
             ],
             star: [
                 { key: 'st_teff', label: 'Star Temperature (K)', type: 'number', step: '1' },
                 { key: 'st_rad', label: 'Star Radius (Solar radii)', type: 'number', step: '0.01' },
                 { key: 'st_mass', label: 'Star Mass (Solar mass)', type: 'number', step: '0.01' },
                 { key: 'st_age', label: 'System Age (Gyr)', type: 'number', step: '0.1' },
+                { key: 'st_met', label: 'Star Metallicity [Fe/H] (dex)', type: 'number', step: '0.01' },
+                { key: 'st_rotp', label: 'Star Rotation Period (days)', type: 'number', step: '0.1' },
+                { key: 'st_vsin', label: 'Star Rotation v sin i (km/s)', type: 'number', step: '0.1' },
                 { key: 'sy_dist', label: 'Distance from Earth (parsec)', type: 'number', step: '0.01' }
             ]
         };
@@ -357,6 +365,65 @@ document.getElementById('search-planets-btn').addEventListener('click', async fu
         return fields;
     }
     
+
+    // Astrobiology tab: ABI factors with "include in calculation" toggles.
+    // Factors with no data start disabled (grey); estimates carry an
+    // "estimated" badge and are never presented as measurements.  The user
+    // may suppose a score (0-100) to replace the estimate / fill the gap.
+    function createAstrobiologyFields(planet) {
+        const abi = planet.astrobiology;
+        if (!abi || !abi.factors) {
+            return '<p class="text-muted">Not enough data to calculate the Astrobiology Index (ABI) for this planet.</p>';
+        }
+        let html = `<p class="text-muted">Astrobiology Index (ABI): <strong>${abi.display}</strong>.
+            A separate, opt-in layer next to ESI/SPH/PHI/SEPHI. Toggle factors in or out,
+            or suppose a score of your own (0-100) based on other studies.</p>`;
+        abi.factors.forEach(factor => {
+            const grey = factor.state === 'no_data' ? ' text-muted' : '';
+            const scoreText = factor.score !== null && factor.score !== undefined
+                ? factor.score.toFixed(2) + '%' : 'Not enough data to calculate';
+            html += `
+            <div class="row align-items-center mb-2${grey}">
+                <div class="col-md-4">
+                    <div class="form-check form-switch">
+                        <input class="form-check-input abi-toggle" type="checkbox"
+                               data-planet="${planet.pl_name}" data-factor="${factor.key}"
+                               ${factor.enabled ? 'checked' : ''}>
+                        <label class="form-check-label">${factor.label}</label>
+                    </div>
+                    <small>include in calculation</small>
+                </div>
+                <div class="col-md-3">${scoreText}
+                    <span class="badge bg-secondary">${factor.state_label}</span>
+                </div>
+                <div class="col-md-5">
+                    <input type="number" class="form-control abi-assumed" min="0" max="100" step="1"
+                           data-planet="${planet.pl_name}" data-factor="${factor.key}"
+                           placeholder="Supposed score (optional, assumed by user)">
+                    <small>${factor.basis}</small>
+                </div>
+            </div>`;
+        });
+        return html;
+    }
+
+    function updateAstrobiologyConfig() {
+        const config = {};
+        document.querySelectorAll('.abi-toggle').forEach(toggle => {
+            const planetName = toggle.dataset.planet;
+            config[planetName] = config[planetName] || {enabled: {}, assumed: {}};
+            config[planetName].enabled[toggle.dataset.factor] = toggle.checked;
+        });
+        document.querySelectorAll('.abi-assumed').forEach(field => {
+            if (field.value !== '') {
+                const planetName = field.dataset.planet;
+                config[planetName] = config[planetName] || {enabled: {}, assumed: {}};
+                config[planetName].assumed[field.dataset.factor] = parseFloat(field.value);
+            }
+        });
+        document.getElementById('astrobiology-config-hidden').value = JSON.stringify(config);
+    }
+
     // Configurar event listeners para os campos de parâmetros
     function setupParameterFields() {
         // Reset individual parameter
@@ -381,6 +448,11 @@ document.getElementById('search-planets-btn').addEventListener('click', async fu
             });
         });
         
+        document.querySelectorAll('.abi-toggle, .abi-assumed').forEach(field => {
+            field.addEventListener('change', updateAstrobiologyConfig);
+        });
+        updateAstrobiologyConfig();
+
         // Reset all parameters button
         document.getElementById('reset-parameters-btn').addEventListener('click', function() {
             if (confirm('Reset all parameters to original values?')) {

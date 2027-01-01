@@ -46,6 +46,7 @@
                                 <th scope="col">Earth Similarity Index (ESI)</th>
                                 <th scope="col">Planetary Habitability Index (PHI)</th>
                                 <th scope="col">Standard Primary Habitability (SPH)</th>
+                                <th scope="col">Astrobiology Index (ABI)</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -68,6 +69,12 @@
                                     <span class="score-value">{{ planet_data.scores.SPH.display | default("%.2f%%"|format(planet_data.scores.SPH.score)) }}</span>
                                     <div class="progress-custom">
                                         <div class="progress-bar-custom" style="width: {{ planet_data.scores.SPH.score }}%; background-color: {{ planet_data.scores.SPH.color }};"></div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="score-value">{{ planet_data.scores.ABI.display }}</span>
+                                    <div class="progress-custom">
+                                        <div class="progress-bar-custom" style="width: {{ planet_data.scores.ABI.score }}%; background-color: {{ planet_data.scores.ABI.color }};"></div>
                                     </div>
                                 </td>                                
                             </tr>
@@ -225,6 +232,34 @@
                                     <div class="progress-custom">
                                         <div class="progress-bar-custom" style="width: {{ planet_data.sephi_scores.SEPHI_L4.score }}%; background-color: {{ planet_data.sephi_scores.SEPHI_L4.color }};"></div>
                                     </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Astrobiology Index (ABI): separate opt-in layer -->
+                <div class="section">
+                    <h2>Astrobiology Index (ABI)</h2>
+                    <p>Estimated factors are labelled <em>estimated</em>, never as measurements.
+                    Factors with no data start disabled and stay out of the calculation.</p>
+                    <table class="table table-striped">
+                        <thead><tr><th scope="col" class="planet-column">Planet</th><th scope="col">ABI</th><th scope="col">Factors (score &mdash; state)</th></tr></thead>
+                        <tbody>
+                            {% for planet_data in all_planets_data %}
+                            <tr>
+                                <td class="planet-column">{{ planet_data.planet_name }}</td>
+                                <td>{{ planet_data.astrobiology.display }}</td>
+                                <td>
+                                    {% for factor in planet_data.astrobiology.factors %}
+                                    <div{% if not factor.included %} class="text-muted"{% endif %}>
+                                        {{ factor.label }}:
+                                        {% if factor.score is not none %}{{ "%.2f"|format(factor.score) }}%{% else %}{{ factor.display }}{% endif %}
+                                        <span class="badge bg-secondary">{{ factor.state_label }}</span>
+                                        {% if not factor.included %}(not included){% endif %}
+                                    </div>
+                                    {% endfor %}
                                 </td>
                             </tr>
                             {% endfor %}
