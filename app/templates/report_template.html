@@ -149,6 +149,30 @@
             </table>
         </div>
 
+
+        {% if astrobiology %}
+        <div class="section">
+            <h2>Astrobiology Index (ABI)</h2>
+            <p><strong>{{ astrobiology.display }}</strong> &mdash; a separate, opt-in layer.
+            Estimated factors are labelled <em>estimated</em> and never presented as measurements;
+            factors with no data start disabled and stay out of the calculation.</p>
+            <table class="table table-striped">
+                <thead><tr><th scope="col">Factor</th><th scope="col">Score</th><th scope="col">State</th><th scope="col">Included</th><th scope="col">Basis</th></tr></thead>
+                <tbody>
+                    {% for factor in astrobiology.factors %}
+                    <tr{% if not factor.included %} class="text-muted"{% endif %}>
+                        <td>{{ factor.label }}</td>
+                        <td>{% if factor.score is not none %}{{ "%.2f"|format(factor.score) }}%{% else %}{{ factor.display }}{% endif %}</td>
+                        <td><span class="badge bg-secondary">{{ factor.state_label }}</span></td>
+                        <td>{{ "yes" if factor.included else "no" }}</td>
+                        <td>{{ factor.basis }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endif %}
+
         <div class="section text-center">
             <h2>Visualizations</h2>
             {% if plots.scores_plot %}

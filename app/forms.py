@@ -15,6 +15,11 @@ class PlanetSearchForm(FlaskForm):
         validators=[Optional()],
         render_kw={"rows": 5, "placeholder": "Format: PlanetName: param1=value1; param2=value2\nE.g.: Kepler-452 b: pl_rade=2.4; st_age=6.0\nTRAPPIST-1 e: pl_eqt=250"}
     )
+    astrobiology_config = TextAreaField(
+        'Astrobiology configuration (optional)',
+        validators=[Optional()],
+        render_kw={"rows": 2, "placeholder": "JSON set by the Astrobiology tab: per-planet factor toggles and assumed scores"}
+    )
     submit = SubmitField('Search Planets')
 
 

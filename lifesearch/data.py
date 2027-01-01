@@ -98,6 +98,7 @@ NUMERIC_OVERRIDE_FIELDS = {
     "pl_orbper", "pl_orbsmax", "pl_orbeccen", "pl_orbincl",
     "pl_rade", "pl_masse", "pl_bmassj", "pl_dens", "pl_eqt",
     "st_teff", "st_rad", "st_mass", "st_age", "st_met", "st_lum", "sy_dist",
+    "st_rotp", "st_vsin", "pl_insol",
 }
 
 EARTH_DENSITY_G_CM3 = 5.51
