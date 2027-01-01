@@ -521,7 +521,14 @@ def enrich_atmosphere_water_magnetic_moons(data, classification):
         except (ValueError, TypeError):
             logger.warning(f"Could not convert mass '{mass_str}' to float for planet {data.get('pl_name', 'Unknown')}")
 
+    # Missing spectral type arrives as float NaN from the catalogs, and
+    # bool(NaN) is True: normalize non-strings to "" so the startswith
+    # checks below never run on a float. Same guard for classification.
     st_spectype = data.get("st_spectype")
+    if not isinstance(st_spectype, str):
+        st_spectype = ""
+    if not isinstance(classification, str):
+        classification = ""
     magnetic_desc = "Low"  # Default
     magnetic_score = 10.0  # Default
     star_type_condition_met = False
