@@ -409,3 +409,77 @@ def test_individual_report_new_chart_sections(tmp_path):
     html = open(path, encoding="utf-8").read()
     assert "Temperature-insolation chart not available" in html
     assert "ESI histogram not available" in html
+
+
+# --- Chart dpi + cached ESI distribution ---------------------------------
+
+def test_chart_dpi_default_env_and_clamping(monkeypatch):
+    monkeypatch.delenv("LIFESEARCH_CHART_DPI", raising=False)
+    assert reports.chart_dpi() == 120
+    monkeypatch.setenv("LIFESEARCH_CHART_DPI", "200")
+    assert reports.chart_dpi() == 200
+    monkeypatch.setenv("LIFESEARCH_CHART_DPI", "300")
+    assert reports.chart_dpi() == 300
+    monkeypatch.setenv("LIFESEARCH_CHART_DPI", "not-a-number")
+    assert reports.chart_dpi() == 120
+    monkeypatch.setenv("LIFESEARCH_CHART_DPI", "")
+    assert reports.chart_dpi() == 120
+    monkeypatch.setenv("LIFESEARCH_CHART_DPI", "10")
+    assert reports.chart_dpi() == reports.MIN_CHART_DPI
+    monkeypatch.setenv("LIFESEARCH_CHART_DPI", "10000")
+    assert reports.chart_dpi() == reports.MAX_CHART_DPI
+
+
+def test_chart_save_uses_configured_dpi(tmp_path, monkeypatch):
+    saved = {}
+    monkeypatch.setattr(
+        reports.plt, "savefig",
+        lambda path, **kwargs: saved.update(path=path, **kwargs))
+    monkeypatch.setenv("LIFESEARCH_CHART_DPI", "250")
+    result = reports.plot_mass_radius(
+        {"pl_name": "Kepler-452 b", "pl_masse": 5.0, "pl_rade": 1.63},
+        str(tmp_path), "kepler452b")
+    assert result == "kepler452b_mass_radius.png"
+    assert saved["dpi"] == 250
+
+
+def test_hwc_esi_distribution_cached_and_invalidated_by_mtime(tmp_path):
+    catalog = tmp_path / "hwc.csv"
+    catalog.write_text("P_ESI\n0.10\n0.20\n0.75\n", encoding="utf-8")
+    first = reports._hwc_esi_distribution(str(catalog))
+    assert first["catalog_count"] == 3
+    assert sum(first["counts"]) == 3
+    assert first["sorted_values"] == (10.0, 20.0, 75.0)
+    # Same file: the precomputed distribution object is reused.
+    assert reports._hwc_esi_distribution(str(catalog)) is first
+    assert reports._hwc_esi_values(str(catalog)) == [10.0, 20.0, 75.0]
+
+    catalog.write_text("P_ESI\n0.50\n0.90\n", encoding="utf-8")
+    stat = catalog.stat()
+    os.utime(catalog, (stat.st_atime + 10, stat.st_mtime + 10))
+    second = reports._hwc_esi_distribution(str(catalog))
+    assert second is not first
+    assert second["catalog_count"] == 2
+    assert second["sorted_values"] == (50.0, 90.0)
+
+    assert reports._hwc_esi_distribution(
+        str(tmp_path / "nope.csv")) is None
+
+
+def test_esi_histogram_data_from_cached_distribution(tmp_path):
+    catalog = tmp_path / "hwc.csv"
+    catalog.write_text("P_ESI\n0.10\n0.20\n0.30\n0.80\n",
+                       encoding="utf-8")
+    distribution = reports._hwc_esi_distribution(str(catalog))
+    data = reports._esi_histogram_data(
+        [{"name": "Test b", "esi": 75.0, "source": "HWC ESI"}],
+        distribution=distribution)
+    assert data["catalog_count"] == 4
+    assert sum(data["counts"]) == 4
+    assert data["markers"][0]["percentile"] == pytest.approx(75.0)
+    # Plotting from the catalog file uses the cached distribution.
+    filename = reports.plot_esi_histogram(
+        {"pl_name": "Test b", "pl_esi_hwc": 75.0}, {}, str(tmp_path),
+        "testb", catalog_path=str(catalog))
+    assert filename == "testb_esi_histogram.png"
+    assert (tmp_path / filename).exists()

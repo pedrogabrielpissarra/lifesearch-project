@@ -1,5 +1,7 @@
+import bisect
 import math
 import os
+import threading
 import pandas as pd
 import numpy as np
 from datetime import datetime
@@ -13,6 +15,45 @@ import matplotlib
 matplotlib.use("Agg")  # Set non-interactive backend for matplotlib
 
 logger = logging.getLogger(__name__)
+
+# Chart PNG resolution. 120 dpi keeps report charts crisp on screen
+# while rendering noticeably faster (and smaller) than the previous
+# 150 dpi; set LIFESEARCH_CHART_DPI higher (e.g. 200 or 300) for
+# larger/print-quality charts, or lower for faster generation. Only
+# the PNG resolution changes -- chart data and calculations do not.
+DEFAULT_CHART_DPI = 120
+MIN_CHART_DPI = 50
+MAX_CHART_DPI = 600
+
+
+def chart_dpi():
+    """PNG dpi for report charts, from LIFESEARCH_CHART_DPI.
+
+    Invalid values fall back to the default; valid ones are clamped
+    to a sane range so a typo cannot produce a gigantic image.
+    Read on every save so the setting can change without code edits.
+    """
+    raw = os.environ.get("LIFESEARCH_CHART_DPI")
+    if raw is None or str(raw).strip() == "":
+        return DEFAULT_CHART_DPI
+    try:
+        value = float(str(raw).strip())
+    except (TypeError, ValueError):
+        logger.warning(f"Invalid LIFESEARCH_CHART_DPI={raw!r}; "
+                       f"using {DEFAULT_CHART_DPI}.")
+        return DEFAULT_CHART_DPI
+    if not math.isfinite(value):
+        logger.warning(f"Invalid LIFESEARCH_CHART_DPI={raw!r}; "
+                       f"using {DEFAULT_CHART_DPI}.")
+        return DEFAULT_CHART_DPI
+    return int(min(MAX_CHART_DPI, max(MIN_CHART_DPI, round(value))))
+
+
+def _save_chart(full_plot_path, **kwargs):
+    """Save the current figure at the configured chart dpi."""
+    kwargs.setdefault("dpi", chart_dpi())
+    plt.savefig(full_plot_path, **kwargs)
+
 
 try:
     from lifesearch.lifesearch_main import INSUFFICIENT_DATA_TEXT
@@ -515,7 +556,7 @@ def plot_habitable_zone(planet_data, star_data, hz_limits, output_path, planet_n
 
         ax.legend(loc="upper right", fontsize=8)
         plt.tight_layout()
-        plt.savefig(full_plot_path, dpi=150)
+        _save_chart(full_plot_path)
         plt.close(fig)
         logger.info(f"Habitable zone plot saved to {full_plot_path}")
         return plot_filename
@@ -581,7 +622,7 @@ def plot_scores_comparison(scores_data, output_path, planet_name_slug):
             ax.text(width + 1, bar.get_y() + bar.get_height() / 2., f"{width:.1f}%")
 
         plt.tight_layout()
-        plt.savefig(full_plot_path)
+        _save_chart(full_plot_path)
         plt.close(fig)
         logger.info(f"Scores comparison plot saved to {full_plot_path}")
         return plot_filename
@@ -691,7 +732,7 @@ def plot_mass_radius(planet_data, output_path, planet_name_slug):
         ax.grid(True, which="both", alpha=0.3)
         ax.legend(loc="upper left", fontsize=8)
         plt.tight_layout()
-        plt.savefig(full_plot_path, dpi=150)
+        _save_chart(full_plot_path)
         plt.close(fig)
         logger.info(f"Mass-radius plot saved to {full_plot_path}")
         return plot_filename
@@ -817,7 +858,7 @@ def plot_index_radar(all_planets_report_data, output_path,
                      pad=24, fontsize=11)
         ax.legend(loc="upper right", bbox_to_anchor=(1.25, 1.1), fontsize=8)
         plt.tight_layout()
-        plt.savefig(full_plot_path, dpi=150, bbox_inches="tight")
+        _save_chart(full_plot_path, bbox_inches="tight")
         plt.close(fig)
         logger.info(f"Index radar plot saved to {full_plot_path}")
         return filename
@@ -832,6 +873,8 @@ def plot_index_radar(all_planets_report_data, output_path,
 EARTH_EQUILIBRIUM_TEMP_K = 255.0
 
 _HWC_ESI_CACHE = {}
+_HWC_ESI_CACHE_LOCK = threading.Lock()
+_ESI_HISTOGRAM_BINS = tuple(range(0, 105, 5))
 
 
 def _temperature_insolation_plot_data(planet_data, star_data=None,
@@ -970,7 +1013,7 @@ def plot_temperature_insolation(planet_data, star_data, hz_limits,
         ax.grid(True, which="both", alpha=0.3)
         ax.legend(loc="upper left", fontsize=8)
         plt.tight_layout()
-        plt.savefig(full_plot_path, dpi=150)
+        _save_chart(full_plot_path)
         plt.close(fig)
         logger.info(f"Temperature-insolation plot saved to {full_plot_path}")
         return plot_filename
@@ -981,34 +1024,67 @@ def plot_temperature_insolation(planet_data, star_data, hz_limits,
         return None
 
 
-def _hwc_esi_values(catalog_path=None):
-    """HWC catalog ESI values as percentages (0-100), cached by mtime.
+def _esi_distribution_from_values(values):
+    """Precomputed ESI histogram distribution from raw percentages.
 
-    Reads only the P_ESI column of hwc.csv (0-1 in the catalog).
-    Missing file, missing column or unreadable CSV returns an empty
-    list: the histogram is then skipped, never faked.
+    Bins/counts for plotting plus the sorted values, so marker
+    percentiles are a bisect instead of a scan of the whole catalog
+    on every report. Invalid/out-of-range values are dropped, never
+    plotted.
+    """
+    cleaned = sorted(
+        float(v) for v in (values or [])
+        if to_float_or_none(v) is not None
+        and math.isfinite(float(v)) and 0 <= float(v) <= 100)
+    counts, _ = np.histogram(cleaned, bins=list(_ESI_HISTOGRAM_BINS))
+    return {
+        "bins": list(_ESI_HISTOGRAM_BINS),
+        "counts": [int(c) for c in counts],
+        "sorted_values": tuple(cleaned),
+        "catalog_count": len(cleaned),
+    }
+
+
+def _hwc_esi_distribution(catalog_path=None):
+    """Cached HWC ESI distribution, invalidated by catalog mtime.
+
+    Reads only the P_ESI column of hwc.csv (0-1 in the catalog) the
+    first time, precomputes the histogram bins/counts and sorted
+    values, and reuses them until the file changes (mtime/size).
+    Missing file, missing column or unreadable CSV returns None:
+    the histogram is then skipped, never faked.
     """
     if catalog_path is None:
         catalog_path = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                     "data", "hwc.csv")
     try:
-        mtime = os.path.getmtime(catalog_path)
+        stat = os.stat(catalog_path)
     except OSError:
+        return None
+    cache_key = (stat.st_mtime_ns, stat.st_size)
+    with _HWC_ESI_CACHE_LOCK:
+        cached = _HWC_ESI_CACHE.get(catalog_path)
+        if cached is not None and cached[0] == cache_key:
+            return cached[1]
+        try:
+            frame = pd.read_csv(catalog_path, usecols=["P_ESI"])
+            values = pd.to_numeric(frame["P_ESI"], errors="coerce") * 100
+            distribution = _esi_distribution_from_values(
+                [float(v) for v in values if pd.notna(v)])
+        except Exception as e:
+            logger.warning(f"Could not read HWC ESI column from "
+                           f"{catalog_path}: {e}")
+            return None
+        _HWC_ESI_CACHE[catalog_path] = (cache_key, distribution)
+        return distribution
+
+
+def _hwc_esi_values(catalog_path=None):
+    """HWC catalog ESI values as percentages (0-100), cached by mtime."""
+    distribution = _hwc_esi_distribution(catalog_path)
+    if distribution is None:
         return []
-    cached = _HWC_ESI_CACHE.get(catalog_path)
-    if cached is not None and cached[0] == mtime:
-        return list(cached[1])
-    try:
-        frame = pd.read_csv(catalog_path, usecols=["P_ESI"])
-        values = pd.to_numeric(frame["P_ESI"], errors="coerce") * 100
-        values = [float(v) for v in values
-                  if pd.notna(v) and math.isfinite(v) and 0 <= v <= 100]
-    except Exception as e:
-        logger.warning(f"Could not read HWC ESI column from "
-                       f"{catalog_path}: {e}")
-        return []
-    _HWC_ESI_CACHE[catalog_path] = (mtime, values)
-    return list(values)
+    return list(distribution["sorted_values"])
 
 
 def _esi_marker(planet_data, scores=None):
@@ -1031,32 +1107,46 @@ def _esi_marker(planet_data, scores=None):
     return None
 
 
-def _esi_histogram_data(markers, catalog_values):
-    """Histogram bins, counts and marker percentiles, or None."""
-    values = [v for v in (catalog_values or [])
-              if to_float_or_none(v) is not None and 0 <= float(v) <= 100]
+def _esi_histogram_data(markers, catalog_values=None, distribution=None):
+    """Histogram bins, counts and marker percentiles, or None.
+
+    Uses the precomputed (cached) catalog distribution when given;
+    explicit catalog_values are distributed on the fly, for tests and
+    one-off data. Percentiles bisect the sorted values.
+    """
     markers = [m for m in (markers or [])
                if isinstance(m, dict)
                and _score_value_or_none(m.get("esi")) is not None]
-    if not values or not markers:
+    if distribution is None:
+        if catalog_values is None:
+            return None
+        distribution = _esi_distribution_from_values(catalog_values)
+    if not distribution or not distribution.get("catalog_count") \
+            or not markers:
         return None
-    bins = list(range(0, 105, 5))
-    counts, _ = np.histogram(values, bins=bins)
+    sorted_values = distribution["sorted_values"]
+    catalog_count = distribution["catalog_count"]
     enriched = []
     for marker in markers:
         esi = _score_value_or_none(marker["esi"])
-        percentile = 100.0 * sum(1 for v in values if v < esi) / len(values)
+        percentile = 100.0 * bisect.bisect_left(
+            sorted_values, esi) / catalog_count
         enriched.append({**marker, "esi": esi, "percentile": percentile})
-    return {"bins": bins, "counts": [int(c) for c in counts],
-            "catalog_count": len(values), "markers": enriched}
+    return {"bins": list(distribution["bins"]),
+            "counts": list(distribution["counts"]),
+            "catalog_count": catalog_count, "markers": enriched}
 
 
 def _plot_esi_histogram(markers, output_path, filename, catalog_path=None,
                         catalog_values=None):
     ensure_dir(output_path)
     if catalog_values is None:
-        catalog_values = _hwc_esi_values(catalog_path)
-    data = _esi_histogram_data(markers, catalog_values)
+        # Precomputed distribution, cached until hwc.csv changes:
+        # no catalog re-read or re-binning per report.
+        data = _esi_histogram_data(
+            markers, distribution=_hwc_esi_distribution(catalog_path))
+    else:
+        data = _esi_histogram_data(markers, catalog_values)
     if data is None:
         logger.warning("ESI histogram skipped: no catalog values or no "
                        "planet ESI marker (not enough data).")
@@ -1064,9 +1154,9 @@ def _plot_esi_histogram(markers, output_path, filename, catalog_path=None,
     full_plot_path = os.path.join(output_path, filename)
     try:
         fig, ax = plt.subplots(figsize=(7, 5.5))
-        ax.hist(catalog_values, bins=data["bins"], color="steelblue",
-                alpha=0.75, edgecolor="white",
-                label=f"HWC catalog ({data['catalog_count']} planets)")
+        ax.bar(data["bins"][:-1], data["counts"], width=5, align="edge",
+               color="steelblue", alpha=0.75, edgecolor="white",
+               label=f"HWC catalog ({data['catalog_count']} planets)")
         colors = ["#d62728", "#2ca02c", "#9467bd", "#ff7f0e", "#17becf"]
         for i, marker in enumerate(data["markers"]):
             ax.axvline(marker["esi"], color=colors[i % len(colors)],
@@ -1083,7 +1173,7 @@ def _plot_esi_histogram(markers, output_path, filename, catalog_path=None,
         ax.grid(True, axis="y", alpha=0.3)
         ax.legend(loc="upper right", fontsize=8)
         plt.tight_layout()
-        plt.savefig(full_plot_path, dpi=150)
+        _save_chart(full_plot_path)
         plt.close(fig)
         logger.info(f"ESI histogram saved to {full_plot_path}")
         return filename
