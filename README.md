@@ -252,4 +252,4 @@ You’ll be redirected to a results page with links to:
 
 ## Author
 
-Pedro Gabriel Pissarra is a citizen scientist and astronomy enthusiast who studies the field and writes about ideas he develops following a scientific line, with room for honest speculation, on [Medium](https://medium.com/@pedro.pissarra).
+Pedro Gabriel Pissarra is a citizen scientist and astronomy enthusiast who studies the field and writes about ideas he develops following a scientific line, with room for honest and curious speculation on [Medium](https://medium.com/@pedro.pissarra).
