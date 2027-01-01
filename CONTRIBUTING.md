@@ -8,7 +8,8 @@ Thanks for your interest in contributing! Here are some guidelines to help you g
 - Create a new branch (`git checkout -b feature-nome`)
 - Commit your changes (`git commit -m 'Add feature'`)
 - Push to your fork (`git push origin feature-nome`)
-- Open a Pull Request
+- Open a Pull Request against a new branch, never directly against `main`
+- Wait for review and tests before merging; a maintainer approves or requests changes
 
 ## Code Style
 
