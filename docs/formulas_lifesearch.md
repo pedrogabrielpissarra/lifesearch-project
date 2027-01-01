@@ -415,6 +415,9 @@ SEPHI. It never feeds back into those indices. It is the plain mean of the
 factors the user left enabled ("include in calculation") that have a score,
 and always carries a coverage badge, e.g. "ABI 72.00% (based on 5 of 8
 factors)". With no enabled factor it shows "Not enough data to calculate".
+Below 3 included factors the ABI is flagged **low coverage**: it is shown
+greyed out with a "low coverage - interpret with caution" warning instead of
+as a headline score.
 
 Each factor has a visible state: **measured** (ExoAtmospheres molecular
 detections, see below), **estimated**

@@ -153,7 +153,7 @@
         {% if astrobiology %}
         <div class="section">
             <h2>Astrobiology Index (ABI)</h2>
-            <p><strong>{{ astrobiology.display }}</strong> &mdash; a separate, opt-in layer.
+            <p><strong{% if astrobiology.low_coverage %} class="text-muted"{% endif %}>{{ astrobiology.display }}</strong>{% if astrobiology.low_coverage %} <span class="text-muted">({{ astrobiology.coverage_warning }})</span>{% endif %} &mdash; a separate, opt-in layer.
             Estimated factors are labelled <em>estimated</em> and never presented as measurements;
             factors with no data start disabled and stay out of the calculation.</p>
             <table class="table table-striped">

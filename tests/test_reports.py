@@ -96,7 +96,7 @@ def test_get_score_description_bio_cases():
     assert reports.get_score_description_bio(scores, "BIO", pl_eqt=300)["text"] == "Likely"
     assert reports.get_score_description_bio(scores, "ALT", pl_eqt=300)["text"] == "Possible"
     assert reports.get_score_description_bio(scores, "LOW", pl_eqt=300)["text"] == "Unlikely"
-    assert reports.get_score_description_bio(scores, "LOW", pl_eqt="bad")["text"] == "Unlikely"
+    assert reports.get_score_description_bio(scores, "LOW", pl_eqt="bad")["text"] == "Unknown"
 
 
 # ---------------------------
@@ -136,7 +136,10 @@ def test_enrich_atmosphere_invalid_temp_and_mass(caplog):
     caplog.set_level("WARNING")
     data = {"pl_name": "X1", "pl_eqt": "bad", "pl_masse": "bad", "st_spectype": "G2V"}
     result = reports.enrich_atmosphere_water_magnetic_moons(data, "Terran")
-    assert result["atmosphere_potential_score"] in (20, 90, 50)
+    # No temperature basis: Unknown, never an invented benign default.
+    assert result["atmosphere_potential_score"] is None
+    assert result["atmosphere_potential_desc"] == "Unknown"
+    assert result["liquid_water_potential_desc"] == "Unknown"
     assert "Could not convert pl_eqt" in caplog.text
     assert "Could not convert mass" in caplog.text
     assert "Unable to calculate temperature" in caplog.text
@@ -146,7 +149,8 @@ def test_enrich_atmosphere_star_params_invalid(caplog):
     caplog.set_level("WARNING")
     data = {"pl_name": "X2", "st_teff": "bad", "st_rad": "bad", "pl_orbsmax": "bad"}
     result = reports.enrich_atmosphere_water_magnetic_moons(data, "Superterran")
-    assert result["atmosphere_potential_score"] in (20, 90, 50)
+    assert result["atmosphere_potential_score"] is None
+    assert result["atmosphere_potential_desc"] == "Unknown"
     assert "Could not convert stellar parameters" in caplog.text
     assert "Unable to calculate temperature" in caplog.text
 
@@ -242,8 +246,9 @@ def test_enrich_atmosphere_star_params_invalid_all_none(caplog):
         "pl_orbsmax": "bad"
     }
     result = reports.enrich_atmosphere_water_magnetic_moons(data, "Terran")
-    # Should hit the except and then fall back to default temperature
-    assert result["atmosphere_potential_score"] in (20, 50, 90)
+    # No temperature basis: Unknown instead of a default temperature.
+    assert result["atmosphere_potential_score"] is None
+    assert result["atmosphere_potential_desc"] == "Unknown"
     assert "Could not convert stellar parameters" in caplog.text
     assert "Unable to calculate temperature" in caplog.text
 

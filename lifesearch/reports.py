@@ -97,6 +97,9 @@ def format_float_field(value, precision=".2f"):
 def get_score_description(scores_dict, field_name, classification):
     score_info = get_score_info(scores_dict, field_name)
     score = score_info["score"]
+    if score_info.get("display") == INSUFFICIENT_DATA_TEXT:
+        return {"score": score, "color": score_info["color"],
+                "text": "Unknown"}
     if score >= 80:
         desc = "Likely"
     elif score >= 50:
@@ -115,7 +118,12 @@ def get_score_description_bio(scores_dict, field_name, pl_eqt):
     score = score_info["score"]
     try:
         temp = float(pl_eqt) if pl_eqt is not None else None
-        if temp and temp > 1000:
+        if temp is not None and (not math.isfinite(temp) or temp <= 0):
+            temp = None
+        if temp is None:
+            # No temperature / habitable-zone basis: never guess "Likely".
+            desc = "Unknown"
+        elif temp > 1000:
             desc = "Unlikely (Too Hot)"
         elif score >= 60:
             desc = "Likely"
@@ -124,7 +132,7 @@ def get_score_description_bio(scores_dict, field_name, pl_eqt):
         else:
             desc = "Unlikely"
     except (ValueError, TypeError):
-        desc = "Unlikely"
+        desc = "Unknown"
     return {
         "score": score,
         "color": score_info["color"],
@@ -505,29 +513,32 @@ def enrich_atmosphere_water_magnetic_moons(data, classification):
             temp = st_teff_num * (((st_rad_num * RSUN_AU) / (2 * pl_orbsmax_num)) ** 0.5) * ((1 - albedo) ** 0.25)
             logger.info(f"Temperatura calculada para {data.get('pl_name', 'Desconhecido')}: {temp:.2f} K")
         else:
-            logger.warning(f"Unable to calculate temperature for {data.get('pl_name', 'Unknown')}, using default value of 278 K.")
-            temp = 278  # Default temperature if all else fails
+            # No temperature basis at all (e.g. pulsar planets): do not
+            # invent a benign 278 K.  Atmosphere/water stay Unknown.
+            logger.warning(f"Unable to calculate temperature for {data.get('pl_name', 'Unknown')}; atmosphere/water potential unknown.")
+            temp = None
 
-    # Assuming temp is now a float
-    if temp is None:  # Final check, should not happen
-        logger.error(f"Temperature unexpectedly None for {data.get('pl_name', 'Unknown')} after all checks. Using 278 K.")
-        temp = 278
-
-    # Atmosphere & Water (Scores)
-    # Now temp is guaranteed to be a float
-    if 273 < temp <= 373:
+    # Atmosphere & Water (Scores and descriptions)
+    if temp is None:
+        atmosphere_score = None
+        water_score = None
+        atmosphere_desc = "Unknown"
+        water_desc = "Unknown"
+    elif 273 < temp <= 373:
         atmosphere_score = 90
         water_score = 90
+        atmosphere_desc = "Likely"
+        water_desc = "Likely"
     elif 200 <= temp <= 273 or 373 < temp <= 450:
         atmosphere_score = 50
         water_score = 50
+        atmosphere_desc = "Possible"
+        water_desc = "Possible"
     else:
         atmosphere_score = 20
         water_score = 20
-
-    # Atmosphere & Water (Descriptions)
-    atmosphere_desc = "Likely" if 273 < temp <= 373 else "Possible" if 200 <= temp <= 273 or 373 < temp <= 450 else "Unlikely"
-    water_desc = atmosphere_desc
+        atmosphere_desc = "Unlikely"
+        water_desc = "Unlikely"
 
     # Magnetic Activity (Score)
     mass_str = data.get("pl_masse")
@@ -670,6 +681,19 @@ def get_score_info(scores_dict, field_name):
         "text": text_val,
         "display": f"{numeric_val_for_format:.2f}%",
     }
+
+
+def _enriched_score_info(enriched_details, prefix):
+    """Score info for an enriched potential; None score means Unknown."""
+    raw = enriched_details.get(f"{prefix}_score")
+    desc = enriched_details.get(f"{prefix}_desc", "N/A")
+    value = to_float_or_none(raw)
+    if value is None:
+        return {"score": 0.0, "color": "#808080", "text": desc,
+                "display": INSUFFICIENT_DATA_TEXT}
+    value = float(np.clip(value, 0, 100))
+    return {"score": value, "color": get_color_for_percentage(value),
+            "text": desc, "display": f"{value:.2f}%"}
 
 
 def _prepare_data_for_aggregated_reports(all_planets_report_data, output_dir):
@@ -817,12 +841,18 @@ def _prepare_data_for_aggregated_reports(all_planets_report_data, output_dir):
             from lifesearch.astrobiology import calculate_abi
             astrobiology = calculate_abi(planet_raw_TAP_data)
         _abi_score = astrobiology.get("score")
+        _abi_low_coverage = bool(astrobiology.get("low_coverage"))
         scores_for_template = {
             "ABI": {
                 "score": _abi_score if _abi_score is not None else 0.0,
-                "color": get_color_for_percentage(_abi_score),
+                # Low coverage (<3 of 8 factors): grey, never a green
+                # headline score.
+                "color": ("#808080" if _abi_low_coverage
+                          else get_color_for_percentage(_abi_score)),
                 "text": astrobiology.get("coverage", ""),
                 "display": astrobiology.get("display", INSUFFICIENT_DATA_TEXT),
+                "low_coverage": _abi_low_coverage,
+                "coverage_warning": astrobiology.get("coverage_warning", ""),
             },
             "ESI": get_score_info(scores_processed, "ESI"),
             "SPH": get_score_info(scores_processed, "SPH"),
@@ -838,16 +868,10 @@ def _prepare_data_for_aggregated_reports(all_planets_report_data, output_dir):
             },
             "Orbital_Eccentricity": get_score_info(scores_processed, "Orbital Eccentricity"),
             # >>>>> USE enriched_details <<<<<
-            "Atmosphere_Potential": {
-                "score": np.clip(float(enriched_details.get("atmosphere_potential_score", 0.0)), 0, 100),
-                "color": get_color_for_percentage(float(enriched_details.get("atmosphere_potential_score", 0.0))),
-                "text": enriched_details.get("atmosphere_potential_desc", "N/A")
-            },
-            "Liquid_Water_Potential": {
-                "score": np.clip(float(enriched_details.get("liquid_water_potential_score", 0.0)), 0, 100),
-                "color": get_color_for_percentage(float(enriched_details.get("liquid_water_potential_score", 0.0))),
-                "text": enriched_details.get("liquid_water_potential_desc", "N/A")
-            },
+            "Atmosphere_Potential": _enriched_score_info(
+                enriched_details, "atmosphere_potential"),
+            "Liquid_Water_Potential": _enriched_score_info(
+                enriched_details, "liquid_water_potential"),
             "Magnetic_Activity": {
                 "score": np.clip(float(enriched_details.get("magnetic_activity_score", 0.0)), 0, 100),
                 "color": get_color_for_percentage(float(enriched_details.get("magnetic_activity_score", 0.0))),
@@ -913,8 +937,10 @@ def _prepare_data_for_aggregated_reports(all_planets_report_data, output_dir):
                 return False
             return math.isfinite(number) and number > 0
 
-        _has_temp_data = any(_positive_number(planet_raw_TAP_data.get(k))
-                             for k in ("pl_eqt", "st_teff"))
+        _has_temp_data = (
+            _positive_number(planet_raw_TAP_data.get("pl_eqt"))
+            or all(_positive_number(planet_raw_TAP_data.get(k))
+                   for k in ("st_teff", "st_rad", "pl_orbsmax")))
         _has_mass_data = _positive_number(planet_raw_TAP_data.get("pl_masse"))
         if _has_temp_data:
             for _key, _src in (("Temperature", "Atmosphere_Potential"),

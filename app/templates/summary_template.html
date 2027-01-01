@@ -72,7 +72,8 @@
                                     </div>
                                 </td>
                                 <td>
-                                    <span class="score-value">{{ planet_data.scores.ABI.display }}</span>
+                                    <span class="score-value{% if planet_data.scores.ABI.low_coverage %} text-muted{% endif %}">{{ planet_data.scores.ABI.display }}</span>
+                                    {% if planet_data.scores.ABI.low_coverage %}<div class="text-muted"><small>{{ planet_data.scores.ABI.coverage_warning }}</small></div>{% endif %}
                                     <div class="progress-custom">
                                         <div class="progress-bar-custom" style="width: {{ planet_data.scores.ABI.score }}%; background-color: {{ planet_data.scores.ABI.color }};"></div>
                                     </div>
@@ -250,7 +251,7 @@
                             {% for planet_data in all_planets_data %}
                             <tr>
                                 <td class="planet-column">{{ planet_data.planet_name }}</td>
-                                <td>{{ planet_data.astrobiology.display }}</td>
+                                <td{% if planet_data.astrobiology.low_coverage %} class="text-muted"{% endif %}>{{ planet_data.astrobiology.display }}{% if planet_data.astrobiology.low_coverage %}<div><small>{{ planet_data.astrobiology.coverage_warning }}</small></div>{% endif %}</td>
                                 <td>
                                     {% for factor in planet_data.astrobiology.factors %}
                                     <div{% if not factor.included %} class="text-muted"{% endif %}>
