@@ -378,7 +378,7 @@ document.getElementById('search-planets-btn').addEventListener('click', async fu
         if (!abi || !abi.factors) {
             return '<p class="text-muted">Not enough data to calculate the Astrobiology Index (ABI) for this planet.</p>';
         }
-        let html = `<p class="text-muted">Astrobiology Index (ABI): <strong class="abi-display" data-planet="${planet.pl_name}">${abi.display}</strong>.
+        let html = `<p class="text-muted">Astrobiology Index (ABI): <strong class="abi-display" style="${abi.low_coverage ? 'color:#6c757d' : ''}" data-planet="${planet.pl_name}">${abi.display}</strong><span class="abi-warning text-muted" data-planet="${planet.pl_name}">${abi.low_coverage ? ' (' + abi.coverage_warning + ')' : ''}</span>.
             A separate, opt-in layer next to ESI/SPH/PHI/SEPHI. Toggle factors in or out,
             or suppose a score of your own (0-100) based on other studies.</p>`;
         abi.factors.forEach(factor => {
@@ -449,10 +449,19 @@ document.getElementById('search-planets-btn').addEventListener('click', async fu
                 const score = assumed !== null ? assumed : parseFloat(toggle.dataset.score);
                 if (Number.isFinite(score)) included.push(score);
             });
+            const lowCoverage = included.length > 0 && included.length < 3;
             display.textContent = included.length
                 ? (included.reduce((a, b) => a + b, 0) / included.length).toFixed(2) +
-                  `% (based on ${included.length} of ${total} factors)`
+                  `% (based on ${included.length} of ${total} factors` +
+                  (lowCoverage ? '; low coverage)' : ')')
                 : 'Not enough data to calculate';
+            display.style.color = lowCoverage ? '#6c757d' : '';
+            document.querySelectorAll('.abi-warning').forEach(warning => {
+                if (warning.dataset.planet === planetName) {
+                    warning.textContent = lowCoverage
+                        ? ' (low coverage - interpret with caution)' : '';
+                }
+            });
         });
     }
 

@@ -24,6 +24,12 @@ logger = logging.getLogger(__name__)
 
 INSUFFICIENT_DATA_TEXT = "Not enough data to calculate"
 
+# Below this many included factors the ABI rests on too little evidence to
+# be highlighted as a headline score: it is shown greyed out with a
+# low-coverage warning (e.g. a pulsar planet scoring 90% on 1 of 8).
+LOW_COVERAGE_THRESHOLD = 3
+LOW_COVERAGE_WARNING = "low coverage - interpret with caution"
+
 # key -> label shown in the interface and in the reports
 ABI_FACTORS = {
     "liquid_water": "Liquid Water Potential",
@@ -431,11 +437,15 @@ def calculate_abi(planet_data, config=None):
     included = [f["score"] for f in factors if f["included"]]
     score = round(sum(included) / len(included), 2) if included else None
     coverage = f"based on {len(included)} of {len(factors)} factors"
+    low_coverage = score is not None and len(included) < LOW_COVERAGE_THRESHOLD
     return {
         "score": score,
-        "display": (f"{score:.2f}% ({coverage})" if score is not None
-                    else INSUFFICIENT_DATA_TEXT),
+        "display": (f"{score:.2f}% ({coverage}"
+                    + ("; low coverage)" if low_coverage else ")")
+                    if score is not None else INSUFFICIENT_DATA_TEXT),
         "coverage": coverage,
+        "low_coverage": low_coverage,
+        "coverage_warning": LOW_COVERAGE_WARNING if low_coverage else "",
         "enabled_count": len(included),
         "total_factors": len(factors),
         "factors": factors,

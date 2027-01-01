@@ -508,7 +508,20 @@ def calculate_phi_score(planet_data, phi_weights):
             and _age_float is not None and _age_float >= 0)
         or (pl_orbeccen_float is not None and pl_orbeccen_float >= 0)
     )
-    if total_weight_sum == 0 or not _assessable:
+    # A PHI of exactly 0 is only justified when every assessable factor
+    # was actually assessed and scored zero.  When some factors are simply
+    # unknown (e.g. a Jovian pulsar planet with no spectral type, age or
+    # eccentricity), 0.00% would be misleading: report insufficient data.
+    _solid_assessable = bool(
+        _mass_class and _mass_class not in ("unknown", "unknown mass class", "n/a"))
+    _energy_assessable = bool(
+        isinstance(st_spectype, str) and st_spectype.strip()
+        and _age_float is not None and _age_float >= 0)
+    _orbit_assessable = pl_orbeccen_float is not None and pl_orbeccen_float >= 0
+    _all_assessable = (_solid_assessable and _energy_assessable
+                       and _orbit_assessable)
+    if total_weight_sum == 0 or not _assessable or (
+            total_weighted_score == 0 and not _all_assessable):
         logger.warning("PHI cannot be calculated: insufficient data or zero weights.")
         return None, get_color_for_percentage(None)
 
@@ -828,8 +841,10 @@ def process_planet_data(planet_name, combined_data, weights_config):
     # Astrobiology Index: separate opt-in layer, never feeds ESI/SPH/PHI/SEPHI.
     astrobiology = calculate_abi(planet_data_dict, weights_config.get("astrobiology"))
     planet_data_dict["astrobiology"] = astrobiology
-    scores_for_report["ABI"] = (astrobiology["score"],
-                                get_color_for_percentage(astrobiology["score"]))
+    scores_for_report["ABI"] = (
+        astrobiology["score"],
+        "#808080" if astrobiology.get("low_coverage")
+        else get_color_for_percentage(astrobiology["score"]))
     logger.debug(f"ABI for {planet_name}: {astrobiology['display']}")
 
     # Add formatted direct values to planet_data_dict for easier template access if needed
