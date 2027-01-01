@@ -10,10 +10,11 @@ To run the application:
 """
 from app import create_app
 import logging
+import os
 
 # Configure basic logging for the application startup
 # Change level to logging.DEBUG to see more detailed logs from all modules
-logging.basicConfig(level=logging.DEBUG,
+logging.basicConfig(level=logging.DEBUG if os.environ.get("FLASK_DEBUG") == "1" else logging.INFO,
                     format='%(asctime)s - %(levelname)s - %(name)s - %(threadName)s - %(message)s'
                     # filename='app.log', filemode='w' # Uncomment to log to a file
                     )
@@ -27,6 +28,7 @@ if __name__ == "__main__":
     app = create_app()  # Create app instance
 
     try:
-        app.run(host="0.0.0.0", port=8000, debug=True, use_reloader=True)  # Local dev change to 5000 if needed
+        debug = os.environ.get("FLASK_DEBUG") == "1"
+        app.run(host="0.0.0.0", port=int(os.environ.get("PORT", "8000")), debug=debug, use_reloader=debug)
     except Exception as e:
         logger.critical(f"Failed to start the Flask application: {e}", exc_info=True)
