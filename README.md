@@ -252,4 +252,4 @@ You’ll be redirected to a results page with links to:
 
 ## Author
 
-Pedro Gabriel Pissarra is not a professional astronomer. He is a citizen scientist who thinks outside the box, follows a thousand questions at once, and had the nerve to take those ideas to people at the top of the field, who stopped to reflect on them. He writes about astronomy and cosmic signals on [Medium](https://medium.com/@pedro.pissarra).
+Pedro Gabriel Pissarra is a citizen scientist and astronomy enthusiast who studies the field and writes about ideas he develops with a scientific basis, on [Medium](https://medium.com/@pedro.pissarra).
