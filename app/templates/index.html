@@ -378,7 +378,7 @@ document.getElementById('search-planets-btn').addEventListener('click', async fu
         if (!abi || !abi.factors) {
             return '<p class="text-muted">Not enough data to calculate the Astrobiology Index (ABI) for this planet.</p>';
         }
-        let html = `<p class="text-muted">Astrobiology Index (ABI): <strong>${abi.display}</strong>.
+        let html = `<p class="text-muted">Astrobiology Index (ABI): <strong class="abi-display" data-planet="${planet.pl_name}">${abi.display}</strong>.
             A separate, opt-in layer next to ESI/SPH/PHI/SEPHI. Toggle factors in or out,
             or suppose a score of your own (0-100) based on other studies.</p>`;
         abi.factors.forEach(factor => {
@@ -391,6 +391,7 @@ document.getElementById('search-planets-btn').addEventListener('click', async fu
                     <div class="form-check form-switch">
                         <input class="form-check-input abi-toggle" type="checkbox"
                                data-planet="${planet.pl_name}" data-factor="${factor.key}"
+                               data-score="${factor.score !== null && factor.score !== undefined ? factor.score : ''}"
                                ${factor.enabled ? 'checked' : ''}>
                         <label class="form-check-label">${factor.label}</label>
                     </div>
@@ -400,7 +401,7 @@ document.getElementById('search-planets-btn').addEventListener('click', async fu
                     <span class="badge bg-secondary">${factor.state_label}</span>
                 </div>
                 <div class="col-md-5">
-                    <input type="number" class="form-control abi-assumed" min="0" max="100" step="1"
+                    <input type="text" inputmode="decimal" class="form-control abi-assumed"
                            data-planet="${planet.pl_name}" data-factor="${factor.key}"
                            placeholder="Supposed score (optional, assumed by user)">
                     <small>${factor.basis}</small>
@@ -408,6 +409,12 @@ document.getElementById('search-planets-btn').addEventListener('click', async fu
             </div>`;
         });
         return html;
+    }
+
+    function parseAssumedScore(value) {
+        // Accept decimal commas (e.g. "60,5"); clamp to 0-100 like the server.
+        const score = parseFloat(String(value).trim().replace(',', '.'));
+        return Number.isFinite(score) ? Math.max(0, Math.min(100, score)) : null;
     }
 
     function updateAstrobiologyConfig() {
@@ -418,13 +425,35 @@ document.getElementById('search-planets-btn').addEventListener('click', async fu
             config[planetName].enabled[toggle.dataset.factor] = toggle.checked;
         });
         document.querySelectorAll('.abi-assumed').forEach(field => {
-            if (field.value !== '') {
+            const score = parseAssumedScore(field.value);
+            if (field.value.trim() !== '' && score !== null) {
                 const planetName = field.dataset.planet;
                 config[planetName] = config[planetName] || {enabled: {}, assumed: {}};
-                config[planetName].assumed[field.dataset.factor] = parseFloat(field.value);
+                config[planetName].assumed[field.dataset.factor] = score;
             }
         });
         document.getElementById('astrobiology-config-hidden').value = JSON.stringify(config);
+        // Live preview: recompute each planet's ABI from toggles + assumed
+        // scores, mirroring the server-side mean of included factors.
+        document.querySelectorAll('.abi-display').forEach(display => {
+            const planetName = display.dataset.planet;
+            const included = [];
+            let total = 0;
+            document.querySelectorAll('.abi-toggle').forEach(toggle => {
+                if (toggle.dataset.planet !== planetName) return;
+                total += 1;
+                if (!toggle.checked) return;
+                const assumedField = document.querySelector(
+                    `.abi-assumed[data-planet="${planetName}"][data-factor="${toggle.dataset.factor}"]`);
+                const assumed = assumedField ? parseAssumedScore(assumedField.value) : null;
+                const score = assumed !== null ? assumed : parseFloat(toggle.dataset.score);
+                if (Number.isFinite(score)) included.push(score);
+            });
+            display.textContent = included.length
+                ? (included.reduce((a, b) => a + b, 0) / included.length).toFixed(2) +
+                  `% (based on ${included.length} of ${total} factors)`
+                : 'Not enough data to calculate';
+        });
     }
 
     // Configurar event listeners para os campos de parâmetros
@@ -451,8 +480,21 @@ document.getElementById('search-planets-btn').addEventListener('click', async fu
             });
         });
         
-        document.querySelectorAll('.abi-toggle, .abi-assumed').forEach(field => {
+        document.querySelectorAll('.abi-toggle').forEach(field => {
             field.addEventListener('change', updateAstrobiologyConfig);
+        });
+        document.querySelectorAll('.abi-assumed').forEach(field => {
+            field.addEventListener('input', function() {
+                // Supposing a score means the user wants the factor in:
+                // auto-enable its toggle (it may have started disabled
+                // because the factor had no data).
+                if (field.value.trim() !== '') {
+                    const toggle = document.querySelector(
+                        `.abi-toggle[data-planet="${field.dataset.planet}"][data-factor="${field.dataset.factor}"]`);
+                    if (toggle) toggle.checked = true;
+                }
+                updateAstrobiologyConfig();
+            });
         });
         updateAstrobiologyConfig();
 

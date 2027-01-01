@@ -203,3 +203,102 @@ def test_abi_tab_reaches_interface_for_kepler22b_and_kepler452b(monkeypatch):
     assert 'data-bs-target="#astrobiology-${index}"' in template
     assert 'id="astrobiology-${index}"' in template
     assert "${createAstrobiologyFields(planet)}" in template
+
+
+def test_manual_toggles_and_assumed_scores_flow_to_all_reports(monkeypatch):
+    """Manual use: toggle factors off, suppose own scores, generate the
+    individual/summary/combined reports.  ABI and coverage must recalculate
+    identically in all three, without touching ESI/SPH/PHI/SEPHI."""
+    import copy
+    import json
+    import re
+
+    from app import create_app
+    import app.routes as routes
+
+    data = {
+        "Kepler-22 b": dict(pl_name="Kepler-22 b", hostname="Kepler-22",
+                            pl_rade=2.38, pl_masse=12.7, pl_dens=5.20,
+                            pl_eqt=279, pl_orbper=289.9, pl_orbsmax=0.849,
+                            pl_orbeccen=0.0, pl_insol=1.11, st_teff=5518,
+                            st_rad=0.979, st_mass=0.97, st_age=7.0,
+                            st_met=-0.26, st_vsin=0.6, st_spectype="G5V",
+                            sy_dist=190.0),
+        "Kepler-452 b": dict(pl_name="Kepler-452 b", hostname="Kepler-452",
+                             pl_rade=1.63, pl_masse=3.29, pl_dens=4.17,
+                             pl_eqt=265, pl_orbper=384.8, pl_orbsmax=1.046,
+                             pl_orbeccen=0.0, pl_insol=1.10, st_teff=5757,
+                             st_rad=1.11, st_mass=1.037, st_age=6.0,
+                             st_met=0.21, st_spectype="G2V", sy_dist=430.0),
+    }
+    monkeypatch.setattr(routes, "fetch_exoplanet_data_api",
+                        lambda name: copy.deepcopy(data[name]))
+    app = create_app()
+    app.config.update(TESTING=True, WTF_CSRF_ENABLED=False,
+                      SECRET_KEY="test_secret")
+    keys = ["liquid_water", "magnetic_activity", "atmosphere_retention",
+            "life_compounds", "tidal_locking", "evolutionary_time",
+            "long_term_stability"]
+    baseline = {name: {"enabled": {k: True for k in keys}, "assumed": {}}
+                for name in data}
+    manual = copy.deepcopy(baseline)
+    manual["Kepler-22 b"]["enabled"].update(tidal_locking=False,
+                                            evolutionary_time=False)
+    manual["Kepler-22 b"]["assumed"] = {"life_compounds": 40,
+                                        "liquid_water": 55}
+    manual["Kepler-452 b"]["enabled"]["magnetic_activity"] = False
+    manual["Kepler-452 b"]["assumed"] = {"atmosphere_retention": 30,
+                                         "long_term_stability": 100}
+
+    def run(config):
+        with app.test_client() as client:
+            resp = client.post("/", data={
+                "planet_names": "Kepler-22 b, Kepler-452 b",
+                "parameter_overrides": "",
+                "astrobiology_config": json.dumps(config)})
+            assert resp.status_code == 302
+            results = client.get("/results")
+            assert results.status_code == 200
+            links = re.findall(r'href="([^"]*lifesearch_results[^"]*)"',
+                               results.get_data(as_text=True))
+            assert len(links) == 4  # 2 individual + summary + combined
+            return {link.rsplit("/", 1)[-1]:
+                    client.get(link).get_data(as_text=True) for link in links}
+
+    def abi_displays(html):
+        return sorted(set(re.findall(
+            r"[\d.]+% \(based on \d+ of 7 factors\)", html)))
+
+    def index_values(html):
+        text = re.sub(r"<[^>]+>", " ", html)
+        return {key: re.findall(key + r"\b[^%]{0,40}?([\d.]+)%", text)
+                for key in ("ESI", "SPH", "PHI", "SEPHI")}
+
+    base_reports = run(baseline)
+    manual_reports = run(manual)
+    # Hand-checked: K22 (55+90+90+40+90)/5, K452 (100+30+97.35+95+95+100)/6
+    expected = {"kepler22b_report.html": ["73.00% (based on 5 of 7 factors)"],
+                "kepler452b_report.html": ["86.23% (based on 6 of 7 factors)"]}
+    for filename, displays in expected.items():
+        assert abi_displays(manual_reports[filename]) == displays
+        assert manual_reports[filename].count("assumed by user") == 2
+        # Existing indices identical with and without ABI edits
+        assert index_values(manual_reports[filename]) == \
+            index_values(base_reports[filename])
+    both = sorted(sum(expected.values(), []))
+    for filename in ("summary_report.html", "combined_report.html"):
+        assert abi_displays(manual_reports[filename]) == both
+        assert manual_reports[filename].count("assumed by user") == 4
+
+
+def test_abi_tab_manual_input_hooks():
+    """Supposing a score auto-enables its toggle, decimal commas parse, and
+    the ABI preview recalculates live in the tab."""
+    template = open(os.path.join(os.path.dirname(__file__), "..", "app",
+                                 "templates", "index.html"),
+                    encoding="utf-8").read()
+    assert 'class="abi-display"' in template
+    assert "parseAssumedScore" in template
+    assert "replace(',', '.')" in template
+    assert "toggle.checked = true" in template
+    assert "based on ${included.length} of ${total} factors" in template
