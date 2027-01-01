@@ -41,6 +41,6 @@ LifeSearch runs on the web, including on modest hosting and phones. Contribution
 
 ## Scientific basis
 
-LifeSearch is built on published papers and established catalogues. If you propose a new formula, index or factor, please show where it comes from: link the paper or source behind it, or explain your background in the field so reviewers can weigh the proposal. Citizen scientists are very welcome; a clear citation helps everyone trust the change. Speculative ideas are fine as clearly labelled assumptions, never as silent defaults.
+LifeSearch grew out of published papers and established catalogues, and it grows best the same way: together. If you bring a new formula, index or factor, sharing the paper or source behind it helps everyone follow your reasoning and trust the change. Citizen scientists, this project is yours too. Curiosity brought most of us here, and a clear citation is how we turn curiosity into something solid. Speculative ideas have their place as clearly labelled assumptions, never as silent defaults.
 
 A special word to the professionals in the field: this project was built with deep respect for your work, and your eye on it would mean a lot. If you spot a consideration, a correction or a better formulation, we would be honored to learn from you. Please come build this with us.
