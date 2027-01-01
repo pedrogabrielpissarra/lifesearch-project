@@ -359,7 +359,9 @@ def fetch_exoplanet_data_api(planet_name):
     logger.info(f"Fetching data for {planet_name} from NASA Exoplanet Archive API: {request_url}")
 
     try:
-        response = requests.get(request_url, timeout=30)
+        import os as _os
+        _timeout = float(_os.environ.get("LIFESEARCH_NASA_TIMEOUT", "45"))
+        response = requests.get(request_url, timeout=_timeout)
         response.raise_for_status()
         csv_data = response.text
         if not csv_data or csv_data.strip() == "" or "<!DOCTYPE html>" in csv_data.lower() or "ERROR" in csv_data[:200].upper():
