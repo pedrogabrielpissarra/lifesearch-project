@@ -95,6 +95,13 @@ def create_app():
 
     ensure_cache_ready()
 
+    # Refresh the bundled HWC/HZGallery CSVs from upstream when their
+    # TTL expires. Runs in a daemon thread so startup never blocks on
+    # the network; any failure keeps the bundled snapshot as fallback.
+    # Disable with LIFESEARCH_CATALOG_AUTO_UPDATE=0.
+    from lifesearch.catalog_update import start_catalog_update_in_background
+    start_catalog_update_in_background(app.config["DATA_DIR"])
+
     # Import and register routes
     from .routes import routes_bp
     app.register_blueprint(routes_bp)

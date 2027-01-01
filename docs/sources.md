@@ -42,3 +42,14 @@ This section documents the main data sources and scientific publications that we
 Planets are matched across sources by normalized name (spacing/case-insensitive), so "Kepler-22 b" matches in all sources.
 
 Known limitation: the fallback completes missing fields but does not replace the primary source — if the NASA archive returns no row for a planet, that planet is skipped in `/results` even if it exists in the HWC (this is why Earth and Jupiter do not enter through search).
+
+## Automatic catalog updates
+
+The HWC and HZGallery CSVs bundled in `lifesearch/data/` are snapshots, not frozen data. On startup, LifeSearch checks upstream in a background thread (never blocking requests) and re-downloads them when the last check is older than `LIFESEARCH_CATALOG_TTL_HOURS` (default 168 hours = 7 days):
+
+*   **HWC full catalog** — linked as "Full Catalog - all exoplanets (CSV)" from [phl.upr.edu/hwc/data](https://phl.upr.edu/hwc/data), served at `https://www.hpcf.upr.edu/~abel/phl/hwc/data/hwc.csv`.
+*   **HZGallery table** — `https://www.hzgallery.org/table.csv`, linked from the [HZ Gallery planet table](http://www.hzgallery.org/table.html).
+
+A download replaces the bundled file only after validation: it must parse as CSV, contain every column LifeSearch relies on, name a plausible number of planets, and not shrink drastically versus the catalog on disk. Replacement is atomic and the previous file is kept as `<name>.bak`; conditional requests (ETag/Last-Modified) avoid re-downloading an unchanged catalog. On any failure — network error, HTTP status, or an HTML error/bot-wall page instead of CSV — the bundled snapshot stays in place as fallback. Disable the check with `LIFESEARCH_CATALOG_AUTO_UPDATE=0`, override the URLs with `LIFESEARCH_HWC_URL` / `LIFESEARCH_HZGALLERY_URL`, or update on demand with `python -m lifesearch.catalog_update --force`.
+
+Snapshot bundled at the time of writing (checked 2027-01-01): the upstream HWC full catalog is byte-identical to the bundled `hwc.csv` — 5,599 planets, 118 columns, 70 potentially habitable, newest `P_UPDATE` 2024-03-12, file last modified 2024-03-20 — so the catalog in the repo is already the latest PHL publishes, and the updater will pick up a newer one automatically when PHL releases it.

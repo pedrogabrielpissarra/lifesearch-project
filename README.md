@@ -93,6 +93,10 @@ Environment variables (all optional for local development):
 | `FLASK_DEBUG` | Set to `1` to enable Flask debug mode and the reloader locally | off |
 | `RESULTS_RETENTION_HOURS` | Generated report runs older than this are deleted automatically | `24` |
 | `RESULTS_MAX_RUNS` | Maximum number of generated report runs kept on disk | `50` |
+| `LIFESEARCH_CATALOG_AUTO_UPDATE` | Set to `0` to disable automatic HWC/HZGallery catalog updates | on |
+| `LIFESEARCH_CATALOG_TTL_HOURS` | Hours between automatic catalog update checks | `168` (7 days) |
+
+The bundled Habitable Worlds Catalog (`lifesearch/data/hwc.csv`) and HZGallery (`lifesearch/data/table-hzgallery.csv`) snapshots refresh themselves: on startup, a background thread re-downloads them from upstream (PHL @ UPR Arecibo and hzgallery.org) when the last check is older than `LIFESEARCH_CATALOG_TTL_HOURS`. A download is only accepted after validation (expected columns, plausible planet count, no drastic shrink), replacement is atomic with the previous file kept as `.bak`, and any failure keeps the bundled snapshot as fallback, so startup never blocks on the network. To update on demand, run `python -m lifesearch.catalog_update --force`.
 
 Generated reports are cleaned up automatically so the server does not fill up: on startup and after each new report, runs older than `RESULTS_RETENTION_HOURS` are deleted and only the `RESULTS_MAX_RUNS` most recent runs are kept. The report you just generated is never deleted by the cleanup.
 
